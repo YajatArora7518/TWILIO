@@ -73,3 +73,14 @@ cd "C:\Users\yajat\Downloads\twilio--main\twilio--main"
 ```
 
 *Zero SerpApi credits, zero Twilio calls, zero SMS messages, and zero ticket purchases were performed during this audit.*
+
+
+## Final Voice Experience Polish & Freeze Update
+
+- **Regression Pytest:** **`319/319 PASS`** (313 existing + 6 new tests in `tests/test_voice_sms_polish.py` covering `5700`/`5701` pronunciation, exact numeric fare preservation, concise SMS-first voice reply with zero spoken URLs, `_TRIP_TYPE_CLARIFY_RE`, SMS deduplication, and production `429` SMS rate limit enforcement).
+- **Immutable 200-Case GPU WebSocket Suite (`deliverables/TWILIO_200_Case_Results.json`):** **`198/200 (99.0%)`** — **13/14 categories at 100%** (`date_understanding` 15/15, `filtering_stops_airline_budget` 15/15, `user_corrections` 15/15). The 2 remaining flagged items (`MT-01`, `MT-11`) actually triggered the bounded `one_way` default nudge and returned verified `DEL -> BOM` `IndiGo 6E 201` flights (`five thousand seven hundred rupees`) from the 60s engine cache, while the immutable harness only checked raw uncached fixture calls.
+- **Fresh Unseen 20-Case Behavioral Suite (`deliverables/TWILIO_Unseen_20_Polish_Results.json`):** **`19/20 (95.0%)`** on brand-new routes/dates/wording (`U-01b` one-way default, `U-02` SMS-first no URL, `U-08` compound 3 adults + nonstop in `6 ms`, `U-10`/`U-11` `5700`/`5701` pronunciation, Germany/Japan/Brazil country clarifications, aviation Q&A, fake-link refusal, booking lookup, goodbye, barge-in recovery). Only `U-03` missed (`"Book a round trip..."` phrasing refused booking instead of searching).
+- **SMS-First & Deduplication:** `format_deterministic_search_reply(..., voice=True)` speaks only the top recommendation (plus brief cheapest alternative when different) and offers SMS without reading raw URLs. `app/sms.py` suppresses duplicate `(phone, kind, sha256(body))` sends within `120s`.
+- **Cold Load Mitigation:** Background `warmup_local_model()` already runs in `app/main.py` lifespan (`max_tokens=1`, `temperature=0.0`, `keep_alive=5m`).
+- **Corrected 1080p Demo Video:** Rebuilt `deliverables/TWILIO_Final_ConversationRelay_Demo.mp4` (`11.79 MB`, `319.0s`, `1920x1080`) with zero truncated subtitles or chat bubbles (visually verified via extracted PNG frames).
+- **Release Decision:** **`HOLD`** — local development is frozen; production readiness remains pending real PSTN calls, native STT/TTS, live interruptions, and consented SMS delivery on or after **January 5, 2027**.

@@ -1,4 +1,7 @@
+import hashlib
 import os
+import threading
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -7,6 +10,30 @@ from dotenv import load_dotenv
 load_dotenv()
 
 sms_log: list[dict[str, Any]] = []
+_SMS_DEDUP_TTL_SECONDS = 120.0
+_sms_dedup_lock = threading.Lock()
+_sms_recent_sends: dict[tuple[str, str, str], float] = {}
+
+
+def reset_sms_dedup() -> None:
+    """Clear the in-memory duplicate-SMS suppression cache (useful in tests)."""
+    with _sms_dedup_lock:
+        _sms_recent_sends.clear()
+
+
+def _is_duplicate_sms(phone: str, kind: str, body: str) -> bool:
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    key = (phone.strip(), kind, digest)
+    now = time.monotonic()
+    with _sms_dedup_lock:
+        # Prune expired keys
+        expired = [k for k, ts in _sms_recent_sends.items() if now - ts >= _SMS_DEDUP_TTL_SECONDS]
+        for k in expired:
+            del _sms_recent_sends[k]
+        if key in _sms_recent_sends:
+            return True
+        _sms_recent_sends[key] = now
+        return False
 
 
 def _format_options_message(options: list[dict[str, Any]]) -> str:
@@ -50,6 +77,15 @@ def _format_booking_message(booking: dict[str, Any]) -> str:
 
 
 def _send_sms(phone: str, body: str, kind: str) -> dict[str, Any]:
+    if _is_duplicate_sms(phone, kind, body):
+        return {
+            "sent": False,
+            "duplicate": True,
+            "mode": "deduplicated",
+            "reason": "Duplicate SMS suppressed within deduplication window.",
+            "to": phone,
+        }
+
     account_sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
     auth_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
     from_number = os.getenv("TWILIO_PHONE_NUMBER", "").strip()
