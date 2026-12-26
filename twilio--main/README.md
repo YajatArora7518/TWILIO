@@ -2,7 +2,7 @@
 
 A local-first, conversational worldwide flight discovery assistant powered by **Qwen3 4B (`qwen3:4b-instruct-2507-q4_K_M`)** on Ollama and live **Google Flights via SerpApi**.
 
-> **Release status:** Local Development Release **v1.0 — PASS**. Live telephony (Twilio voice calls, real SMS, public HTTPS deployment) remains **on hold**.
+> **Release status:** Local Development Release **v1.0 — PASS** (`main` @ `0a2c244`). Active refinement branch: **`fix/conversation-runtime`** (`180/180` automated tests passing; live SerpApi Account API & One-Way live search verified). Live telephony (Twilio voice calls, real SMS, public HTTPS deployment) remains **on hold**. See [CHANGELOG.md](CHANGELOG.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Architecture
 
@@ -19,7 +19,9 @@ test_ws.py / WebSocket /ws
         │       └── Gemini code preserved inactive (AI_PROVIDER_MODE=local)
         │
         └──► app/flight_engine/
-                ├── airports.py  (7,964 global IATA airports, local cache, timezones)
+                ├── airports.py  (7,964 global IATA airports, local cache, timezones, autocomplete)
+                ├── live_board.py (session-scoped LRU live results, Reset/generation guard, voice isolation)
+                ├── serpapi_monitor.py (official /account.json monitor, 60s cache, 75/90/100% warnings)
                 ├── models.py    (Pydantic v2 + explicit PriceBasis metadata)
                 ├── ranking.py   (deterministic cheapest, fastest, 60/40 best overall)
                 ├── guards.py    (missing-date block, compound updates, EN/HI/Hinglish)
@@ -34,7 +36,11 @@ test_ws.py / WebSocket /ws
 
 - **Worldwide flight discovery** between any supported city, airport name, or IATA code (7,964 airports, multi-airport metros, country/city ambiguity clarification).
 - **Deterministic reliability:** missing-date blocking (`0` wasted API calls), atomic compound preference updates across English/Hindi/Hinglish, explicit `PriceBasis` metadata (no fare multiplication), deterministic factual templates, and booking-token verification.
-- **Zero-hallucination booking handoff:** short-lived SQLite-persisted `/book/{id}` interstitial pages survive restarts, purge expired records automatically, never expose raw `booking_token`/`post_data` to the LLM, and never auto-purchase tickets.
+- **Live Dashboard & Quota Monitor (`http://127.0.0.1:8000/`):**
+  - **SerpApi Account API Monitor** (`/api/serpapi/status`, `/usage`, `/analytics`, `/refresh`): live credits, renewal date, hourly limit, masked API key, 60s shared cache, and separate local analytics (`avg`/`P95` latency, cache hit %, credits saved).
+  - **Zero-demo `Live Flight Search`:** separate `One Way` (default) and `Round Trip` workflows, zero-credit local airport autocomplete (`/api/airports/suggest`), popular route shortcuts, zero-credit sorting/filtering, complete `Reset` button (`/api/flights/reset`), ephemeral per-tab session IDs (no stale results on refresh), and optional opt-in voice search sync.
+  - **Security:** `ADMIN_API_TOKEN` enforcement (`Authorization: Bearer` / `X-Admin-Token`) or loopback-only restriction when unset; strict credential/PII redaction.
+- **No silent mock fallbacks:** Demo flight seeding is disabled by default (`init_db(seed_demo=False)`), and `get_live_flight_status()` returns honest `unavailable` instead of fabricated gates/delays.
 - **Performance:** `100% GPU` offloading on RTX 5050 Laptop GPU (`4096` context, `~3.13 GB` VRAM, `0%` idle GPU), sub-millisecond cached deterministic follow-ups, true token streaming, and honest slow-provider progress notices.
 
 ## Requirements
