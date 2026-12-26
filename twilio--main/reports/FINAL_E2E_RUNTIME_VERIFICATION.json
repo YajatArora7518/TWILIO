@@ -1,0 +1,170 @@
+{
+  "run_at": "2026-12-26T10:30:37.942396+00:00",
+  "ai_provider_mode": "local",
+  "local_model": "qwen3:4b-instruct-2507-q4_K_M",
+  "gemini_active": false,
+  "serpapi_before": {
+    "searches_per_month": 250,
+    "this_month_usage": 26,
+    "total_searches_left": 224,
+    "quota_utilization_pct": 10.4
+  },
+  "cold_start_ms": 4301.1,
+  "smoke_4": [
+    {
+      "turn": "greeting_cold_start",
+      "ok": true,
+      "ttft_ms": 2507.4,
+      "total_ms": 4301.1,
+      "reply": "One moment please, I am preparing your answer.Hi there! I'm doing great, thanks for asking. How can I help you with your travel plans today?"
+    },
+    {
+      "turn": "layover",
+      "ok": true,
+      "ttft_ms": 81.7,
+      "total_ms": 572.3,
+      "reply": "A layover is the time you wait between flights when you're traveling with a connection. It happens when your journey involves more than one flight, and you stop at an airport before continuing to your final destination."
+    },
+    {
+      "turn": "dtmf0_no_search",
+      "ok": true,
+      "ttft_ms": 0.8,
+      "total_ms": 256.5,
+      "reply": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "turn": "capabilities",
+      "ok": true,
+      "ttft_ms": 90.4,
+      "total_ms": 561.2,
+      "reply": "I can help you find the best flights, check prices, and provide details like departure times, layovers, and durations. Just let me know your origin, destination, and travel dates!"
+    }
+  ],
+  "suite_140": {
+    "basic_20_ws": "20/20",
+    "basic_20_route": "20/20",
+    "aviation_20_ws_quality": "20/20",
+    "aviation_20_route": "20/20",
+    "search_20_route": "20/20",
+    "clarification_20_route": "20/20",
+    "memory_20_route": "20/20",
+    "interruptions_10_ws": "10/10",
+    "invalid_inputs_10_ws": "10/10",
+    "provider_failures_10": "10/10",
+    "latency_ms": {
+      "cold_start_first_turn": 4301.1,
+      "basic_median_ttft": 95.1,
+      "basic_median_total": 291.4,
+      "aviation_median_ttft": 163.2,
+      "aviation_median_total": 937.1
+    },
+    "aviation_failures": [],
+    "basic_failures": []
+  },
+  "multiturn_transcript": [
+    {
+      "user": "Hey, good evening!",
+      "assistant": "Good evening! How can I assist you with your travel plans today?",
+      "ttft_ms": 165.0,
+      "total_ms": 333.9
+    },
+    {
+      "user": "What is the difference between a nonstop flight and a direct flight?",
+      "assistant": "A nonstop flight travels from origin to destination without any stops. A direct flight may have one or more stops, but it's still considered direct if it doesn't involve a significant transfer or change of aircraft. In most cases, \"nonstop\" means no stops at all, while \"direct\" can sometimes allow for brief layovers.",
+      "ttft_ms": 69.9,
+      "total_ms": 845.7
+    },
+    {
+      "user": "Cool, I want to fly from Delhi to Goa.",
+      "assistant": "Great choice! I'll help you find flights from Delhi to Goa. Could you let me know when you'd like to travel? For example, tomorrow or a specific date?",
+      "ttft_ms": 379.1,
+      "total_ms": 797.8
+    },
+    {
+      "user": "Never mind that for a second — what does PNR mean?",
+      "assistant": "PNR stands for Passenger Name Record. It's a unique code assigned to each passenger's booking, used by airlines to track details like name, flight numbers, dates, and seat assignments. It's essential for check-in and boarding.",
+      "ttft_ms": 228.5,
+      "total_ms": 787.6
+    },
+    {
+      "user": "Awesome, thanks a lot! Goodbye.",
+      "assistant": "You're welcome! Have a great day!",
+      "ttft_ms": 117.2,
+      "total_ms": 231.0
+    }
+  ],
+  "concurrent_sessions": {
+    "ok": true,
+    "a": {
+      "session": "CA_CONC_A",
+      "q": "What is a stopover?",
+      "reply": "A stopover is a brief pause during a flight when a plane lands at an intermediate airport before continuing to its final destination. It's not a final destination, but a stop for r",
+      "total_ms": 839.4
+    },
+    "b": {
+      "session": "CA_CONC_B",
+      "q": "What is jet lag?",
+      "reply": "Jet lag is a disruption in your body's internal clock caused by rapid travel across time zones. It leads to symptoms like fatigue, insomnia, headaches, and difficulty concentrating",
+      "total_ms": 1486.1
+    }
+  },
+  "live_serpapi": {
+    "domestic_one_way": {
+      "http": 200,
+      "count": 57,
+      "latency_ms": 1798.33,
+      "cheapest": [
+        "IndiGo",
+        6061.0,
+        "INR"
+      ],
+      "fastest": [
+        "IndiGo",
+        135
+      ],
+      "zero_seats_left": true
+    },
+    "international_one_way": {
+      "http": 200,
+      "count": 12,
+      "latency_ms": 1456.52,
+      "sample_top1": [
+        "IndiGo",
+        [
+          "6E 1304"
+        ],
+        13477.0,
+        "INR"
+      ]
+    },
+    "round_trip_and_booking": {
+      "outbound_http": 200,
+      "outbound_count": 13,
+      "outbound_latency_ms": 4866.75,
+      "return_http": 200,
+      "return_count": 10,
+      "return_latency_ms": 3195.52,
+      "booking_options": {
+        "http": 200,
+        "status": "ok",
+        "count": 14,
+        "is_confirmed_booking": false,
+        "has_handoff_url": true,
+        "has_fallback_url": true,
+        "route": "DEL <-> DXB",
+        "latest_price": 34155.0,
+        "currency": "INR"
+      }
+    },
+    "sms_consent_blocked": true,
+    "reset_cleared_dom": true,
+    "intl_untouched_after_dom_reset": true
+  },
+  "serpapi_after": {
+    "searches_per_month": 250,
+    "this_month_usage": 30,
+    "total_searches_left": 220,
+    "quota_utilization_pct": 12.0
+  },
+  "serpapi_credits_used_this_run": 4
+}
