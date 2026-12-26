@@ -15,7 +15,8 @@
 - **SerpApi Account API & Quota Monitor:** Live `/account.json` verified (`HTTP 200`, 60s shared cache, `75%/90%/100%` warnings, masked API key, zero secret leakage)
 - **Demo Data Removal:** `data/flights.db` backed up locally (gitignored) and purged (`38 → 0` flights); `init_db()` defaults to empty schema
 - **One-Way / Round-Trip, Reset, Session Isolation & Autocomplete:** Implemented and verified via pytest + live HTTP (`DEL → BOM`, `2027-01-20`, `54` real offers, zero-credit sort/filter/reset/autocomplete)
-- **Twilio Credentials Updated:** User corrected Twilio credentials in local `.env` (not inspected/logged/committed; **not retried or called during freeze**)
+- **Twilio Credentials Verified (Read-Only, $0):** Updated Twilio credentials returned **`HTTP 200 OK | status=active | type=Trial`** on free read-only `GET Account.json` (previous `HTTP 401` resolved; **no paid calls or SMS sent during freeze**).
+- **Final E2E Runtime Suite (clean server startup):** **`4/4`** smoke (true cold start `4,301.1 ms`, warm layover `572.3 ms`), **`140/140`** suite (`basic 20/20`, `aviation quality 20/20`, `search/clarif/memory routing 20/20 each`, `interruptions 10/10`, `invalid inputs 10/10`, `provider failures 10/10`), natural multi-turn switching, concurrent session isolation, and live SerpApi domestic (`57`), international (`12`), round-trip (`13` out / `10` ret), and booking handoff (`14` options, `INR 34,155`). See `reports/FINAL_E2E_RUNTIME_VERIFICATION.json`.
 
 ---
 

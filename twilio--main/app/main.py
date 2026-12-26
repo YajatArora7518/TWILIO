@@ -638,7 +638,7 @@ async def _handle_turn(websocket: WebSocket, session: VoiceSession, user_text: s
         if not emitted_any:
             progress_sent = True
             msg = (
-                "One moment please, I am preparing your answer."
+                "One moment please, I am preparing your answer. "
                 if session.response_format == "voice"
                 else "One moment... "
             )
