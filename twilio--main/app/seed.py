@@ -56,8 +56,11 @@ SEED_FLIGHTS = [
 ]
 
 
-def init_db(db_path: Path = DB_PATH) -> int:
-    """Create database tables and seed realistic mock flights idempotently."""
+def init_db(db_path: Path = DB_PATH, *, seed_demo: bool = False) -> int:
+    """Create database tables idempotently WITHOUT seeding demo flights in production.
+
+    Pass `seed_demo=True` ONLY inside isolated automated tests.
+    """
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
     with sqlite3.connect(db_path) as conn:
@@ -99,16 +102,17 @@ def init_db(db_path: Path = DB_PATH) -> int:
             """
         )
 
-        conn.executemany(
-            """
-            INSERT OR IGNORE INTO flights (
-                flight_id, airline, origin_city, origin_airport,
-                dest_city, dest_airport, date, departure_time,
-                arrival_time, stops, layover_city, price, seats_left
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            SEED_FLIGHTS,
-        )
+        if seed_demo:
+            conn.executemany(
+                """
+                INSERT OR IGNORE INTO flights (
+                    flight_id, airline, origin_city, origin_airport,
+                    dest_city, dest_airport, date, departure_time,
+                    arrival_time, stops, layover_city, price, seats_left
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                SEED_FLIGHTS,
+            )
 
         conn.commit()
         total = conn.execute("SELECT COUNT(*) FROM flights").fetchone()[0]
@@ -117,5 +121,9 @@ def init_db(db_path: Path = DB_PATH) -> int:
 
 
 if __name__ == "__main__":
-    count = init_db()
-    print(f"Initialized {DB_PATH} with {count} flights.")
+    import sys
+
+    use_demo = "--demo-test-only" in sys.argv
+    count = init_db(seed_demo=use_demo)
+    label = " (DEMO TEST ONLY)" if use_demo else " (production empty schema)"
+    print(f"Initialized {DB_PATH} with {count} flights{label}.")
