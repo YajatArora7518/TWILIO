@@ -515,6 +515,10 @@ _TRIP_TYPE_CLARIFY_RE = re.compile(
     r"\bone[\s-]?way\b.{0,30}\bround[\s-]?trip\b|\bround[\s-]?trip\b.{0,30}\bone[\s-]?way\b",
     re.IGNORECASE | re.DOTALL,
 )
+_MISSING_CORE_FIELD_RE = re.compile(
+    r"\b(?:departure|origin|arrival|destination|starting|leaving|return)\s+(?:city|airport|location)\b|\b(?:which|what)\s+(?:city|airport)\s+(?:are\s+you|do\s+you|would\s+you)\b|\b(?:where|from\s+which)\b.{0,20}\b(?:departing|flying|leaving|traveling|starting)\b",
+    re.IGNORECASE,
+)
 _FALSE_REFUSAL_RE = re.compile(
     r"(?:can'?t|cannot|unable\s+to|don'?t\s+have\s+access\s+to)\s+(?:assist|help|search|book|complete|find)\b.{0,80}\b(?:future|date|dates|flight|flights|book|booking|round[\s-]?trip|ticket|tickets)\b",
     re.IGNORECASE | re.DOTALL,
@@ -1795,7 +1799,7 @@ class VoiceSession:
                         and turn_tools is not None
                         and (
                             (_PROMISE_SEARCH_RE.search(raw_full) and not raw_full.strip().endswith("?"))
-                            or _TRIP_TYPE_CLARIFY_RE.search(raw_full)
+                            or (_TRIP_TYPE_CLARIFY_RE.search(raw_full) and not _MISSING_CORE_FIELD_RE.search(raw_full))
                             or (_FALSE_REFUSAL_RE.search(raw_full) and _BOOK_TRIP_INTENT_RE.search(user_text))
                         )
                     ):

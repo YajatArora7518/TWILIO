@@ -626,6 +626,8 @@ class LLMRouter:
 
         self.gemini = gemini_endpoint or build_gemini_endpoint()
         self.local = local_endpoint or build_local_endpoint()
+        self.local_inference_verified: bool = False
+        self.local_last_warmup_error: str | None = None
         self._breaker = ProviderCircuitBreaker(cooldown_seconds=cooldown_seconds)
         self._sync_factory = sync_client_factory or (
             lambda ep: OpenAI(
@@ -755,8 +757,12 @@ class LLMRouter:
     def warmup_local_model(self) -> bool:
         """Warm up local Ollama model into VRAM without blocking server readiness."""
         if self.mode not in ("local", "auto") or not self._is_configured(self.local):
+            self.local_inference_verified = False
+            self.local_last_warmup_error = "local provider not enabled or not configured"
             return False
         if not is_local_ollama_healthy(self.local.base_url, timeout_seconds=1.5):
+            self.local_inference_verified = False
+            self.local_last_warmup_error = "Ollama HTTP endpoint unreachable"
             return False
         try:
             client = self.get_sync_client(self.local)
@@ -768,10 +774,18 @@ class LLMRouter:
             }
             if self.local.extra_body:
                 kwargs["extra_body"] = self.local.extra_body
-            client.chat.completions.create(**kwargs)
+            resp = client.chat.completions.create(**kwargs)
+            if not getattr(resp, "choices", None):
+                self.local_inference_verified = False
+                self.local_last_warmup_error = "empty choices returned by local model"
+                return False
             self._breaker.record_success("local")
+            self.local_inference_verified = True
+            self.local_last_warmup_error = None
             return True
-        except Exception:
+        except Exception as exc:
+            self.local_inference_verified = False
+            self.local_last_warmup_error = _sanitize_error(exc, self.local)
             return False
 
     def status_snapshot(self) -> dict[str, Any]:
@@ -784,6 +798,8 @@ class LLMRouter:
             "gemini_model": self.gemini.model or None,
             "local_model": self.local.model,
             "local_base_url": self.local.base_url,
+            "local_inference_verified": self.local_inference_verified,
+            "local_last_warmup_error": self.local_last_warmup_error,
             "gemini_circuit_open": self._breaker.is_open("gemini"),
             "local_circuit_open": self._breaker.is_open("local"),
         }

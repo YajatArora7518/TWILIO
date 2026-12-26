@@ -1,0 +1,58 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "cold": {
+    "wall_ms": 11529.9,
+    "load_ms": 11017.7,
+    "eval_tokens": 9,
+    "tok_per_s": 44.9,
+    "reply": "PNR stands for Passenger Name Record.",
+    "think_leak": false
+  },
+  "warm_runs": [
+    {
+      "wall_ms": 773.9,
+      "load_ms": 17.9,
+      "eval_tokens": 64,
+      "tok_per_s": 89.6,
+      "reply": "A **layover** is the period of time between two segments of a flight when a passenger waits at an airport before continu",
+      "think_leak": false
+    },
+    {
+      "wall_ms": 759.3,
+      "load_ms": 9.1,
+      "eval_tokens": 64,
+      "tok_per_s": 90.2,
+      "reply": "A **codeshare flight** is an agreement between two airlines to operate a flight on each other's behalf, allowing passeng",
+      "think_leak": false
+    },
+    {
+      "wall_ms": 741.9,
+      "load_ms": 12.5,
+      "eval_tokens": 64,
+      "tok_per_s": 92.4,
+      "reply": "A **carry-on bag** is a personal item that you bring with you when traveling by air, train, or other forms of transporta",
+      "think_leak": false
+    },
+    {
+      "wall_ms": 255.9,
+      "load_ms": 13.6,
+      "eval_tokens": 19,
+      "tok_per_s": 92.6,
+      "reply": "Two major airports in London are:\n\n1. Heathrow Airport  \n2. Gatwick Airport",
+      "think_leak": false
+    },
+    {
+      "wall_ms": 333.6,
+      "load_ms": 9.3,
+      "eval_tokens": 26,
+      "tok_per_s": 92.5,
+      "reply": "Baggage allowance refers to the maximum weight and/or number of bags a passenger is permitted to carry free of charge wh",
+      "think_leak": false
+    }
+  ],
+  "warm_median_wall_ms": 741.9,
+  "warm_median_tok_per_s": 92.4,
+  "ollama_ps": "NAME                             ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nqwen3:4b-instruct-2507-q4_K_M    0edcdef34593    3.2 GB    100% GPU     4096       llamacpp    4 minutes from now",
+  "nvidia_smi": "NVIDIA GeForce RTX 5050 Laptop GPU, 3118 MiB, 4793 MiB, 40.47, 60 %",
+  "gpu_verified": true
+}

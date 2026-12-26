@@ -126,6 +126,14 @@ def test_u03_false_refusal_and_book_intent_regexes():
     assert not _FALSE_REFUSAL_RE.search("Sure, searching round-trip flights for you now.")
 
 
+def test_missing_core_field_guard_prevents_premature_origin_guess():
+    from app.llm import _MISSING_CORE_FIELD_RE
+
+    assert _MISSING_CORE_FIELD_RE.search("Could you please confirm your departure city or airport?")
+    assert _MISSING_CORE_FIELD_RE.search("Please let me know your origin city or airport.")
+    assert not _MISSING_CORE_FIELD_RE.search("Would you like a one-way flight or a round-trip?")
+
+
 def test_sms_deduplication_suppresses_immediate_duplicate(monkeypatch):
     monkeypatch.delenv("TWILIO_ACCOUNT_SID", raising=False)
     monkeypatch.delenv("TWILIO_AUTH_TOKEN", raising=False)
