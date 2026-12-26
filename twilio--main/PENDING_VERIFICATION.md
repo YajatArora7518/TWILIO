@@ -9,7 +9,9 @@
 
 ## Completed & Verified Locally (Zero Twilio Spend)
 
-- **Automated Regression Suite:** **`277 / 277 PASS`** in `12.89s` (`203` prior + `51` P0/P1 hardening + `17` WS/proxy/session security audit + `5` behavioral/cancellation defect fixes + `1` fresh-DB schema test)
+- **Automated Regression Suite:** **`311 / 311 PASS`** in `21.63s` (`277` prior + `34` voice pronunciation, streaming buffer, deterministic voice render, barge-in & relay recovery tests)
+- **Live Local Voice & Currency Pronunciation Audit (`reports/FINAL_PREPROD_VOICE_AUDIT.json`):** `₹5,700` → `"five thousand seven hundred rupees"`, `2h 15m` → `"2 hours and 15 minutes"`, `layover_warm` TTFT `72.0 ms` (`623.9 ms` total), `cheapest_voice_fastpath` `0.4 ms`, `search_voice` `891.2 ms`, barge-in cancel `True`, post-interrupt recovery `True`, session isolation `True` (`0` SerpApi/Twilio/Gemini credits)
+- **RAM Attribution Audit:** Python app RSS stayed **`38.1–104.8 MB`** (`39.1 MB` final); high system RAM (`87.1%` used) came from desktop apps (`chrome` `4.38 GB`, `Memory Compression` `1.60 GB`, `Antigravity IDE` `1.45 GB`, `ChatGPT` `1.17 GB`)
 - **Genuine 60-Minute Local Stability Soak Test:** **`PASS`** (`3,604.4s`, `1,077` turns, `0` errors, `0` secret leaks, `0` isolation violations, median `656.4 ms`, P95 `1,929.8 ms`, VRAM `3,124–3,128 MiB`, GPU temp `31–37 °C`, `0` SerpApi/Twilio/Gemini credits; see `reports/STABILITY_60MIN_REPORT.json`)
 - **60-Case Application-Level Behavioral & 16-Turn Extended Suite:** `SEARCH 20/20`, `CLARIF 20/20`, `MEMORY 20/20`, round-trip `ok=True`, `EXTENDED 16/16` (live local `qwen3:4b-instruct-2507-q4_K_M`, mocked SerpApi, `0` credits; median `722.9 ms`, P95 `1,446.6 ms`)
 - **Desktop & Mobile Visual Dashboard Verification (Headless Chrome CDP):** `1440×900` & `390×844`, `0` console errors, `0` network failures, `horizOverflow: false`, inline round-trip validation, London metro autocomplete, `Reset` verified; mobile badge wrap and truncated placeholders fixed
@@ -44,21 +46,26 @@
 
 ## Final Real-World Verification Checklist (On or After January 5, 2027)
 
-### 0. Pre-Flight Production Security Config (Do Before Turning On Calls)
+### 0. Pre-Flight Production Security & Host Config (Do Before Turning On Calls)
 - [ ] Generate and set a strong `ADMIN_API_TOKEN` in `.env`
 - [ ] Set `TWILIO_VALIDATE_SIGNATURE=true` in `.env`
 - [ ] Configure a public HTTPS tunnel/domain and set `PUBLIC_BASE_URL=https://<your-domain>` in `.env`
+- [ ] Set `TRUST_PROXY_HEADERS=true` **only** if running behind a trusted reverse proxy (keep `TRUSTED_PROXY_IPS` tightly scoped, e.g. `127.0.0.1,::1`)
+- [ ] Set `ALLOWED_ORIGINS` if accessing the dashboard from a custom origin
 - [ ] Confirm `AI_PROVIDER_MODE=local` and `LOCAL_LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M` (`gemini_active: false`)
-- [ ] Confirm rate limits (`RATE_LIMIT_SEARCH_PER_MIN=20`, `RATE_LIMIT_SMS_PER_MIN=5`, `RATE_LIMIT_REFRESH_PER_MIN=10`) are active
+- [ ] Confirm rate limits (`RATE_LIMIT_SEARCH_PER_MIN=20`, `RATE_LIMIT_SMS_PER_MIN=5`, `RATE_LIMIT_REFRESH_PER_MIN=10`, `WS_MAX_MSGS_PER_MIN=60`) are active
+- [ ] Close heavy idle desktop apps (Chrome tabs, ChatGPT, Steam) if running on the 16 GB laptop host so free RAM stays >4 GB alongside Ollama
 
 ### 1. Real Twilio Voice Calls (ConversationRelay PSTN)
 - [ ] Point Twilio phone number Voice webhook (`POST`) to `<PUBLIC_BASE_URL>/twiml`
-- [ ] Verify Twilio webhook requests pass `X-Twilio-Signature` validation (`HTTP 200`), and an unsigned external POST returns `HTTP 403`
+- [ ] Verify signed Twilio webhook returns `HTTP 200` with `<ConversationRelay url="wss://<domain>/ws?ticket=...">`
+- [ ] Verify unsigned/spoofed external `POST /twiml` returns `HTTP 403` and direct unauthenticated `wss://<domain>/ws` closes with `1008`
 - [ ] Place an inbound test call and confirm welcome greeting plays clearly
 - [ ] Test natural conversation (`"Hi"`, `"What is a layover?"`, `"What can you help me with?"`) — verify clear TTS word spacing and zero errors
-- [ ] Test barge-in / mid-sentence interruption and confirm graceful cancellation without stale `"these flights"` references
+- [ ] Verify live price & duration pronunciation over Twilio TTS (e.g. `₹5,700` spoken as `"five thousand seven hundred rupees"`, `2h 15m` spoken as `"2 hours and 15 minutes"`)
+- [ ] Test barge-in / mid-sentence interruption and confirm graceful cancellation without `NameError` or stale `"these flights"` references
 - [ ] Test DTMF `0` (before and after search) and DTMF `1`–`3` (selecting a live flight option)
-- [ ] Test end-to-end live One-Way & Round-Trip flight searches over voice
+- [ ] Test end-to-end live One-Way & Round-Trip flight searches over voice, including `Cancel` / `Reset` and post-reset follow-up (`"Which was cheapest?"` must NOT quote earlier fares)
 
 ### 2. Real SMS Delivery (Single Consented Test)
 - [ ] Send **one** consented SMS handoff test (`POST /api/flights/send-sms` with `consent: true` and admin token) after explicit user approval

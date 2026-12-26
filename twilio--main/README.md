@@ -2,7 +2,7 @@
 
 A local-first, conversational worldwide flight discovery assistant powered by **Qwen3 4B (`qwen3:4b-instruct-2507-q4_K_M`)** on Ollama and live **Google Flights via SerpApi**.
 
-> **Release status:** Local Hardened Release — **`PASS`** on branch **`fix/conversation-runtime`** (**`277/277`** automated tests passing; **`20/20` search, `20/20` clarification, `20/20` memory, round-trip `ok`, `16/16` extended conversation**; genuine **60-minute soak test PASSED** — `1,077` turns, `0` errors, `0` leaks, `0` isolation violations; desktop & mobile dashboard visually verified via headless Chrome; clean GitHub clone install verified; sole local LLM `qwen3:4b-instruct-2507-q4_K_M`). **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls & live SMS delivery on or after **January 5, 2027**. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
+> **Release status:** Local Hardened Release — **`PASS`** on branch **`fix/conversation-runtime`** (**`311/311`** automated tests passing; **`20/20` search, `20/20` clarification, `20/20` memory, round-trip `ok`, `16/16` extended conversation**; genuine **60-minute soak test PASSED** — `1,077` turns, `0` errors; natural TTS currency/duration pronunciation verified locally — `₹5,700` → `"five thousand seven hundred rupees"`; desktop & mobile dashboard verified; clean GitHub clone verified; sole local LLM `qwen3:4b-instruct-2507-q4_K_M`). **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls & live SMS delivery on or after **January 5, 2027**. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
 
 ## Architecture
 
@@ -102,7 +102,8 @@ ALLOWED_ORIGINS=
 
 ## Verification Summary & Exact Case Reconciliation
 
-- **Automated pytest suite:** **`276 / 276 PASS`** (mocked transports, `0` live Twilio or SerpApi credits).
+- **Automated pytest suite:** **`311 / 311 PASS`** (mocked transports, `0` live Twilio or SerpApi credits).
+- **Natural Voice & Currency Pronunciation (`reports/FINAL_PREPROD_VOICE_AUDIT.json`):** Pure-Python `number_to_words`, `normalize_speech_text`, and `VoiceStreamBuffer` convert `₹5,700` / `INR 5,700` / `Rs. 5,700` → `"five thousand seven hundred rupees"`, decimals to paise/cents, `USD`/`EUR`/`GBP`/`AED`/`THB`/`SGD`/`JPY`, `2h 15m` → `"2 hours and 15 minutes"`, and route symbols across both deterministic replies and split streamed LLM tokens (`layover_warm` TTFT **`72.0 ms`**).
 - **Real application-level behavioral suite (`scripts/eval_60_behavioral_and_extended.py`, live local Qwen3 + mocked SerpApi):**
   - `SEARCH_20`: **`20/20`** (exact IATA/date/stops/round-trip args verified)
   - `CLARIF_20`: **`20/20`** (`0` premature search calls, asks clarifying question, no fake fares)

@@ -54,6 +54,7 @@ from app.flights import book_flight, get_live_flight_status, search_flights
 from app.llm_router import (
     INTENTS_WITHOUT_TOOLS,
     LLMRouter,
+    VoiceStreamBuffer,
     classify_turn_intent,
     compact_history,
     detect_user_language,
@@ -924,7 +925,8 @@ class VoiceSession:
             if status in ("ok", "no_matches"):
                 sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
                 if sr is not None:
-                    return format_deterministic_search_reply(sr, lang=lang, voice=voice)
+                    rendered = format_deterministic_search_reply(sr, lang=lang, voice=voice)
+                    return self._finalize_reply(rendered) if voice else rendered
         if fn_name == "get_booking_options":
             if status in ("ok", "no_direct_link", "provider_error", "invalid_request", "error"):
                 user_sess = self.engine.sessions.get_or_create(self.session_id)
@@ -934,9 +936,10 @@ class VoiceSession:
                     if (offer and offer.flight_numbers)
                     else (offer.airline if offer else "selected flight")
                 )
-                return format_deterministic_booking_reply(
+                rendered_bk = format_deterministic_booking_reply(
                     result_payload, offer_label=label, lang=lang, voice=voice
                 )
+                return self._finalize_reply(rendered_bk) if voice else rendered_bk
         return None
 
     def execute_tool(
@@ -1198,6 +1201,7 @@ class VoiceSession:
         reply = self._deterministic_render_for_tool(fn_name, result_payload, lang=lang)
         if reply is None:
             reply = result_payload.get("message") or result_payload.get("clarification_question") or "Request could not be completed."
+            reply = self._finalize_reply(reply)
         self.messages.append({"role": "user", "content": user_text})
         self.messages.append({"role": "assistant", "content": reply})
         ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -1714,6 +1718,7 @@ class VoiceSession:
 
                 text_parts: list[str] = []
                 tool_calls_acc: dict[int, dict[str, Any]] = {}
+                voice_buf = VoiceStreamBuffer() if self.response_format == "voice" else None
 
                 async for chunk in stream_obj:
                     choices = getattr(chunk, "choices", None) or []
@@ -1727,10 +1732,10 @@ class VoiceSession:
                     if delta_content:
                         if ttft_ms is None:
                             ttft_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-                        # Preserve inter-word spaces during TTS streaming!
+                        # Preserve inter-word spaces AND normalize cross-token currency/durations for TTS!
                         out_chunk = (
-                            format_voice_chunk(delta_content)
-                            if self.response_format == "voice"
+                            voice_buf.push(delta_content)
+                            if voice_buf is not None
                             else delta_content
                         )
                         text_parts.append(delta_content)
@@ -1761,6 +1766,10 @@ class VoiceSession:
                 self.router._breaker.record_success(chosen_ep.name)
 
                 if not tool_calls_acc:
+                    if voice_buf is not None:
+                        tail = voice_buf.flush()
+                        if tail:
+                            yield tail
                     raw_full = "".join(text_parts)
                     if not raw_full.strip():
                         # Bounded single empty-response recovery (no loops).

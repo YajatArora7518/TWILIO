@@ -20,6 +20,7 @@ Last updated: **2026-12-26** (branch: `fix/conversation-runtime`)
 | 60-case behavioral & 16-turn extended suite | **Implemented & Verified** | `SEARCH 20/20`, `CLARIF 20/20`, `MEMORY 20/20`, round-trip `ok`, `EXTENDED 16/16` (0 SerpApi credits) |
 | Desktop & mobile visual/interactive dashboard | **Verified (Headless Chrome CDP)** | `1440×900` & `390×844`: `0` console/network errors, `horizOverflow: false`, mobile badge & placeholder fixed |
 | Clean GitHub clone install (`fix/conversation-runtime`) | **Verified (Fix Committed)** | `pip install -r requirements.txt` OK, `.env` absent, auto-DB-schema bug fixed (`276/276` pytest) |
+| Voice pronunciation (currency, durations, streaming) | **Implemented & Verified** | `₹5,700` → `"five thousand seven hundred rupees"`, `2h 15m` → `"2 hours and 15 minutes"` across split stream & deterministic replies (`311/311` pytest + live local Qwen3 audit) |
 | 60-minute local stability soak test | **Implemented & Verified** | `3,604.4s`, `1,077` turns, `0` errors/leaks/isolation violations, median `656.4 ms`, P95 `1,929.8 ms`, VRAM `3,124–3,128 MiB`, `31–37 °C` |
 | Real Twilio PSTN calls & live SMS delivery | **On Hold (Jan 5, 2027)** | Deferred until Twilio credits become available & user approves |
 | V6-EN fine-tuned QLoRA GPU training | **Prepared, Not Started** | V4/V5/V6 artifacts preserved under `model-training/exports/` |
