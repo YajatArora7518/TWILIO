@@ -507,8 +507,12 @@ class AirportIndex:
         norm = normalize_text(raw)
 
         # 2. Standard 3-letter code — check exact IATA airport code first,
-        #    except metro codes like NYC/LON/PAR/TYO/SEL/YTO/CHI/WAS/MOW/MIL/ROM/OSA/BJS/SHA/STO/SAO/RIO/BUE/YMQ/JKT/BKK.
+        #    except country alias collisions like "USA" (otherwise matches Concord-Padgett Regional!)
+        #    and metro codes like NYC/LON/PAR/TYO/SEL/YTO/CHI/WAS/MOW/MIL/ROM/OSA/BJS/SHA/STO/SAO/RIO/BUE/YMQ/JKT/BKK.
         if _IATA_RE.match(upper):
+            if norm in COUNTRY_NAME_TO_CODE and upper == "USA":
+                cc, cname = COUNTRY_NAME_TO_CODE[norm]
+                return self._country_clarification(raw, cc, cname)
             # Prefer explicit IATA metro groups that span multiple airports (e.g. NYC, LON, BKK)
             metro_key = upper.lower()
             if metro_key in METRO_GROUPS and len(METRO_GROUPS[metro_key][2]) > 1 and upper in {

@@ -507,6 +507,12 @@ def _build_turn_messages(
     return [sys_msg] + compacted[1:]
 
 
+_PROMISE_SEARCH_RE = re.compile(
+    r"\b(?:let\s+me\s+(?:search|check|look\s+up|find|retrieve|fetch)|i'?ll\s+(?:search|look\s+up|check(?:\s+the\s+available)?|retrieve|fetch)|i\s+will\s+(?:search|look\s+up|check|retrieve)|searching\s+(?:for|available)\s+flights?)\b",
+    re.IGNORECASE,
+)
+
+
 def _active_state_summary(
     result: FlightSearchResult | None,
     *,
@@ -1653,6 +1659,7 @@ class VoiceSession:
         used_model = ""
         fallback_used = False
         seen_tool_calls: set[str] = set()
+        retried_promise = False
 
         try:
             for round_idx in range(max_tool_rounds):
@@ -1766,49 +1773,103 @@ class VoiceSession:
                 self.router._breaker.record_success(chosen_ep.name)
 
                 if not tool_calls_acc:
-                    if voice_buf is not None:
-                        tail = voice_buf.flush()
-                        if tail:
-                            yield tail
                     raw_full = "".join(text_parts)
-                    if not raw_full.strip():
-                        # Bounded single empty-response recovery (no loops).
-                        recovery = "I didn't catch a clear answer for that. Could you rephrase your question?"
-                        self.messages.append({"role": "assistant", "content": recovery})
+                    # If the model narrated "Let me search..." instead of invoking the tool,
+                    # perform ONE bounded retry with an explicit tool-call instruction (no silent lie!).
+                    if (
+                        not retried_promise
+                        and round_idx == 0
+                        and self.mode == "live"
+                        and turn_tools is not None
+                        and _PROMISE_SEARCH_RE.search(raw_full)
+                        and not raw_full.strip().endswith("?")
+                    ):
+                        retried_promise = True
+                        if voice_buf is not None:
+                            voice_buf.flush()
+                        nudge_messages = list(req_messages) + [
+                            {
+                                "role": "system",
+                                "content": (
+                                    "SYSTEM CHECK: Do NOT say 'Let me search' or 'I will look up' without calling a tool. "
+                                    "If origin, destination, and date are present in the conversation, invoke "
+                                    "`search_live_flights` NOW with the exact parameters. Otherwise ask for the missing field."
+                                ),
+                            }
+                        ]
+                        try:
+                            nudge_resp = await client.chat.completions.create(
+                                model=chosen_ep.model,
+                                messages=nudge_messages,
+                                tools=turn_tools,
+                                tool_choice="required",
+                                temperature=0.0,
+                                **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
+                            )
+                            n_msg = nudge_resp.choices[0].message
+                            n_tcs = getattr(n_msg, "tool_calls", None) or []
+                            if n_tcs:
+                                for idx_tc, ntc in enumerate(n_tcs):
+                                    tool_calls_acc[idx_tc] = (
+                                        ntc.model_dump(exclude_none=True)
+                                        if hasattr(ntc, "model_dump")
+                                        else {
+                                            "id": getattr(ntc, "id", ""),
+                                            "type": "function",
+                                            "function": {
+                                                "name": ntc.function.name,
+                                                "arguments": ntc.function.arguments,
+                                            },
+                                        }
+                                    )
+                                # Fall through into the tool execution block below!
+                        except Exception:
+                            pass
+                    if not tool_calls_acc:
+                        if voice_buf is not None:
+                            tail = voice_buf.flush()
+                            if tail:
+                                yield tail
+                        if not raw_full.strip():
+                            # Bounded single empty-response recovery (no loops).
+                            recovery = "I didn't catch a clear answer for that. Could you rephrase your question?"
+                            self.messages.append({"role": "assistant", "content": recovery})
+                            total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                            self.last_turn_metrics = {
+                                "provider": used_provider,
+                                "model": used_model,
+                                "fallback_used": fallback_used,
+                                "fast_path": False,
+                                "empty_recovery": True,
+                                "intent": intent,
+                                "conversation_stage": stage,
+                                "language": lang,
+                                "tool_calls": tool_count,
+                                "input_messages": len(req_messages),
+                                "ttft_ms": total_ms,
+                                "total_ms": total_ms,
+                            }
+                            yield recovery
+                            return
+                        full_reply = self._finalize_reply(raw_full)
+                        self.messages.append({"role": "assistant", "content": full_reply})
                         total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                         self.last_turn_metrics = {
                             "provider": used_provider,
                             "model": used_model,
                             "fallback_used": fallback_used,
                             "fast_path": False,
-                            "empty_recovery": True,
                             "intent": intent,
                             "conversation_stage": stage,
                             "language": lang,
                             "tool_calls": tool_count,
                             "input_messages": len(req_messages),
-                            "ttft_ms": total_ms,
+                            "ttft_ms": ttft_ms if ttft_ms is not None else total_ms,
                             "total_ms": total_ms,
                         }
-                        yield recovery
                         return
-                    full_reply = self._finalize_reply(raw_full)
-                    self.messages.append({"role": "assistant", "content": full_reply})
-                    total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-                    self.last_turn_metrics = {
-                        "provider": used_provider,
-                        "model": used_model,
-                        "fallback_used": fallback_used,
-                        "fast_path": False,
-                        "intent": intent,
-                        "conversation_stage": stage,
-                        "language": lang,
-                        "tool_calls": tool_count,
-                        "input_messages": len(req_messages),
-                        "ttft_ms": ttft_ms if ttft_ms is not None else total_ms,
-                        "total_ms": total_ms,
-                    }
-                    return
+                    if raw_full and not raw_full[-1].isspace():
+                        yield " "
 
                 ordered_tcs = [tool_calls_acc[k] for k in sorted(tool_calls_acc.keys())]
                 self.messages.append({"role": "assistant", "tool_calls": ordered_tcs})

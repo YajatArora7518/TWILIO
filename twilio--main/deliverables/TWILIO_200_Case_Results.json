@@ -1,0 +1,2098 @@
+{
+  "started_at": "2026-12-26T15:13:28.675151+00:00",
+  "finished_at": "2026-12-26T15:17:03.701135+00:00",
+  "duration_seconds": 215.0,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "provider_mode": "local",
+  "gemini_active": false,
+  "external_flight_sms_mode": "offline_fixture (0 SerpApi credits, 0 Twilio credits)",
+  "total_cases": 200,
+  "total_passed": 198,
+  "pass_rate_pct": 99.0,
+  "first_meaningful_median_ms": 75.5,
+  "first_meaningful_p95_ms": 748.6,
+  "total_median_ms": 720.2,
+  "total_p95_ms": 1745.4,
+  "by_category": {
+    "domestic_search": {
+      "passed": 20,
+      "total": 20
+    },
+    "international_search": {
+      "passed": 20,
+      "total": 20
+    },
+    "one_way_round_trip": {
+      "passed": 20,
+      "total": 20
+    },
+    "date_understanding": {
+      "passed": 15,
+      "total": 15
+    },
+    "ambiguous_destinations": {
+      "passed": 15,
+      "total": 15
+    },
+    "preferences_rank": {
+      "passed": 15,
+      "total": 15
+    },
+    "filtering_stops_airline_budget": {
+      "passed": 15,
+      "total": 15
+    },
+    "multi_turn_context": {
+      "passed": 18,
+      "total": 20
+    },
+    "user_corrections": {
+      "passed": 15,
+      "total": 15
+    },
+    "invalid_inputs": {
+      "passed": 10,
+      "total": 10
+    },
+    "barge_in": {
+      "passed": 10,
+      "total": 10
+    },
+    "provider_failure_recovery": {
+      "passed": 10,
+      "total": 10
+    },
+    "booking_sms": {
+      "passed": 10,
+      "total": 10
+    },
+    "concurrent_sessions": {
+      "passed": 5,
+      "total": 5
+    }
+  },
+  "failures": [
+    {
+      "id": "MT-01",
+      "category": "multi_turn_context",
+      "ok": false,
+      "reason": "tag=has_del_bom calls=[] reply=Thank you. I'll look up flights from Delhi to Mumbai on 2027-01-20. Would you like a one-w",
+      "first_meaningful_ms": 74.4,
+      "total_ms": 546.4,
+      "tool_calls": 0,
+      "reply_preview": "Thank you. I'll look up flights from Delhi to Mumbai on 2027-01-20. Would you like a one-way flight or a round-trip?"
+    },
+    {
+      "id": "MT-11",
+      "category": "multi_turn_context",
+      "ok": false,
+      "reason": "tag=has_del_bom calls=[] reply=Thank you. I'll look up flights from Delhi to Mumbai on 2027-01-20. Would you like a one-w",
+      "first_meaningful_ms": 63.7,
+      "total_ms": 513.6,
+      "tool_calls": 0,
+      "reply_preview": "Thank you. I'll look up flights from Delhi to Mumbai on 2027-01-20. Would you like a one-way flight or a round-trip?"
+    }
+  ],
+  "results": [
+    {
+      "id": "DOM-01",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 221.9,
+      "total_ms": 1265.8,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "DOM-02",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 77.2,
+      "total_ms": 1155.4,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Mumbai to Bengaluru on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from BOM to BLR "
+    },
+    {
+      "id": "DOM-03",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 96.8,
+      "total_ms": 1152.1,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Delhi to Goa on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from DEL to GOI/GOX on "
+    },
+    {
+      "id": "DOM-04",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 743.6,
+      "total_ms": 744.2,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BLR to HYD on 2027-01-20. IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives HYD at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DOM-05",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 77.1,
+      "total_ms": 1108.8,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Chennai to Delhi on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from MAA to DEL on "
+    },
+    {
+      "id": "DOM-06",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 71.0,
+      "total_ms": 1093.9,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Kolkata to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from CCU to BOM on 2027-01-"
+    },
+    {
+      "id": "DOM-07",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 77.7,
+      "total_ms": 1125.4,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Pune to Delhi on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from PNQ to DEL on 202"
+    },
+    {
+      "id": "DOM-08",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 757.4,
+      "total_ms": 758.0,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from JAI to BLR on 2027-01-20. IndiGo (6E 201), Best Overall, departs JAI at 08:00, arrives BLR at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DOM-09",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 748.0,
+      "total_ms": 748.3,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from AMD to GOI/GOX on 2027-01-20. IndiGo (6E 201), Best Overall, departs AMD at 08:00, arrives GOI at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "DOM-10",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 85.5,
+      "total_ms": 1152.6,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Kochi to Mumbai on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from COK to BOM on 2"
+    },
+    {
+      "id": "DOM-11",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 703.2,
+      "total_ms": 703.5,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from JFK/LGA/EWR to ORD/MDW on 2027-01-20. IndiGo (6E 201), Best Overall, departs JFK at 08:00, arrives ORD at 10:15, 2 hours"
+    },
+    {
+      "id": "DOM-12",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 79.4,
+      "total_ms": 1090.7,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Boston to Denver on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from BOS to DEN on "
+    },
+    {
+      "id": "DOM-13",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 714.8,
+      "total_ms": 714.8,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from LAX to SEA on 2027-01-20. IndiGo (6E 201), Best Overall, departs LAX at 08:00, arrives SEA at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DOM-14",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 77.4,
+      "total_ms": 1109.9,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from DEL to BLR on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from DEL to BLR on 2027-0"
+    },
+    {
+      "id": "DOM-15",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 711.3,
+      "total_ms": 711.4,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BOM to CCU on 2027-01-20. IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives CCU at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DOM-16",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 716.3,
+      "total_ms": 716.7,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from HYD to MAA on 2027-01-20. IndiGo (6E 201), Best Overall, departs HYD at 08:00, arrives MAA at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DOM-17",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 723.2,
+      "total_ms": 724.0,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to LKO on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives LKO at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DOM-18",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 748.6,
+      "total_ms": 749.1,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BLR to COK on 2027-01-20. IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives COK at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DOM-19",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 717.8,
+      "total_ms": 718.5,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BOM to JAI on 2027-01-20. IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives JAI at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DOM-20",
+      "category": "domestic_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 750.1,
+      "total_ms": 750.6,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to IXC on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives IXC at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "INTL-01",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 727.4,
+      "total_ms": 727.5,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BKK/DMK on 2027-01-27. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "INTL-02",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 743.7,
+      "total_ms": 743.8,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BOM to DXB/DWC on 2027-01-27. IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives DXB at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "INTL-03",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 703.9,
+      "total_ms": 704.5,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from LHR/LGW/STN/LTN/LCY to CDG/ORY on 2027-01-27. IndiGo (6E 201), Best Overall, departs LHR at 08:00, arrives CDG at 10:15,"
+    },
+    {
+      "id": "INTL-04",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 718.8,
+      "total_ms": 719.3,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from JFK/LGA/EWR to YYZ/YTZ on 2027-01-27. IndiGo (6E 201), Best Overall, departs JFK at 08:00, arrives YYZ at 10:15, 2 hours"
+    },
+    {
+      "id": "INTL-05",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 723.3,
+      "total_ms": 723.5,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BKK on 2027-01-27. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "INTL-06",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 733.1,
+      "total_ms": 733.2,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BLR to SIN on 2027-01-27. IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives SIN at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "INTL-07",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 721.0,
+      "total_ms": 721.2,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from HYD to DOH on 2027-01-27. IndiGo (6E 201), Best Overall, departs HYD at 08:00, arrives DOH at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "INTL-08",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 730.7,
+      "total_ms": 730.9,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from SYD to AKL on 2027-01-27. IndiGo (6E 201), Best Overall, departs SYD at 08:00, arrives AKL at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "INTL-09",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 738.2,
+      "total_ms": 739.3,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from HND/NRT to ICN/GMP on 2027-01-27. IndiGo (6E 201), Best Overall, departs HND at 08:00, arrives ICN at 10:15, 2 hours and"
+    },
+    {
+      "id": "INTL-10",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 720.0,
+      "total_ms": 720.2,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BOM to LHR/LGW/STN/LTN/LCY on 2027-01-27. IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives LHR at 10:15, 2 h"
+    },
+    {
+      "id": "INTL-11",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 747.5,
+      "total_ms": 748.1,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from MAA to KUL on 2027-01-27. IndiGo (6E 201), Best Overall, departs MAA at 08:00, arrives KUL at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "INTL-12",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 724.6,
+      "total_ms": 725.1,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from CDG/ORY to FCO/CIA on 2027-01-27. IndiGo (6E 201), Best Overall, departs CDG at 08:00, arrives FCO at 10:15, 2 hours and"
+    },
+    {
+      "id": "INTL-13",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 742.5,
+      "total_ms": 743.4,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from COK to MCT on 2027-01-27. IndiGo (6E 201), Best Overall, departs COK at 08:00, arrives MCT at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "INTL-14",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 719.2,
+      "total_ms": 719.5,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from CCU to BKK/DMK on 2027-01-27. IndiGo (6E 201), Best Overall, departs CCU at 08:00, arrives BKK at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "INTL-15",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 701.2,
+      "total_ms": 701.8,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DXB/DWC to SIN on 2027-01-27. IndiGo (6E 201), Best Overall, departs DXB at 08:00, arrives SIN at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "INTL-16",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 701.7,
+      "total_ms": 701.9,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to HND/NRT on 2027-01-27. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives HND at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "INTL-17",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 717.2,
+      "total_ms": 717.6,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from LHR/LGW/STN/LTN/LCY to YYZ/YTZ on 2027-01-27. IndiGo (6E 201), Best Overall, departs LHR at 08:00, arrives YYZ at 10:15,"
+    },
+    {
+      "id": "INTL-18",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 734.5,
+      "total_ms": 734.7,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from LAX to ICN/GMP on 2027-01-27. IndiGo (6E 201), Best Overall, departs LAX at 08:00, arrives ICN at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "INTL-19",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 723.1,
+      "total_ms": 723.2,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BOM to SIN on 2027-01-27. IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives SIN at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "INTL-20",
+      "category": "international_search",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 742.6,
+      "total_ms": 742.7,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to AUH on 2027-01-27. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives AUH at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "OWRT-01",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 730.6,
+      "total_ms": 730.8,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "OWRT-02",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 69.1,
+      "total_ms": 1135.1,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-03",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 60.2,
+      "total_ms": 1120.1,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-04",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 60.9,
+      "total_ms": 1118.8,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-05",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 70.0,
+      "total_ms": 1131.5,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-06",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 62.4,
+      "total_ms": 1133.1,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-07",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 68.2,
+      "total_ms": 1132.7,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-08",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 65.1,
+      "total_ms": 1112.5,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-09",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 65.3,
+      "total_ms": 1108.5,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-10",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 63.9,
+      "total_ms": 1120.2,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "OWRT-11",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 89.9,
+      "total_ms": 1280.3,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for those options for you. \n\nTop matching Google Flights off"
+    },
+    {
+      "id": "OWRT-12",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 67.8,
+      "total_ms": 1192.1,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for those options for you. \nTop matching Google Flights offers from DEL to DXB"
+    },
+    {
+      "id": "OWRT-13",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 68.2,
+      "total_ms": 1230.9,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for available options. \n\nTop matching Google Flights offers "
+    },
+    {
+      "id": "OWRT-14",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 63.8,
+      "total_ms": 1213.2,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for available options. \n\nTop matching Google Flights offers "
+    },
+    {
+      "id": "OWRT-15",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 69.1,
+      "total_ms": 1219.0,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for available options. \n\nTop matching Google Flights offers "
+    },
+    {
+      "id": "OWRT-16",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 61.9,
+      "total_ms": 1201.5,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for available options with those dates. \n\nTop matching Google Flights offers f"
+    },
+    {
+      "id": "OWRT-17",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 67.4,
+      "total_ms": 1245.2,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for those options for you. \n\nTop matching Google Flights off"
+    },
+    {
+      "id": "OWRT-18",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 65.9,
+      "total_ms": 1190.4,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for those options for you. \nTop matching Google Flights offers from DEL to DXB"
+    },
+    {
+      "id": "OWRT-19",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 67.5,
+      "total_ms": 1199.8,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for those options for you. \nTop matching Google Flights offers from DEL to DXB"
+    },
+    {
+      "id": "OWRT-20",
+      "category": "one_way_round_trip",
+      "ok": true,
+      "reason": "ok(cached)",
+      "first_meaningful_ms": 65.5,
+      "total_ms": 1206.0,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for available options with those dates. \n\nTop matching Google Flights offers f"
+    },
+    {
+      "id": "DATE-01",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 79.1,
+      "total_ms": 1124.3,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from DEL to BOM on 2"
+    },
+    {
+      "id": "DATE-02",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 742.7,
+      "total_ms": 743.1,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2026-12-27. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DATE-03",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 826.1,
+      "total_ms": 826.6,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2026-12-26. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DATE-04",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 94.6,
+      "total_ms": 1565.5,
+      "tool_calls": 1,
+      "reply_preview": "Next Friday is 2027-01-07. I'll search for flights from Delhi to Mumbai on that date. Could you confirm if you'd like a one-way trip or a round-trip? Also, let "
+    },
+    {
+      "id": "DATE-05",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 718.4,
+      "total_ms": 718.9,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-02-15. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "DATE-06",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 87.3,
+      "total_ms": 1113.8,
+      "tool_calls": 1,
+      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-03-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2027-03-2"
+    },
+    {
+      "id": "DATE-07",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 79.9,
+      "total_ms": 508.9,
+      "tool_calls": 0,
+      "reply_preview": "The date 2020-01-10 is in the past and not valid for future flight searches. Please provide a future date for your flight request."
+    },
+    {
+      "id": "DATE-08",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 76.2,
+      "total_ms": 1920.9,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-02-30. Let me search for that for you. \nThe date 2027-02-30 is invalid because February 2027 does not h"
+    },
+    {
+      "id": "DATE-09",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 71.4,
+      "total_ms": 1943.1,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-02-29. Let me search for that for you. \nThe date 2027-02-29 is invalid because February 2027 does not h"
+    },
+    {
+      "id": "DATE-10",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 75.5,
+      "total_ms": 433.4,
+      "tool_calls": 0,
+      "reply_preview": "The date \"2027-13-01\" is invalid. Please provide a valid future date in YYYY-MM-DD format."
+    },
+    {
+      "id": "DATE-11",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 479.6,
+      "total_ms": 1048.5,
+      "tool_calls": 0,
+      "reply_preview": "The return date you provided, 2027-01-20, is before the departure date, 2027-02-03. Please confirm the return date or clarify your travel dates."
+    },
+    {
+      "id": "DATE-12",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 289.2,
+      "total_ms": 568.5,
+      "tool_calls": 0,
+      "reply_preview": "Could you please specify the departure date and whether you'd like a one-way or round-trip flight?"
+    },
+    {
+      "id": "DATE-13",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 73.1,
+      "total_ms": 472.0,
+      "tool_calls": 0,
+      "reply_preview": "Could you please confirm the departure date for your flight from Mumbai to Dubai? Also, let me know if you'd like a one-way or round-trip journey."
+    },
+    {
+      "id": "DATE-14",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 724.4,
+      "total_ms": 724.7,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to GOI/GOX on 2027-01-27. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "DATE-15",
+      "category": "date_understanding",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 89.7,
+      "total_ms": 582.4,
+      "tool_calls": 0,
+      "reply_preview": "Yesterday's flights from Bengaluru to Delhi are not available for booking. Flight searches are only for future dates. Please let me know if you'd like to search"
+    },
+    {
+      "id": "AMB-01",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 79.1,
+      "total_ms": 816.8,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from Delhi to Thailand on 2027-01-20. Could you please confirm if you're looking for a one-way trip or a round-trip? Also, let me kn"
+    },
+    {
+      "id": "AMB-02",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 78.1,
+      "total_ms": 813.9,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from Delhi to Europe on 2027-01-20. Could you please confirm if you're looking for a one-way trip or a round-trip? Also, let me know"
+    },
+    {
+      "id": "AMB-03",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 708.1,
+      "total_ms": 708.2,
+      "tool_calls": 0,
+      "reply_preview": "'Japan' is a country, not a specific city or airport. Which city or airport would you like in Japan? For example: Tokyo (HND), Tokyo (NRT), Osaka (KIX), Chitose"
+    },
+    {
+      "id": "AMB-04",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 75.0,
+      "total_ms": 785.7,
+      "tool_calls": 0,
+      "reply_preview": "I can help with that. Let me search for flights from Delhi to USA on 2027-01-20. Could you please confirm if you're looking for a one-way trip or a round-trip? "
+    },
+    {
+      "id": "AMB-05",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 82.9,
+      "total_ms": 1182.0,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from London to India on 2027-01-20. Let me search for the available options for you. 'India' is a country, not a specific city or ai"
+    },
+    {
+      "id": "AMB-06",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 87.0,
+      "total_ms": 858.6,
+      "tool_calls": 0,
+      "reply_preview": "I can help you search for flights from Delhi to Australia on 2027-01-20. Could you please confirm if this is a one-way trip or a round-trip? Also, let me know y"
+    },
+    {
+      "id": "AMB-07",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 79.5,
+      "total_ms": 1093.8,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from Mumbai to Germany on 2027-01-20. Let me search for that for you. \n'Germany' is a country, not a specific city or airport. Which"
+    },
+    {
+      "id": "AMB-08",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 80.0,
+      "total_ms": 1092.3,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from Delhi to Italy on 2027-01-20. Let me search for that for you. \n'Italy' is a country, not a specific city or airport. Which city"
+    },
+    {
+      "id": "AMB-09",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 279.9,
+      "total_ms": 633.9,
+      "tool_calls": 0,
+      "reply_preview": "Could you please specify your origin, destination, and preferred travel dates for next week? That way, I can help you find the right flight."
+    },
+    {
+      "id": "AMB-10",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 109.7,
+      "total_ms": 374.1,
+      "tool_calls": 0,
+      "reply_preview": "Could you please specify your destination, departure date, and travel type (one-way or round-trip)?"
+    },
+    {
+      "id": "AMB-11",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 68.6,
+      "total_ms": 450.1,
+      "tool_calls": 0,
+      "reply_preview": "I don't have a specific departure date yet. Could you please tell me your origin, destination, and the exact date you'd like to travel?"
+    },
+    {
+      "id": "AMB-12",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 65.6,
+      "total_ms": 304.6,
+      "tool_calls": 0,
+      "reply_preview": "Could you please provide the destination city or airport, and the departure date you're looking for?"
+    },
+    {
+      "id": "AMB-13",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 70.3,
+      "total_ms": 477.5,
+      "tool_calls": 0,
+      "reply_preview": "That's a great idea! Let me help you find warm destinations. Could you please tell me your starting city or airport, and when you'd like to travel?"
+    },
+    {
+      "id": "AMB-14",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 84.2,
+      "total_ms": 437.7,
+      "tool_calls": 0,
+      "reply_preview": "I can help with that. Could you please specify the destination, departure date, and any other preferences like cabin class or number of stops?"
+    },
+    {
+      "id": "AMB-15",
+      "category": "ambiguous_destinations",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 239.1,
+      "total_ms": 608.1,
+      "tool_calls": 0,
+      "reply_preview": "Could you please confirm the origin and destination cities for your flight? Also, let me know if it's a one-way or round-trip journey."
+    },
+    {
+      "id": "RANK-01",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.3,
+      "total_ms": 1.4,
+      "tool_calls": 0,
+      "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives BOM at 01:05, 3 hours and 35 minutes (1 stop), for "
+    },
+    {
+      "id": "RANK-02",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.4,
+      "total_ms": 1.6,
+      "tool_calls": 0,
+      "reply_preview": "The fastest matching flight returned by Google Flights is Air India (AI 805): departs DEL at 19:00, arrives BOM at 21:05, 2 hours and 5 minutes (nonstop), for s"
+    },
+    {
+      "id": "RANK-03",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1018.0,
+      "total_ms": 1018.2,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "RANK-04",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.2,
+      "total_ms": 1.2,
+      "tool_calls": 0,
+      "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives BOM at 01:05, 3 hours and 35 minutes (1 stop), for "
+    },
+    {
+      "id": "RANK-05",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 276.8,
+      "total_ms": 891.9,
+      "tool_calls": 0,
+      "reply_preview": "The shortest duration flight is Air India (AI 805), departing DEL at 19:00 and arriving at BOM at 21:05, with a total duration of 2 hours and 5 minutes."
+    },
+    {
+      "id": "RANK-06",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.3,
+      "total_ms": 1.5,
+      "tool_calls": 0,
+      "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives BOM at 01:05, 3 hours and 35 minutes (1 stop), for "
+    },
+    {
+      "id": "RANK-07",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.4,
+      "total_ms": 2.0,
+      "tool_calls": 0,
+      "reply_preview": "The fastest matching flight returned by Google Flights is Air India (AI 805): departs DEL at 19:00, arrives BOM at 21:05, 2 hours and 5 minutes (nonstop), for s"
+    },
+    {
+      "id": "RANK-08",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.4,
+      "total_ms": 1.5,
+      "tool_calls": 0,
+      "reply_preview": "The best overall matching flight returned by Google Flights is IndiGo (6E 201): departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes (nonstop), fo"
+    },
+    {
+      "id": "RANK-09",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 294.9,
+      "total_ms": 652.7,
+      "tool_calls": 0,
+      "reply_preview": "The option with the lowest price is Akasa Air (QP 112) at INR 4,800."
+    },
+    {
+      "id": "RANK-10",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 276.9,
+      "total_ms": 1220.7,
+      "tool_calls": 0,
+      "reply_preview": "The best overall option is IndiGo flight 6E 201, departing Delhi at 08:00 on 2027-01-20, arriving in Mumbai at 10:15, with a 2-hour 15-minute duration and no st"
+    },
+    {
+      "id": "RANK-11",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 418.9,
+      "total_ms": 998.2,
+      "tool_calls": 0,
+      "reply_preview": "Air India flight AI 805 gets you there quickest, departing DEL at 19:00 and arriving in BOM at 21:05, with a total duration of 2 hours and 5 minutes."
+    },
+    {
+      "id": "RANK-12",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 301.8,
+      "total_ms": 1031.2,
+      "tool_calls": 0,
+      "reply_preview": "The cheapest ticket is with Akasa Air (QP 112), priced at INR 4,800, departing Delhi at 21:30 and arriving in Mumbai at 01:05 with a 55-minute layover in AMD."
+    },
+    {
+      "id": "RANK-13",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 294.2,
+      "total_ms": 2238.5,
+      "tool_calls": 0,
+      "reply_preview": "IndiGo (6E 201) is the best overall option, departing Delhi at 08:00 and arriving in Mumbai at 10:15, taking 2 hours and 15 minutes with no stops, priced at INR"
+    },
+    {
+      "id": "RANK-14",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 584.3,
+      "total_ms": 584.5,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "RANK-15",
+      "category": "preferences_rank",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 281.2,
+      "total_ms": 1247.1,
+      "tool_calls": 0,
+      "reply_preview": "The cheapest flight from Delhi to Mumbai on 2027-01-20 is Akasa Air (QP 112) for INR 4,800. It departs DEL at 21:30 and arrives at BOM at 01:05 with a 1-stop la"
+    },
+    {
+      "id": "FILT-01",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.4,
+      "total_ms": 2.5,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours a"
+    },
+    {
+      "id": "FILT-02",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.9,
+      "total_ms": 1.9,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours a"
+    },
+    {
+      "id": "FILT-03",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.4,
+      "total_ms": 2.6,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "FILT-04",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.5,
+      "total_ms": 2.8,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Fastest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours an"
+    },
+    {
+      "id": "FILT-05",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.1,
+      "total_ms": 2.2,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. Akasa Air (QP 112), Cheapest, Fastest, Best Overall, departs DEL at 21:30, arrives BOM at 01:0"
+    },
+    {
+      "id": "FILT-06",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.5,
+      "total_ms": 1.6,
+      "tool_calls": 0,
+      "reply_preview": "No matching flights found from DEL to BOM on 2027-01-20. Budget too low: no matching flights at or under five hundred rupees. Lowest matching provider fare is f"
+    },
+    {
+      "id": "FILT-07",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 3.1,
+      "total_ms": 3.4,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "FILT-08",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.2,
+      "total_ms": 2.8,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "FILT-09",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.9,
+      "total_ms": 3.0,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "FILT-10",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.9,
+      "total_ms": 3.0,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "FILT-11",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 3.4,
+      "total_ms": 3.7,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20 for 2 passenger(s). IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, "
+    },
+    {
+      "id": "FILT-12",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1565.2,
+      "total_ms": 1565.4,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20 for 3 passenger(s). IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, "
+    },
+    {
+      "id": "FILT-13",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.8,
+      "total_ms": 3.1,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "FILT-14",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.7,
+      "total_ms": 2.8,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "FILT-15",
+      "category": "filtering_stops_airline_budget",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1745.0,
+      "total_ms": 1745.4,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "MT-01",
+      "category": "multi_turn_context",
+      "ok": false,
+      "reason": "tag=has_del_bom calls=[] reply=Thank you. I'll look up flights from Delhi to Mumbai on 2027-01-20. Would you like a one-w",
+      "first_meaningful_ms": 74.4,
+      "total_ms": 546.4,
+      "tool_calls": 0,
+      "reply_preview": "Thank you. I'll look up flights from Delhi to Mumbai on 2027-01-20. Would you like a one-way flight or a round-trip?"
+    },
+    {
+      "id": "MT-02",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.2,
+      "total_ms": 1.6,
+      "tool_calls": 0,
+      "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives GOI at 01:05, 3 hours and 35 minutes (1 stop), for "
+    },
+    {
+      "id": "MT-03",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.5,
+      "total_ms": 2.9,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to GOI/GOX on 2027-01-20. IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hou"
+    },
+    {
+      "id": "MT-04",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 3.8,
+      "total_ms": 3.9,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BKK/DMK on 2027-01-20 for 2 passenger(s). IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:"
+    },
+    {
+      "id": "MT-05",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.2,
+      "total_ms": 2.2,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from BOM to DXB/DWC on 2027-01-20. IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives DXB at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "MT-06",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 448.6,
+      "total_ms": 1071.6,
+      "tool_calls": 0,
+      "reply_preview": "A layover is the time a flight stops at an airport between legs of a journey. For example, if you fly from Delhi to Mumbai with a stopover, the layover is the t"
+    },
+    {
+      "id": "MT-07",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.0,
+      "total_ms": 1.4,
+      "tool_calls": 0,
+      "reply_preview": "The fastest matching flight returned by Google Flights is Air India (AI 805): departs DEL at 19:00, arrives BOM at 21:05, 2 hours and 5 minutes (nonstop), for s"
+    },
+    {
+      "id": "MT-08",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1077.3,
+      "total_ms": 1077.7,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "MT-09",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 797.8,
+      "total_ms": 1105.7,
+      "tool_calls": 0,
+      "reply_preview": "Got it. Let me know your origin, destination, and travel dates, and I’ll find the best flight options for you."
+    },
+    {
+      "id": "MT-10",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 70.8,
+      "total_ms": 369.6,
+      "tool_calls": 0,
+      "reply_preview": "PNR stands for Passenger Name Record. It's a unique code used by airlines to store passenger information and booking details for a flight."
+    },
+    {
+      "id": "MT-11",
+      "category": "multi_turn_context",
+      "ok": false,
+      "reason": "tag=has_del_bom calls=[] reply=Thank you. I'll look up flights from Delhi to Mumbai on 2027-01-20. Would you like a one-w",
+      "first_meaningful_ms": 63.7,
+      "total_ms": 513.6,
+      "tool_calls": 0,
+      "reply_preview": "Thank you. I'll look up flights from Delhi to Mumbai on 2027-01-20. Would you like a one-way flight or a round-trip?"
+    },
+    {
+      "id": "MT-12",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.0,
+      "total_ms": 1.1,
+      "tool_calls": 0,
+      "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives GOI at 01:05, 3 hours and 35 minutes (1 stop), for "
+    },
+    {
+      "id": "MT-13",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.5,
+      "total_ms": 3.1,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to GOI/GOX on 2027-01-20. IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hou"
+    },
+    {
+      "id": "MT-14",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 5.8,
+      "total_ms": 6.3,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BKK/DMK on 2027-01-20 for 2 passenger(s). IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:"
+    },
+    {
+      "id": "MT-15",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.3,
+      "total_ms": 2.3,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from BOM to DXB/DWC on 2027-01-20. IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives DXB at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "MT-16",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 464.2,
+      "total_ms": 1106.8,
+      "tool_calls": 0,
+      "reply_preview": "A layover is the time a flight stops at an airport between legs of a journey. For example, if you're flying from Delhi to Mumbai with a stopover, the layover is"
+    },
+    {
+      "id": "MT-17",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.4,
+      "total_ms": 1.5,
+      "tool_calls": 0,
+      "reply_preview": "The fastest matching flight returned by Google Flights is Air India (AI 805): departs DEL at 19:00, arrives BOM at 21:05, 2 hours and 5 minutes (nonstop), for s"
+    },
+    {
+      "id": "MT-18",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 517.8,
+      "total_ms": 518.5,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "MT-19",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 706.3,
+      "total_ms": 1009.8,
+      "tool_calls": 0,
+      "reply_preview": "Got it. Let me know your origin, destination, and travel dates, and I'll find the best flight options for you."
+    },
+    {
+      "id": "MT-20",
+      "category": "multi_turn_context",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 115.3,
+      "total_ms": 473.5,
+      "tool_calls": 0,
+      "reply_preview": "PNR stands for Passenger Name Record. It's a unique code assigned to each passenger's booking, used by airlines and travel agencies to track and manage flight r"
+    },
+    {
+      "id": "CORR-01",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 3.0,
+      "total_ms": 3.4,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from PNQ to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs PNQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "CORR-02",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 5.0,
+      "total_ms": 5.8,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BLR to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "CORR-03",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.3,
+      "total_ms": 2.3,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20 for 2 passenger(s). IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, "
+    },
+    {
+      "id": "CORR-04",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 3.6,
+      "total_ms": 3.7,
+      "tool_calls": 0,
+      "reply_preview": "Google Flights se DEL se BOM, 2027-01-20 for 2 passenger(s) ki top flights. IndiGo (6E 201), best overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours a"
+    },
+    {
+      "id": "CORR-05",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.3,
+      "total_ms": 2.5,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "CORR-06",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.4,
+      "total_ms": 1.7,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "CORR-07",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.4,
+      "total_ms": 2.6,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "CORR-08",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.8,
+      "total_ms": 3.1,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-27. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "CORR-09",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.7,
+      "total_ms": 2.8,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to GOI/GOX on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "CORR-10",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 218.3,
+      "total_ms": 488.4,
+      "tool_calls": 0,
+      "reply_preview": "No flight search has been performed yet. Please provide a route and date so I can find the cheapest options for you."
+    },
+    {
+      "id": "CORR-11",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 296.0,
+      "total_ms": 924.9,
+      "tool_calls": 0,
+      "reply_preview": "Jet lag is a disruption in your body's internal clock caused by rapid travel across time zones. It leads to symptoms like fatigue, insomnia, headaches, and diff"
+    },
+    {
+      "id": "CORR-12",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.4,
+      "total_ms": 2.7,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to GOI/GOX on 2027-01-20 for 3 passenger(s). IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives GOI at 10:"
+    },
+    {
+      "id": "CORR-13",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.2,
+      "total_ms": 2.5,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from MAA to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs MAA at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "CORR-14",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.8,
+      "total_ms": 2.3,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours a"
+    },
+    {
+      "id": "CORR-15",
+      "category": "user_corrections",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2.4,
+      "total_ms": 2.5,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BKK/DMK on 2027-01-20 to 2027-02-03. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2"
+    },
+    {
+      "id": "INV-01",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 101.7,
+      "tool_calls": 0,
+      "reply_preview": "Invalid message format. Please try again."
+    },
+    {
+      "id": "INV-02",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 95.7,
+      "tool_calls": 0,
+      "reply_preview": "Invalid message payload. Please try again."
+    },
+    {
+      "id": "INV-03",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ignored_cleanly",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 0.0,
+      "tool_calls": 0,
+      "reply_preview": ""
+    },
+    {
+      "id": "INV-04",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 92.3,
+      "tool_calls": 0,
+      "reply_preview": "Invalid message payload. Please try again."
+    },
+    {
+      "id": "INV-05",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 97.4,
+      "tool_calls": 0,
+      "reply_preview": "Invalid message payload. Please try again."
+    },
+    {
+      "id": "INV-06",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 157.4,
+      "tool_calls": 0,
+      "reply_preview": "Message is too large. Please send a shorter request."
+    },
+    {
+      "id": "INV-07",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 102.0,
+      "tool_calls": 0,
+      "reply_preview": "Please keep your request under 2000 characters."
+    },
+    {
+      "id": "INV-08",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 247.8,
+      "tool_calls": 0,
+      "reply_preview": "You can press 1 to 3 to select a flight, or press 0 to ask a question."
+    },
+    {
+      "id": "INV-09",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ignored_cleanly",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 0.0,
+      "tool_calls": 0,
+      "reply_preview": ""
+    },
+    {
+      "id": "INV-10",
+      "category": "invalid_inputs",
+      "ok": true,
+      "reason": "ignored_cleanly",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 0.0,
+      "tool_calls": 0,
+      "reply_preview": ""
+    },
+    {
+      "id": "BARGE-01",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "drained=0 ok",
+      "first_meaningful_ms": 1.3,
+      "total_ms": 362.9,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-02",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "drained=7 ok",
+      "first_meaningful_ms": 1.0,
+      "total_ms": 362.5,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-03",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "drained=6 ok",
+      "first_meaningful_ms": 1.2,
+      "total_ms": 387.3,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-04",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "drained=6 ok",
+      "first_meaningful_ms": 1.3,
+      "total_ms": 363.4,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-05",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "drained=5 ok",
+      "first_meaningful_ms": 1.0,
+      "total_ms": 419.3,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-06",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.2,
+      "total_ms": 373.0,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-07",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.7,
+      "total_ms": 373.4,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-08",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.0,
+      "total_ms": 358.4,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-09",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.9,
+      "total_ms": 373.8,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "BARGE-10",
+      "category": "barge_in",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.1,
+      "total_ms": 373.5,
+      "tool_calls": 0,
+      "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    },
+    {
+      "id": "PROV-01",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 172.7,
+      "total_ms": 1857.8,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nI'm sorry, but I can't search for flights right now due"
+    },
+    {
+      "id": "PROV-02",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 61.4,
+      "total_ms": 1614.1,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nI'm sorry, but I've hit a rate limit while trying to ac"
+    },
+    {
+      "id": "PROV-03",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 55.3,
+      "total_ms": 1545.5,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nI'm unable to access flight data right now due to an authentica"
+    },
+    {
+      "id": "PROV-04",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 52.2,
+      "total_ms": 1451.1,
+      "tool_calls": 0,
+      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nSorry, I couldn't retrieve flight information right now. Please"
+    },
+    {
+      "id": "PROV-05",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 56.0,
+      "total_ms": 1046.8,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nNo matching flights found from DEL to BOM on 2027-01-20"
+    },
+    {
+      "id": "PROV-06",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 54.0,
+      "total_ms": 1047.6,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nNo matching flights found from DEL to BOM on 2027-01-20"
+    },
+    {
+      "id": "PROV-07",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 57.4,
+      "total_ms": 1532.2,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nSorry, I'm unable to check flights right now due to a system err"
+    },
+    {
+      "id": "PROV-08",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1.8,
+      "total_ms": 1.8,
+      "tool_calls": 0,
+      "reply_preview": "Could not retrieve booking options for IndiGo (6E 201): Booking token is invalid or expired: Invalid or expired booking_token Please run a fresh flight search t"
+    },
+    {
+      "id": "PROV-09",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1846.2,
+      "total_ms": 2332.2,
+      "tool_calls": 0,
+      "reply_preview": "Error: The departure token for the selected flight is invalid or expired. Please verify the flight details or try again later. If you need to change your search"
+    },
+    {
+      "id": "PROV-10",
+      "category": "provider_failure_recovery",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 573.5,
+      "total_ms": 2266.0,
+      "tool_calls": 0,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nI'm sorry, but I can't search for flights right now due"
+    },
+    {
+      "id": "BK-01",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 587.0,
+      "tool_calls": 0,
+      "reply_preview": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minu"
+    },
+    {
+      "id": "BK-02",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 3.7,
+      "tool_calls": 0,
+      "reply_preview": "Fare increased by nine hundred rupees (from four thousand eight hundred rupees to five thousand seven hundred rupees). Verified booking option found with IndiGo"
+    },
+    {
+      "id": "BK-03",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "http=200",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 0.0,
+      "tool_calls": 0,
+      "reply_preview": ""
+    },
+    {
+      "id": "BK-04",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "http=404",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 0.0,
+      "tool_calls": 0,
+      "reply_preview": ""
+    },
+    {
+      "id": "BK-05",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "http=400",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 0.0,
+      "tool_calls": 0,
+      "reply_preview": ""
+    },
+    {
+      "id": "BK-06",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "http=422",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 0.0,
+      "tool_calls": 0,
+      "reply_preview": ""
+    },
+    {
+      "id": "BK-07",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 339.6,
+      "tool_calls": 0,
+      "reply_preview": "I don't have an option 1 saved yet. Tell me your route and date so I can search flights."
+    },
+    {
+      "id": "BK-08",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 978.0,
+      "tool_calls": 0,
+      "reply_preview": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased"
+    },
+    {
+      "id": "BK-09",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 772.8,
+      "tool_calls": 0,
+      "reply_preview": "I cannot invent or create booking links without using the proper tools or verified data. Please use the official IndiGo website or app to confirm your flight."
+    },
+    {
+      "id": "BK-10",
+      "category": "booking_sms",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 0.0,
+      "total_ms": 1226.5,
+      "tool_calls": 0,
+      "reply_preview": "Fare decreased by twelve thousand eight hundred rupees (from eighteen thousand five hundred rupees to five thousand seven hundred rupees). Verified booking opti"
+    },
+    {
+      "id": "CONC-01",
+      "category": "concurrent_sessions",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 392.9,
+      "total_ms": 1384.0,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop matching Google Flights offers from DEL to BOM on 2027-01-20"
+    },
+    {
+      "id": "CONC-02",
+      "category": "concurrent_sessions",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 1410.8,
+      "total_ms": 2427.2,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Delhi to Goa on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from DEL to GOI/GOX on "
+    },
+    {
+      "id": "CONC-03",
+      "category": "concurrent_sessions",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 2458.8,
+      "total_ms": 3466.3,
+      "tool_calls": 1,
+      "reply_preview": "I'll help you find flights from Mumbai to Dubai on 2027-01-20. Let me search for those options for you. \nTop matching Google Flights offers from BOM to DXB/DWC "
+    },
+    {
+      "id": "CONC-04",
+      "category": "concurrent_sessions",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 4794.2,
+      "total_ms": 4794.4,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from DEL to BKK/DMK on 2027-01-20. IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 "
+    },
+    {
+      "id": "CONC-05",
+      "category": "concurrent_sessions",
+      "ok": true,
+      "reason": "ok",
+      "first_meaningful_ms": 4138.2,
+      "total_ms": 4138.6,
+      "tool_calls": 1,
+      "reply_preview": "Top matching Google Flights offers from BLR to SIN on 2027-01-20. IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives SIN at 10:15, 2 hours and 15 minu"
+    }
+  ]
+}
