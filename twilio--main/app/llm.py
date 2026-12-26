@@ -971,7 +971,33 @@ class VoiceSession:
                 user_sess = self.engine.sessions.get_or_create(self.session_id)
                 outbound = user_sess.select_offer(_parse_selection(arguments.get("selection")))
                 if not user_sess.current_request:
-                    raise ValidationError("No active round-trip search found in this session.")
+                    raise ValidationError("No active flight search found in this session.")
+                if (
+                    user_sess.current_request.trip_type.value == "one_way"
+                    or not user_sess.current_request.return_date
+                ):
+                    user_sess.selected_offer = outbound
+                    price_str = (
+                        f"{outbound.currency} {outbound.price:,.0f}"
+                        if outbound.price is not None
+                        else "price unavailable"
+                    )
+                    fn_str = ", ".join(outbound.flight_numbers) or outbound.airline
+                    return {
+                        "status": "ok",
+                        "selected_one_way": True,
+                        "flight_id": fn_str,
+                        "airline": outbound.airline,
+                        "origin_airport": outbound.origin_airport,
+                        "destination_airport": outbound.destination_airport,
+                        "price": outbound.price,
+                        "currency": outbound.currency,
+                        "message": (
+                            f"Selected one-way flight {outbound.airline} ({fn_str}) "
+                            f"from {outbound.origin_airport} to {outbound.destination_airport} "
+                            f"for {price_str}. Would you like me to fetch the verified booking options?"
+                        ),
+                    }
                 ret_result = self.engine.select_outbound_and_search_return(
                     user_sess.current_request, outbound
                 )
@@ -1000,10 +1026,18 @@ class VoiceSession:
                 )
                 return self._serialize_booking_result(bk, route_label=route_label)
             if name == "reset_flight_search":
-                self.engine.sessions.get_or_create(self.session_id).reset()
-                self.last_search_results = []
+                self._clear_flight_state()
                 return {"status": "ok", "message": "Flight search session cleared."}
             if name == "get_live_flight_status":
+                fn_raw = str(arguments.get("flight_number") or "").strip().upper()
+                if re.fullmatch(r"[A-Z]{3}", fn_raw):
+                    return {
+                        "status": "clarification_needed",
+                        "message": (
+                            f"It looks like {fn_raw} is an airport code, not a flight number. "
+                            f"Where would you like to fly from {fn_raw}, and on what date?"
+                        ),
+                    }
                 return get_live_flight_status(flight_number=arguments["flight_number"])
             return {"status": "error", "message": f"Unknown tool: {name}"}
         except (FlightEngineError, PydanticValidationError, ValueError) as exc:
@@ -1044,7 +1078,33 @@ class VoiceSession:
                 user_sess = self.engine.sessions.get_or_create(self.session_id)
                 outbound = user_sess.select_offer(_parse_selection(arguments.get("selection")))
                 if not user_sess.current_request:
-                    raise ValidationError("No active round-trip search found in this session.")
+                    raise ValidationError("No active flight search found in this session.")
+                if (
+                    user_sess.current_request.trip_type.value == "one_way"
+                    or not user_sess.current_request.return_date
+                ):
+                    user_sess.selected_offer = outbound
+                    price_str = (
+                        f"{outbound.currency} {outbound.price:,.0f}"
+                        if outbound.price is not None
+                        else "price unavailable"
+                    )
+                    fn_str = ", ".join(outbound.flight_numbers) or outbound.airline
+                    return {
+                        "status": "ok",
+                        "selected_one_way": True,
+                        "flight_id": fn_str,
+                        "airline": outbound.airline,
+                        "origin_airport": outbound.origin_airport,
+                        "destination_airport": outbound.destination_airport,
+                        "price": outbound.price,
+                        "currency": outbound.currency,
+                        "message": (
+                            f"Selected one-way flight {outbound.airline} ({fn_str}) "
+                            f"from {outbound.origin_airport} to {outbound.destination_airport} "
+                            f"for {price_str}. Would you like me to fetch the verified booking options?"
+                        ),
+                    }
                 ret_result = await self.engine.aselect_outbound_and_search_return(
                     user_sess.current_request, outbound
                 )
@@ -1073,10 +1133,18 @@ class VoiceSession:
                 )
                 return self._serialize_booking_result(bk, route_label=route_label)
             if name == "reset_flight_search":
-                self.engine.sessions.get_or_create(self.session_id).reset()
-                self.last_search_results = []
+                self._clear_flight_state()
                 return {"status": "ok", "message": "Flight search session cleared."}
             if name == "get_live_flight_status":
+                fn_raw = str(arguments.get("flight_number") or "").strip().upper()
+                if re.fullmatch(r"[A-Z]{3}", fn_raw):
+                    return {
+                        "status": "clarification_needed",
+                        "message": (
+                            f"It looks like {fn_raw} is an airport code, not a flight number. "
+                            f"Where would you like to fly from {fn_raw}, and on what date?"
+                        ),
+                    }
                 return get_live_flight_status(flight_number=arguments["flight_number"])
             return {"status": "error", "message": f"Unknown tool: {name}"}
         except (FlightEngineError, PydanticValidationError, ValueError) as exc:
@@ -1145,6 +1213,25 @@ class VoiceSession:
         }
         return reply
 
+    def _clear_flight_state(self) -> None:
+        """Reset session search state and fence prior offer history so no stale fares leak."""
+        self.engine.sessions.get_or_create(self.session_id).reset()
+        self.last_search_results = []
+        if self.messages and self.messages[0].get("role") == "system":
+            self.messages = [
+                self.messages[0],
+                {
+                    "role": "system",
+                    "content": (
+                        "Previous flight search was reset or canceled by the user. "
+                        "Do NOT reference, repeat, or quote any earlier flight offers, airlines, "
+                        "routes, or prices. Ask the user for a new route and date if they ask about flights."
+                    ),
+                },
+            ]
+        else:
+            self.messages = []
+
     def _try_fast_path(self, user_text: str, lang: str) -> str | None:
         if not self.enable_fast_path or self.mode != "live":
             return None
@@ -1156,10 +1243,38 @@ class VoiceSession:
             voice=(self.response_format == "voice"),
         )
 
+    def _try_cancel_fast_path(self, user_text: str) -> str | None:
+        if self.mode != "live":
+            return None
+        sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+        intent = classify_turn_intent(user_text, has_active_results=bool(sr and sr.offers))
+        if intent == "CANCEL":
+            self._clear_flight_state()
+            return "Your flight search has been canceled and cleared. Let me know whenever you'd like to search again!"
+        return None
+
     def chat(self, user_text: str, client: OpenAI | None = None, max_tool_rounds: int = 5) -> str:
         """Process one user turn synchronously with fast-path, language control, and provider routing."""
         t0 = time.perf_counter()
         lang = detect_user_language(user_text)
+
+        cancel_reply = self._try_cancel_fast_path(user_text)
+        if cancel_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": cancel_reply})
+            ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self.last_turn_metrics = {
+                "provider": "deterministic_route",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "intent": "CANCEL",
+                "language": lang,
+                "tool_calls": 1,
+                "total_ms": ms,
+                "ttft_ms": ms,
+            }
+            return cancel_reply
 
         fast_reply = self._try_fast_path(user_text, lang)
         if fast_reply is not None:
@@ -1300,6 +1415,24 @@ class VoiceSession:
         """Process one user turn asynchronously with fast-path, language control, and provider routing."""
         t0 = time.perf_counter()
         lang = detect_user_language(user_text)
+
+        cancel_reply = self._try_cancel_fast_path(user_text)
+        if cancel_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": cancel_reply})
+            ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self.last_turn_metrics = {
+                "provider": "deterministic_route",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "intent": "CANCEL",
+                "language": lang,
+                "tool_calls": 1,
+                "total_ms": ms,
+                "ttft_ms": ms,
+            }
+            return cancel_reply
 
         fast_reply = self._try_fast_path(user_text, lang)
         if fast_reply is not None:
@@ -1459,6 +1592,25 @@ class VoiceSession:
         """Yield response text chunks as they arrive (with fast-path and tool-call support)."""
         t0 = time.perf_counter()
         lang = detect_user_language(user_text)
+
+        cancel_reply = self._try_cancel_fast_path(user_text)
+        if cancel_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": cancel_reply})
+            ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self.last_turn_metrics = {
+                "provider": "deterministic_route",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "intent": "CANCEL",
+                "language": lang,
+                "tool_calls": 1,
+                "total_ms": ms,
+                "ttft_ms": ms,
+            }
+            yield cancel_reply
+            return
 
         fast_reply = self._try_fast_path(user_text, lang)
         if fast_reply is not None:
