@@ -39,7 +39,7 @@ from app.flight_engine.security import is_safe_http_url, redact_secrets
 from app.flight_engine.serpapi_monitor import SerpApiMonitor
 from app.flight_engine.service import GlobalFlightSearchEngine
 from app.llm import VoiceSession, get_flight_search_mode
-from app.llm_router import LLMRouter, get_response_format
+from app.llm_router import LLMRouter, classify_runtime_error, get_response_format
 from app.seed import DB_PATH
 from app.sms import _send_sms, sms_log
 
@@ -638,9 +638,9 @@ async def _handle_turn(websocket: WebSocket, session: VoiceSession, user_text: s
         if not emitted_any:
             progress_sent = True
             msg = (
-                "Checking live flight options, please wait a moment."
+                "One moment please, I am preparing your answer."
                 if session.response_format == "voice"
-                else "Still checking live flight options, one moment... "
+                else "One moment... "
             )
             await _send_token(websocket, msg, last=False)
 
@@ -669,19 +669,30 @@ async def _handle_turn(websocket: WebSocket, session: VoiceSession, user_text: s
         progress_task.cancel()
         with suppress(asyncio.CancelledError):
             await progress_task
-        secrets_to_hide = (os.getenv("SERPAPI_API_KEY", ""), os.getenv("LLM_API_KEY", ""))
-        safe_err = redact_secrets(str(exc), secrets_to_hide)
-        print(f"[WS error during turn] {safe_err}")
-        await _stream_text(
-            websocket,
-            "Sorry, something went wrong on my end. Could you please say that again?",
+        err_code, user_msg = classify_runtime_error(exc)
+        secrets_to_hide = (
+            os.getenv("SERPAPI_API_KEY", ""),
+            os.getenv("LLM_API_KEY", ""),
+            os.getenv("TWILIO_AUTH_TOKEN", ""),
+            os.getenv("TWILIO_ACCOUNT_SID", ""),
         )
+        safe_err = redact_secrets(f"{type(exc).__name__}: {exc}", secrets_to_hide)
+        print(
+            f"[WS error] session={session.session_id} code={err_code} "
+            f"provider={session.router.mode} model={session.router.local.model} err={safe_err}"
+        )
+        await _stream_text(websocket, user_msg)
 
 
 def _dtmf_to_prompt(digit: str, session: VoiceSession) -> tuple[str | None, str | None]:
     """Return (direct_reply, llm_prompt) for a pressed DTMF digit."""
     if digit == "0":
-        return ("Sure, go ahead. What would you like to know about these flights?", None)
+        if session.last_search_results:
+            return ("Sure, go ahead. What would you like to know about these flights?", None)
+        return (
+            "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search.",
+            None,
+        )
 
     if digit in {"1", "2", "3"}:
         idx = int(digit) - 1

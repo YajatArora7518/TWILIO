@@ -51,10 +51,13 @@ from app.flight_engine.security import redact_secrets
 from app.flight_engine.service import GlobalFlightSearchEngine
 from app.flights import book_flight, get_live_flight_status, search_flights
 from app.llm_router import (
+    INTENTS_WITHOUT_TOOLS,
     LLMRouter,
+    classify_turn_intent,
     compact_history,
     detect_user_language,
     format_for_voice,
+    format_voice_chunk,
     get_response_format,
     language_instruction,
     try_fast_followup_reply,
@@ -502,14 +505,31 @@ def _build_turn_messages(
     return [sys_msg] + compacted[1:]
 
 
-def _active_state_summary(result: FlightSearchResult | None) -> str | None:
+def _active_state_summary(
+    result: FlightSearchResult | None,
+    *,
+    selected_offer: FlightOffer | None = None,
+    has_booking_handoff: bool = False,
+) -> tuple[str, str]:
+    """Return `(conversation_stage, concise_state_note)` so the LLM never hallucinates flights."""
     if result is None:
-        return None
+        return (
+            "new_conversation",
+            "stage=new_conversation; NO active flight search and NO flight results exist. "
+            "Do NOT say 'these flights' or invent airlines/prices/options. "
+            "Answer greetings and general aviation questions naturally.",
+        )
+    stage = (
+        "booking_handoff" if has_booking_handoff
+        else ("selected_itinerary" if selected_offer is not None
+              else ("active_search_results" if result.offers else "active_search_no_results"))
+    )
     req = result.request
     dep = "/".join(result.resolved_origin.codes)
     arr = "/".join(result.resolved_destination.codes)
     pax = req.adults + req.children + req.infants_in_seat
     parts = [
+        f"stage={stage}",
         f"route={dep}->{arr}",
         f"date={req.departure_date.isoformat()}",
         f"pax={pax}",
@@ -529,7 +549,9 @@ def _active_state_summary(result: FlightSearchResult | None) -> str | None:
     if result.fastest:
         fno = result.fastest.flight_numbers[0] if result.fastest.flight_numbers else ""
         parts.append(f"fastest={result.fastest.airline} {fno} {_fmt_duration(result.fastest.total_duration_minutes)}")
-    return "; ".join(parts) + " (prices are TOTAL fares for all passengers — do NOT multiply)."
+    if selected_offer is not None:
+        parts.append(f"selected={selected_offer.airline} {selected_offer.origin_airport}->{selected_offer.destination_airport}")
+    return stage, "; ".join(parts) + " (prices are TOTAL fares for all passengers — do NOT multiply)."
 
 
 class VoiceSession:
@@ -1258,6 +1280,9 @@ class VoiceSession:
                         "ttft_ms": total_ms,
                     }
                     return det_reply
+        except asyncio.CancelledError:
+            del self.messages[checkpoint:]
+            raise
         except Exception:
             del self.messages[checkpoint:]
             raise
@@ -1312,25 +1337,40 @@ class VoiceSession:
 
         try:
             for _ in range(max_tool_rounds):
-                sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+                us = self.engine.sessions.get_or_create(self.session_id)
+                sr = us.last_search_result
+                stage, state_note = _active_state_summary(
+                    sr,
+                    selected_offer=us.selected_offer,
+                    has_booking_handoff=bool(us.last_booking_options),
+                )
+                intent = classify_turn_intent(
+                    user_text,
+                    has_active_results=bool(sr and sr.offers),
+                    has_selected_offer=us.selected_offer is not None,
+                    has_booking_handoff=bool(us.last_booking_options),
+                )
+                turn_tools = None if intent in INTENTS_WITHOUT_TOOLS else self.active_tools
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=_active_state_summary(sr),
+                    active_state_note=f"{state_note}\nDetected intent: {intent}",
                 )
                 if client is not None:
-                    response = await client.chat.completions.create(
-                        model=get_model_name(),
-                        messages=req_messages,
-                        tools=self.active_tools,
-                        tool_choice="auto",
-                        temperature=0.2,
-                    )
+                    ckw: dict[str, Any] = {
+                        "model": get_model_name(),
+                        "messages": req_messages,
+                        "temperature": 0.2,
+                    }
+                    if turn_tools is not None:
+                        ckw["tools"] = turn_tools
+                        ckw["tool_choice"] = "auto"
+                    response = await client.chat.completions.create(**ckw)
                     used_model = get_model_name()
                 else:
                     response, ep, fell_back = await self.router.complete_async(
-                        messages=req_messages, tools=self.active_tools, temperature=0.2
+                        messages=req_messages, tools=turn_tools, temperature=0.2
                     )
                     used_provider = ep.name
                     used_model = ep.model
@@ -1347,6 +1387,8 @@ class VoiceSession:
                         "fallback_used": fallback_used,
                         "fast_path": False,
                         "deterministic_render": False,
+                        "intent": intent,
+                        "conversation_stage": stage,
                         "language": lang,
                         "tool_calls": tool_count,
                         "input_messages": len(req_messages),
@@ -1397,6 +1439,9 @@ class VoiceSession:
                         "ttft_ms": total_ms,
                     }
                     return det_reply
+        except asyncio.CancelledError:
+            del self.messages[checkpoint:]
+            raise
         except Exception:
             del self.messages[checkpoint:]
             raise
@@ -1453,13 +1498,28 @@ class VoiceSession:
         seen_tool_calls: set[str] = set()
 
         try:
-            for _ in range(max_tool_rounds):
-                sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+            for round_idx in range(max_tool_rounds):
+                us = self.engine.sessions.get_or_create(self.session_id)
+                sr = us.last_search_result
+                stage, state_note = _active_state_summary(
+                    sr,
+                    selected_offer=us.selected_offer,
+                    has_booking_handoff=bool(us.last_booking_options),
+                )
+                intent = classify_turn_intent(
+                    user_text,
+                    has_active_results=bool(sr and sr.offers),
+                    has_selected_offer=us.selected_offer is not None,
+                    has_booking_handoff=bool(us.last_booking_options),
+                )
+                # Omit tool definitions for pure greetings/aviation Q&A/goodbyes/cancels ->
+                # 0 unintended tool calls + ~1,200 fewer prompt tokens on local Qwen3!
+                turn_tools = None if (round_idx == 0 and intent in INTENTS_WITHOUT_TOOLS) else self.active_tools
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=_active_state_summary(sr),
+                    active_state_note=f"{state_note}\nDetected intent: {intent}",
                 )
                 candidates = self.router.candidate_providers()
                 stream_obj = None
@@ -1475,11 +1535,12 @@ class VoiceSession:
                         kwargs: dict[str, Any] = {
                             "model": ep.model,
                             "messages": req_messages,
-                            "tools": self.active_tools,
-                            "tool_choice": "auto",
                             "temperature": 0.2,
                             "stream": True,
                         }
+                        if turn_tools is not None:
+                            kwargs["tools"] = turn_tools
+                            kwargs["tool_choice"] = "auto"
                         if ep.extra_body:
                             kwargs["extra_body"] = ep.extra_body
                         stream_obj = await client.chat.completions.create(**kwargs)
@@ -1513,8 +1574,9 @@ class VoiceSession:
                     if delta_content:
                         if ttft_ms is None:
                             ttft_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                        # Preserve inter-word spaces during TTS streaming!
                         out_chunk = (
-                            format_for_voice(delta_content)
+                            format_voice_chunk(delta_content)
                             if self.response_format == "voice"
                             else delta_content
                         )
@@ -1546,7 +1608,29 @@ class VoiceSession:
                 self.router._breaker.record_success(chosen_ep.name)
 
                 if not tool_calls_acc:
-                    full_reply = self._finalize_reply("".join(text_parts))
+                    raw_full = "".join(text_parts)
+                    if not raw_full.strip():
+                        # Bounded single empty-response recovery (no loops).
+                        recovery = "I didn't catch a clear answer for that. Could you rephrase your question?"
+                        self.messages.append({"role": "assistant", "content": recovery})
+                        total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                        self.last_turn_metrics = {
+                            "provider": used_provider,
+                            "model": used_model,
+                            "fallback_used": fallback_used,
+                            "fast_path": False,
+                            "empty_recovery": True,
+                            "intent": intent,
+                            "conversation_stage": stage,
+                            "language": lang,
+                            "tool_calls": tool_count,
+                            "input_messages": len(req_messages),
+                            "ttft_ms": total_ms,
+                            "total_ms": total_ms,
+                        }
+                        yield recovery
+                        return
+                    full_reply = self._finalize_reply(raw_full)
                     self.messages.append({"role": "assistant", "content": full_reply})
                     total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                     self.last_turn_metrics = {
@@ -1554,6 +1638,8 @@ class VoiceSession:
                         "model": used_model,
                         "fallback_used": fallback_used,
                         "fast_path": False,
+                        "intent": intent,
+                        "conversation_stage": stage,
                         "language": lang,
                         "tool_calls": tool_count,
                         "input_messages": len(req_messages),
@@ -1606,6 +1692,9 @@ class VoiceSession:
                     }
                     yield det_reply
                     return
+        except asyncio.CancelledError:
+            del self.messages[checkpoint:]
+            raise
         except Exception:
             del self.messages[checkpoint:]
             raise

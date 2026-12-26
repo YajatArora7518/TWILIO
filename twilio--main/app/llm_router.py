@@ -12,6 +12,7 @@ from typing import Any
 import requests
 from openai import AsyncOpenAI, OpenAI
 
+from app.flight_engine.exceptions import FlightEngineError
 from app.flight_engine.models import FlightOffer, FlightSearchResult
 from app.flight_engine.security import redact_secrets
 
@@ -147,6 +148,148 @@ def language_instruction(lang: str) -> str:
     if lang == "hinglish":
         return "Reply naturally in Hinglish (Roman Hindi/English mix). Keep codes, numbers, and URLs exact."
     return "Reply strictly in English."
+
+
+def format_voice_chunk(chunk: str) -> str:
+    """Sanitize a single streamed token for TTS WITHOUT stripping word-boundary spaces."""
+    if not chunk:
+        return ""
+    out = chunk.replace("**", "").replace("`", "")
+    # Strip isolated markdown bullets/headings only when they aren't ordinary punctuation.
+    if out.strip() in {"*", "•", "#", "##", "###"}:
+        return " " if (" " in out) else ""
+    out = out.replace("*", "")
+    return out
+
+
+# ── Explicit 11-intent classifier (lightweight deterministic routing hint) ──
+INTENTS_WITHOUT_TOOLS = frozenset(
+    {"GENERAL_CONVERSATION", "FLIGHT_KNOWLEDGE", "GOODBYE", "CANCEL"}
+)
+
+_FLIGHT_NUMBER_RE = re.compile(r"\b(?:[A-Z]{2}|[0-9][A-Z]|[A-Z][0-9])\s*-?\s*\d{2,4}\b", re.IGNORECASE)
+_ROUTE_CUE_RE = re.compile(r"\b(?:from\s+[a-z]{2,}\s+to\s+[a-z]{2,}|flights?\s+(?:from|to|between|on)|fly(?:ing)?\s+(?:from|to))\b", re.IGNORECASE)
+_DATE_CUE_RE = re.compile(
+    r"\b(?:20\d{2}-\d{2}-\d{2}|tomorrow|today|next\s+(?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|kal|parso)\b",
+    re.IGNORECASE,
+)
+_BOOKING_CUE_RE = re.compile(r"\b(?:book(?:ing)?|booking\s+link|buy|purchase|checkout|reserve|reservation|handoff|partner\s+link|url|link\s+for)\b", re.IGNORECASE)
+_SMS_CUE_RE = re.compile(r"\b(?:sms|text\s+me|send\s+(?:me\s+)?(?:a\s+)?(?:text|message)|whatsapp)\b", re.IGNORECASE)
+_SELECTION_CUE_RE = re.compile(r"\b(?:select|choose|pick|option\s*[1-9]|first\s+(?:flight|one)|second\s+(?:flight|one)|third\s+(?:flight|one)|return\s+flight)\b", re.IGNORECASE)
+_COMPARE_CUE_RE = re.compile(r"\b(?:cheapest|fastest|best\s+(?:flight|option|overall)|compare|shortest|lowest\s+(?:fare|price)|difference\s+between)\b", re.IGNORECASE)
+_PREF_CUE_RE = re.compile(r"\b(?:nonstop|non-stop|direct\s+only|connecting|max\s+stops?|under\s+\d+|budget|business\s+class|economy|first\s+class|premium\s+economy|\d+\s+adults?|\d+\s+passengers?|morning\s+flights?|evening\s+flights?)\b", re.IGNORECASE)
+_GOODBYE_RE = re.compile(
+    r"^\s*(?:bye|goodbye|good\s+bye|see\s+you|take\s+care|have\s+a\s+(?:good|nice|great)\s+day|alvida|khuda\s+hafiz|that'?s\s+all|nothing\s+else)"
+    r"(?:[\s,!.]*(?:bye|goodbye|good\s+bye|see\s+you|take\s+care|have\s+a\s+(?:good|nice|great)\s+day|thanks|thank\s+you))*[!.?\s]*$",
+    re.IGNORECASE,
+)
+_CANCEL_RE = re.compile(r"^\s*(?:cancel|stop|never\s*mind|nevermind|forget\s+it|reset|start\s+over|clear\s+search|abort)[!.?\s]*$", re.IGNORECASE)
+_KNOWLEDGE_CUE_RE = re.compile(
+    r"\b(?:what\s+(?:is|are|does|do)|explain|meaning\s+of|define|difference\s+between|how\s+(?:does|do|early|long\s+before)|"
+    r"layover|stopover|red[- ]eye|boarding\s+pass|check[- ]?in|baggage\s+allowance|carry[- ]?on|checked\s+bag|"
+    r"pnr|iata|nonstop\s+vs|direct\s+vs|codeshare|connecting\s+flight|terminal|gate\s+change|tsa|immigration|customs|"
+    r"visa|refund(?:able)?|basic\s+economy|economy\s+vs\s+business|cabin\s+class|airport\s+code|jet\s+lag|turbulence|"
+    r"open[- ]jaw|multi[- ]city|one[- ]way\s+vs\s+round[- ]trip|hand\s+luggage|overbooking|standby)\b",
+    re.IGNORECASE,
+)
+_GENERAL_CHAT_RE = re.compile(
+    r"^\s*(?:hi|hello|hey|good\s+(?:morning|afternoon|evening)|how\s+are\s+you|who\s+are\s+you|what'?s\s+your\s+name|"
+    r"what\s+can\s+you\s+(?:do|help)|help|thank(?:s|\s+you)|ok(?:ay)?|got\s+it|great|awesome|cool|nice|sure|sounds\s+good|"
+    r"please|sorry|excuse\s+me|are\s+you\s+(?:there|an?\s+ai|real)|how'?s\s+it\s+going|namaste|salam)\b",
+    re.IGNORECASE,
+)
+_SEARCH_ACTION_RE = re.compile(r"\b(?:search|find|show|check|look\s+up|get\s+me|need\s+a\s+(?:\w+\s+)?flight|want\s+to\s+fly|tickets?)\b", re.IGNORECASE)
+
+
+def classify_turn_intent(
+    user_text: str,
+    *,
+    has_active_results: bool = False,
+    has_selected_offer: bool = False,
+    has_booking_handoff: bool = False,
+) -> str:
+    """Deterministically classify a user turn into one of the 11 conversation intents."""
+    text = (user_text or "").strip()
+    if not text:
+        return "CLARIFICATION"
+    if _GOODBYE_RE.match(text):
+        return "GOODBYE"
+    if _CANCEL_RE.match(text):
+        return "CANCEL"
+    if _SMS_CUE_RE.search(text):
+        return "SMS_CONSENT"
+
+    has_route = bool(_ROUTE_CUE_RE.search(text))
+    has_date = bool(_DATE_CUE_RE.search(text))
+    has_fno = bool(_FLIGHT_NUMBER_RE.search(text))
+    has_search_verb = bool(_SEARCH_ACTION_RE.search(text))
+    has_booking = bool(_BOOKING_CUE_RE.search(text))
+
+    # Clear flight-status / search / booking / selection requests always keep tools enabled.
+    if has_booking and (has_active_results or has_selected_offer or has_booking_handoff):
+        return "BOOKING_LINK"
+    if has_fno and not re.search(r"\b(?:what\s+is|meaning|explain)\b", text, re.IGNORECASE):
+        return "FLIGHT_SEARCH"
+    if has_route and (has_date or has_search_verb):
+        return "FLIGHT_SEARCH"
+    if has_active_results and _COMPARE_CUE_RE.search(text):
+        return "FLIGHT_COMPARISON"
+    if has_active_results and _SELECTION_CUE_RE.search(text) and not _KNOWLEDGE_CUE_RE.search(text):
+        return "FLIGHT_SELECTION"
+    if has_active_results and _PREF_CUE_RE.search(text) and not _KNOWLEDGE_CUE_RE.search(text):
+        return "PREFERENCE_UPDATE"
+
+    # Pure aviation terminology / general flight Q&A — NO tools needed!
+    if _KNOWLEDGE_CUE_RE.search(text) and not has_route and not has_date and not has_fno:
+        return "FLIGHT_KNOWLEDGE"
+
+    # Pure greetings, introductions, small talk, capabilities, thanks, acknowledgments — NO tools needed!
+    if _GENERAL_CHAT_RE.search(text) and not has_route and not has_date and not has_search_verb and not has_booking and not has_fno:
+        return "GENERAL_CONVERSATION"
+
+    # Short search request missing route/date -> clarification (keep tools off? No, let model clarify cleanly).
+    if has_route or has_date or has_search_verb or has_booking:
+        return "FLIGHT_SEARCH" if (has_route and has_date) else "CLARIFICATION"
+
+    return "GENERAL_CONVERSATION"
+
+
+def classify_runtime_error(exc: BaseException) -> tuple[str, str]:
+    """Map runtime exceptions to `(error_code, honest_user_message)` without exposing secrets."""
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+
+    if isinstance(exc, FlightEngineError) or "serpapi" in msg or "flightengine" in name or "requesttimeouterror" in name or "quota" in msg or "rate limit" in msg:
+        return (
+            "flight_provider_unavailable",
+            "The live flight search provider is temporarily unavailable. No demo flights were shown. Please try again shortly.",
+        )
+    if "timeout" in name or "timed out" in msg:
+        return (
+            "model_timeout",
+            "The local language model took too long to respond. Please try again in a moment.",
+        )
+    if (
+        "connection" in name
+        or "connecterror" in name
+        or "refused" in msg
+        or "unreachable" in msg
+        or "no ai provider available" in msg
+    ):
+        return (
+            "model_unavailable",
+            "The local language model (Ollama) is currently unavailable. Please make sure Ollama is running and try again.",
+        )
+    if "json" in name or "validation" in name or "empty response" in msg or "invalid" in msg:
+        return (
+            "invalid_model_response",
+            "I received an incomplete response while answering that. Could you please repeat your question?",
+        )
+    return (
+        "internal_error",
+        "I ran into an unexpected error while processing that request. Please try again.",
+    )
 
 
 def format_for_voice(text: str, *, strip_urls: bool = True) -> str:
