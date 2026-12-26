@@ -117,6 +117,15 @@ def test_trip_type_clarify_regex_catches_one_way_vs_round_trip():
     assert not _TRIP_TYPE_CLARIFY_RE.search("What date would you like to travel?")
 
 
+def test_u03_false_refusal_and_book_intent_regexes():
+    from app.llm import _BOOK_TRIP_INTENT_RE, _FALSE_REFUSAL_RE
+
+    assert _BOOK_TRIP_INTENT_RE.search("Book a round trip from Pune to Hyderabad departing 2027-02-05 and returning 2027-02-12")
+    assert _FALSE_REFUSAL_RE.search("I can't assist with flights for dates in the future.")
+    assert _FALSE_REFUSAL_RE.search("I'm unable to book tickets directly for you.")
+    assert not _FALSE_REFUSAL_RE.search("Sure, searching round-trip flights for you now.")
+
+
 def test_sms_deduplication_suppresses_immediate_duplicate(monkeypatch):
     monkeypatch.delenv("TWILIO_ACCOUNT_SID", raising=False)
     monkeypatch.delenv("TWILIO_AUTH_TOKEN", raising=False)

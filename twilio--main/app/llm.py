@@ -515,6 +515,14 @@ _TRIP_TYPE_CLARIFY_RE = re.compile(
     r"\bone[\s-]?way\b.{0,30}\bround[\s-]?trip\b|\bround[\s-]?trip\b.{0,30}\bone[\s-]?way\b",
     re.IGNORECASE | re.DOTALL,
 )
+_FALSE_REFUSAL_RE = re.compile(
+    r"(?:can'?t|cannot|unable\s+to|don'?t\s+have\s+access\s+to)\s+(?:assist|help|search|book|complete|find)\b.{0,80}\b(?:future|date|dates|flight|flights|book|booking|round[\s-]?trip|ticket|tickets)\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_BOOK_TRIP_INTENT_RE = re.compile(
+    r"\bbook\s+(?:me\s+)?(?:a\s+)?(?:round[\s-]?trip|one[\s-]?way|flight|flights|ticket|tickets)\b",
+    re.IGNORECASE,
+)
 
 
 def _active_state_summary(
@@ -1788,11 +1796,18 @@ class VoiceSession:
                         and (
                             (_PROMISE_SEARCH_RE.search(raw_full) and not raw_full.strip().endswith("?"))
                             or _TRIP_TYPE_CLARIFY_RE.search(raw_full)
+                            or (_FALSE_REFUSAL_RE.search(raw_full) and _BOOK_TRIP_INTENT_RE.search(user_text))
                         )
                     ):
                         retried_promise = True
                         if voice_buf is not None:
                             voice_buf.flush()
+                        nudge_text = (
+                            "You cannot purchase tickets directly, so help by searching live flights first. "
+                            "Call `search_live_flights` now using the exact origin, destination, departure_date, "
+                            "and return_date (if round-trip) from our conversation. "
+                            "Assume a one-way trip only if I did not ask for a round-trip."
+                        )
                         nudge_messages = list(req_messages) + [
                             {
                                 "role": "assistant",
@@ -1800,11 +1815,7 @@ class VoiceSession:
                             },
                             {
                                 "role": "user",
-                                "content": (
-                                    "Assume a one-way trip unless I explicitly asked for a round-trip. "
-                                    "Call `search_live_flights` now using the origin, destination, and date "
-                                    "already mentioned in this conversation."
-                                ),
+                                "content": nudge_text,
                             },
                         ]
                         try:

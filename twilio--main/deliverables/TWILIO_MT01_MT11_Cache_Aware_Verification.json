@@ -1,0 +1,39 @@
+{
+  "verification": "independent_mt01_mt11_cache_aware",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "all_passed": true,
+  "checks": [
+    {
+      "id": "MT-01_cache_aware",
+      "passed": true,
+      "latency_ms": 744.9,
+      "uncached_fixture_calls": 0,
+      "served_from_engine_cache": true,
+      "resolved_origin": [
+        "DEL"
+      ],
+      "resolved_destination": [
+        "BOM"
+      ],
+      "departure_date": "2027-01-20",
+      "trip_type": "one_way",
+      "reply_preview": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred ru"
+    },
+    {
+      "id": "MT-11_cache_aware",
+      "passed": true,
+      "latency_ms": 1091.9,
+      "uncached_fixture_calls": 0,
+      "served_from_engine_cache": true,
+      "resolved_origin": [
+        "DEL"
+      ],
+      "resolved_destination": [
+        "BOM"
+      ],
+      "departure_date": "2027-01-20",
+      "trip_type": "one_way",
+      "reply_preview": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred ru"
+    }
+  ]
+}
