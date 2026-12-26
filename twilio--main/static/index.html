@@ -202,6 +202,7 @@
       font-weight: 700;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -378,6 +379,7 @@
       border-radius: 6px;
       background: var(--accent-soft);
       color: var(--accent);
+      white-space: nowrap;
     }
 
     .source-tag.local {
@@ -985,12 +987,12 @@
       <form id="liveSearchForm" class="search-form" novalidate>
         <div class="field ac-wrap">
           <label for="lfOrigin">Origin</label>
-          <input id="lfOrigin" type="text" placeholder="City, airport, or IATA (e.g. Delhi)" autocomplete="off" required />
+          <input id="lfOrigin" type="text" placeholder="City or IATA (e.g. DEL)" autocomplete="off" required />
           <div id="acOrigin" class="ac-list" role="listbox"></div>
         </div>
         <div class="field ac-wrap">
           <label for="lfDest">Destination</label>
-          <input id="lfDest" type="text" placeholder="City, airport, or IATA (e.g. Mumbai)" autocomplete="off" required />
+          <input id="lfDest" type="text" placeholder="City or IATA (e.g. BOM)" autocomplete="off" required />
           <div id="acDest" class="ac-list" role="listbox"></div>
         </div>
         <div class="field">
