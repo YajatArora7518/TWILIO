@@ -2,7 +2,7 @@
 
 A local-first, conversational worldwide flight discovery assistant powered by **Qwen3 4B (`qwen3:4b-instruct-2507-q4_K_M`)** on Ollama and live **Google Flights via SerpApi**.
 
-> **Release status:** Local Hardened Release — **`PASS`** on branch **`fix/conversation-runtime`** (**`276/276`** automated tests passing; **`20/20` search, `20/20` clarification, `20/20` memory, round-trip `ok`, `16/16` extended conversation**; desktop & mobile dashboard visually verified via isolated headless Chrome; clean GitHub clone install verified; sole local LLM `qwen3:4b-instruct-2507-q4_K_M`). **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls & live SMS delivery on or after **January 5, 2027** and completion of the 60-minute stability soak test. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
+> **Release status:** Local Hardened Release — **`PASS`** on branch **`fix/conversation-runtime`** (**`277/277`** automated tests passing; **`20/20` search, `20/20` clarification, `20/20` memory, round-trip `ok`, `16/16` extended conversation**; genuine **60-minute soak test PASSED** — `1,077` turns, `0` errors, `0` leaks, `0` isolation violations; desktop & mobile dashboard visually verified via headless Chrome; clean GitHub clone install verified; sole local LLM `qwen3:4b-instruct-2507-q4_K_M`). **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls & live SMS delivery on or after **January 5, 2027**. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
 
 ## Architecture
 

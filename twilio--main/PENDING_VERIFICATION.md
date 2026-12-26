@@ -9,7 +9,8 @@
 
 ## Completed & Verified Locally (Zero Twilio Spend)
 
-- **Automated Regression Suite:** **`276 / 276 PASS`** in `13.12s` (`203` prior + `51` P0/P1 hardening + `17` WS/proxy/session security audit + `4` behavioral defect fixes + `1` fresh-DB schema test)
+- **Automated Regression Suite:** **`277 / 277 PASS`** in `12.89s` (`203` prior + `51` P0/P1 hardening + `17` WS/proxy/session security audit + `5` behavioral/cancellation defect fixes + `1` fresh-DB schema test)
+- **Genuine 60-Minute Local Stability Soak Test:** **`PASS`** (`3,604.4s`, `1,077` turns, `0` errors, `0` secret leaks, `0` isolation violations, median `656.4 ms`, P95 `1,929.8 ms`, VRAM `3,124–3,128 MiB`, GPU temp `31–37 °C`, `0` SerpApi/Twilio/Gemini credits; see `reports/STABILITY_60MIN_REPORT.json`)
 - **60-Case Application-Level Behavioral & 16-Turn Extended Suite:** `SEARCH 20/20`, `CLARIF 20/20`, `MEMORY 20/20`, round-trip `ok=True`, `EXTENDED 16/16` (live local `qwen3:4b-instruct-2507-q4_K_M`, mocked SerpApi, `0` credits; median `722.9 ms`, P95 `1,446.6 ms`)
 - **Desktop & Mobile Visual Dashboard Verification (Headless Chrome CDP):** `1440×900` & `390×844`, `0` console errors, `0` network failures, `horizOverflow: false`, inline round-trip validation, London metro autocomplete, `Reset` verified; mobile badge wrap and truncated placeholders fixed
 - **Clean GitHub Clone Install Check:** `git clone --depth 1` confirmed zero `.env` leaked, clean `pip install -r requirements.txt` succeeded, fresh-clone missing-DB bug fixed (`init_db(seed_demo=False)`)
