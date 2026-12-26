@@ -110,3 +110,33 @@ def test_flight_status_rejects_bare_airport_code() -> None:
     assert res["status"] == "clarification_needed"
     assert "airport code" in res["message"].lower()
     assert "destination" in res["message"].lower() or "where" in res["message"].lower()
+
+
+def test_achat_cancellation_raises_cancelled_error_and_rolls_back() -> None:
+    import asyncio
+    from app.llm_router import LLMRouter
+
+    class _SlowClient:
+        @property
+        def chat(self):
+            class _C:
+                async def create(self, **_kwargs):
+                    await asyncio.sleep(10)
+            return type("Chat", (), {"completions": _C()})()
+
+    router = LLMRouter(mode="local", async_client_factory=lambda _ep: _SlowClient())
+    sess = VoiceSession(session_id="cancel_nameerror_fix", engine=_mock_one_way_engine(), router=router)
+    before_len = len(sess.messages)
+
+    async def _run() -> None:
+        task = asyncio.create_task(sess.achat("What is a layover?"))
+        await asyncio.sleep(0.05)
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            return
+        raise AssertionError("Expected CancelledError")
+
+    asyncio.run(_run())
+    assert len(sess.messages) == before_len
