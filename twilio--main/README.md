@@ -2,7 +2,7 @@
 
 A local-first, conversational worldwide flight discovery assistant powered by **Qwen3 4B (`qwen3:4b-instruct-2507-q4_K_M`)** on Ollama and live **Google Flights via SerpApi**.
 
-> **Release status:** Local Development Release **v1.0 — PASS** (`main` @ `0a2c244`). Active refinement branch: **`fix/conversation-runtime`** (`180/180` automated tests passing; live SerpApi Account API & One-Way live search verified). Live telephony (Twilio voice calls, real SMS, public HTTPS deployment) remains **on hold**. See [CHANGELOG.md](CHANGELOG.md) and [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+> **Release status:** Local Hardened Release — **`PASS`** on branch **`fix/conversation-runtime`** (**`254/254`** automated tests passing; sole local LLM `qwen3:4b-instruct-2507-q4_K_M` verified; live SerpApi Account API, domestic, international, round-trip & booking handoff verified). **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls, live SMS delivery, and manual Chrome visual verification on or after **January 5, 2027**. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
 
 ## Architecture
 
@@ -39,7 +39,7 @@ test_ws.py / WebSocket /ws
 - **Live Dashboard & Quota Monitor (`http://127.0.0.1:8000/`):**
   - **SerpApi Account API Monitor** (`/api/serpapi/status`, `/usage`, `/analytics`, `/refresh`): live credits, renewal date, hourly limit, masked API key, 60s shared cache, and separate local analytics (`avg`/`P95` latency, cache hit %, credits saved).
   - **Zero-demo `Live Flight Search`:** separate `One Way` (default) and `Round Trip` workflows, zero-credit local airport autocomplete (`/api/airports/suggest`), popular route shortcuts, zero-credit sorting/filtering, complete `Reset` button (`/api/flights/reset`), ephemeral per-tab session IDs (no stale results on refresh), and optional opt-in voice search sync.
-  - **Security:** `ADMIN_API_TOKEN` enforcement (`Authorization: Bearer` / `X-Admin-Token`) or loopback-only restriction when unset; strict credential/PII redaction.
+  - **Security & Hardening:** `ADMIN_API_TOKEN` enforcement (`Authorization: Bearer` / `X-Admin-Token`, constant-time compare, or loopback-only `403` when unset) across `/api/serpapi/*`, `/api/flights*`, `/api/bookings`, `/api/sms-log`, and `/api/engine/status`; per-IP sliding-window rate limiting (`429` + `Retry-After`) on search, SMS, and refresh; `TWILIO_VALIDATE_SIGNATURE` (`X-Twilio-Signature` validation via `RequestValidator` + stdlib `parse_qsl` form parsing on `/twiml`); PII phone masking & secret redaction on `/api/bookings` and `/api/sms-log`.
 - **No silent mock fallbacks:** Demo flight seeding is disabled by default (`init_db(seed_demo=False)`), and `get_live_flight_status()` returns honest `unavailable` instead of fabricated gates/delays.
 - **Performance:** `100% GPU` offloading on RTX 5050 Laptop GPU (`4096` context, `~3.13 GB` VRAM, `0%` idle GPU), sub-millisecond cached deterministic follow-ups, true token streaming, and honest slow-provider progress notices.
 
@@ -86,18 +86,34 @@ OLLAMA_NUM_CTX=4096
 OLLAMA_KEEP_ALIVE=5m
 FLIGHT_SEARCH_MODE=live
 PUBLIC_BASE_URL=http://localhost:8000
+# Security & rate limiting (copy placeholders from .env.example; enable before public exposure)
+ADMIN_API_TOKEN=
+TWILIO_VALIDATE_SIGNATURE=true
+RATE_LIMIT_SEARCH_PER_MIN=20
+RATE_LIMIT_SMS_PER_MIN=5
+RATE_LIMIT_REFRESH_PER_MIN=10
 ```
+
+> **Note:** When `AI_PROVIDER_MODE=local`, `AUTO_PRIMARY_PROVIDER` is ignored and Gemini stays completely inactive (`gemini_active: false`).
+
+## Verification Summary & Exact Case Reconciliation
+
+- **Automated pytest suite:** **`254 / 254 PASS`** (all mocked transports, `0` live Twilio or SerpApi credits).
+- **Conversational runtime harness (`scripts/run_final_e2e_runtime.py`):** **130 unique test cases** (previously mislabeled as "140-case" in legacy script headings):
+  - **60 live local Qwen3 WebSocket E2E cases:** `20` basic prompts + `20` aviation knowledge prompts (keyword-checked) + `10` interruptions/DTMF + `10` invalid WS frames.
+  - **60 deterministic intent-routing-only cases:** `20` flight search + `20` clarification + `20` multi-turn memory.
+  - **10 unit / mocked exception-classifier cases:** `classify_runtime_error`.
+  - **Separate (not counted in the 130):** `4` voice smoke turns, `5` natural multi-turn switching turns, `2` concurrent sessions, and `4` live SerpApi calls (`DEL→BOM`, `DEL→BKK`, `DEL↔DXB` outbound + return + booking options).
 
 ## Known Limitations
 
 - **External booking checkout:** `/book/{id}` stops at an explicit user-clicked form/link; external Google/OTA checkout submission is intentionally not automated.
 - **Upstream API variance:** Cold uncached SerpApi round-trip return-leg searches can take 4–13 seconds (handled with async execution, timeouts, cancellation, caching, and honest progress messages).
-- **Dashboard exposure:** `GET /api/bookings` masks passenger phone numbers, and the server binds locally (`127.0.0.1`). Authentication is required before any public exposure.
-- **Telephony deferred:** Real Twilio ConversationRelay phone calls, live SMS delivery, and public HTTPS `PUBLIC_BASE_URL` remain on hold.
+- **Public hosting prerequisites:** Set a strong `ADMIN_API_TOKEN`, keep `TWILIO_VALIDATE_SIGNATURE=true`, and configure an HTTPS `PUBLIC_BASE_URL` before exposing the server beyond `127.0.0.1`.
+- **Telephony deferred:** Real Twilio ConversationRelay phone calls and live SMS delivery remain on hold until **January 5, 2027**.
 
 ## Future Telephony Integration Requirements
 
-1. Authorized Twilio account & phone number supporting ConversationRelay.
-2. Public HTTPS domain assigned to `PUBLIC_BASE_URL` (for SMS booking-handoff links).
-3. Auth middleware protecting `/api/bookings`, `/api/sms-log`, and `/api/engine/status`.
-4. Live verification of `RESPONSE_FORMAT=voice`, barge-in, DTMF selection, and SMS delivery.
+1. Public HTTPS domain assigned to `PUBLIC_BASE_URL` (for `/twiml` signature validation and SMS booking-handoff links).
+2. Strong `ADMIN_API_TOKEN` and `TWILIO_VALIDATE_SIGNATURE=true` configured in `.env`.
+3. Live verification on or after January 5, 2027 of `RESPONSE_FORMAT=voice`, barge-in, DTMF selection, and single consented SMS delivery (see [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md)).

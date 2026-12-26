@@ -4,6 +4,17 @@ All notable changes to the **SkyLine Voice AI Flight Assistant** are documented 
 
 ## [Unreleased] — `fix/conversation-runtime`
 
+### Security & Production Hardening (P0/P1)
+- **Complete endpoint authentication:** Extended `_require_admin_access` (`ADMIN_API_TOKEN` constant-time Bearer/`X-Admin-Token`, or loopback-only `403` when unset) to `GET /api/bookings`, `GET /api/sms-log`, `GET /api/engine/status`, and `GET /api/flights` (all `/api/serpapi/*` and `/api/flights/*` endpoints already protected).
+- **PII & secret protection in `/api/sms-log`:** Masked recipient phone numbers (`_mask_phone`) and redacted any secrets in message bodies (`redact_secrets`) on shallow copies without mutating raw internal state.
+- **Per-IP sliding-window rate limiting:** Added `_SlidingWindowRateLimiter` returning `429` with `Retry-After` on `/api/flights/search` (`RATE_LIMIT_SEARCH_PER_MIN=20`), `/api/flights/select-return`, `/api/flights/booking-options`, `/api/flights/send-sms` (`RATE_LIMIT_SMS_PER_MIN=5`), and `/api/serpapi/refresh` (`RATE_LIMIT_REFRESH_PER_MIN=10`).
+- **Twilio webhook signature validation (`/twiml`):** Added `_validate_twilio_request` using `twilio.request_validator.RequestValidator` when `TWILIO_VALIDATE_SIGNATURE=true` (reconstructing URL from `PUBLIC_BASE_URL` or forwarded headers), failing closed (`403`) on missing/invalid signature or missing `TWILIO_AUTH_TOKEN`, and restricting to loopback when disabled locally.
+- **Fixed silent form-parsing bug in `/twiml`:** Replaced `request.form()` (which silently failed because `python-multipart` is not installed) with stdlib `urllib.parse.parse_qsl` for `application/x-www-form-urlencoded` bodies so real Twilio webhook signatures validate cleanly with zero extra dependencies.
+- **Dashboard auth & error polish (`static/index.html`):** Added `adminHeaders()` to `/api/flights`, `/api/bookings`, and `/api/sms-log` fetches with clean `401` handling, and fell back to `data.detail` (FastAPI `HTTPException`) alongside `data.message` across search, return-leg, and booking error banners.
+- **Updated `.env.example`:** Added placeholders for `TWILIO_VALIDATE_SIGNATURE`, `RATE_LIMIT_SEARCH_PER_MIN`, `RATE_LIMIT_SMS_PER_MIN`, and `RATE_LIMIT_REFRESH_PER_MIN`.
+- **Reconciled runtime suite counts:** Documented exact **130 unique cases** (`20` basic + `20` aviation + `20` search + `20` clarification + `20` memory + `10` interruptions + `10` invalid WS + `10` provider-failure classifiers), correcting the earlier "140-case" label.
+- **New regression suite:** `tests/test_p1_production_hardening.py` (**`51` new tests**; full suite now **`254 passed in 11.15s`**).
+
 ### Fixed
 - **Removed demo flights from production:** Purged 38 seeded/expired flights from `data/flights.db` (backup preserved locally, excluded from Git). Disabled automatic demo seeding in `app/seed.py` (`init_db()` defaults to `seed_demo=False`).
 - **Removed silent mock flight-status fallback:** `app/flights.py::get_live_flight_status()` now returns an honest `unavailable` status instead of fabricated gate/terminal/delay data when `AVIATIONSTACK_API_KEY` is missing or fails.
