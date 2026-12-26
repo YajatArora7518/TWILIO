@@ -361,9 +361,163 @@
       font-size: 0.86rem;
     }
 
+    /* ── SerpApi Live Account & Quota Monitor ── */
+    .serpapi-section {
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .source-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .source-tag.local {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .status-pill.ok { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .status-pill.warn { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.3); }
+    .status-pill.err { background: var(--red-soft); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3); }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-link:hover { border-color: var(--accent); background: #1e2b4d; }
+
+    .quota-banner {
+      margin: 12px 18px 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .quota-banner.show { display: block; }
+    .quota-banner.warning_75 { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .quota-banner.critical_90 { background: rgba(249, 115, 22, 0.16); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.4); }
+    .quota-banner.exhausted { background: var(--red-soft); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.4); }
+
+    .serpapi-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .progress-meta strong { color: var(--text); }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.35s ease, background 0.25s ease;
+    }
+
+    .progress-fill.warn { background: var(--amber); }
+    .progress-fill.crit { background: #f97316; }
+    .progress-fill.full { background: var(--red); }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kv-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .kv-label {
+      font-size: 0.71rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .kv-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .kv-val.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    .kv-val.green { color: var(--green); }
+    .kv-val.accent { color: var(--accent); }
+    .kv-val.amber { color: var(--amber); }
+    .kv-val.red { color: var(--red); }
+
     @media (max-width: 1024px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .top-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kv-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -402,6 +556,92 @@
       <div class="stat-card">
         <div class="stat-label">SMS Messages Sent</div>
         <div id="statSms" class="stat-value amber">—</div>
+      </div>
+    </section>
+
+    <section class="serpapi-section" aria-label="SerpApi Live Account Monitoring">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            SerpApi Account &amp; Quota Monitor
+            <span class="source-tag">Official SerpApi Account API</span>
+            <span id="serpConnPill" class="status-pill warn">Checking...</span>
+          </div>
+          <div class="controls">
+            <button id="serpRefreshBtn" type="button">Refresh Account</button>
+            <a class="btn-link" href="https://serpapi.com/dashboard" target="_blank" rel="noopener noreferrer">Open Official Dashboard</a>
+            <a class="btn-link" href="https://serpapi.com/account-api" target="_blank" rel="noopener noreferrer">API Docs</a>
+            <a class="btn-link" href="https://serpapi.com/manage-api-key" target="_blank" rel="noopener noreferrer">Manage Key</a>
+          </div>
+        </div>
+
+        <div id="serpQuotaBanner" class="quota-banner" role="alert"></div>
+
+        <div class="serpapi-body">
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Monthly Quota Utilization</span>
+              <strong id="serpQuotaText">—</strong>
+            </div>
+            <div class="progress-track">
+              <div id="serpProgressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="kv-grid">
+            <div class="kv-card"><div class="kv-label">Subscription Plan</div><div id="serpPlan" class="kv-val accent">—</div></div>
+            <div class="kv-card"><div class="kv-label">Monthly Limit</div><div id="serpLimit" class="kv-val">—</div></div>
+            <div class="kv-card"><div class="kv-label">Monthly Used</div><div id="serpUsed" class="kv-val amber">—</div></div>
+            <div class="kv-card"><div class="kv-label">Remaining Credits</div><div id="serpRemaining" class="kv-val green">—</div></div>
+            <div class="kv-card"><div class="kv-label">Extra Credits</div><div id="serpExtra" class="kv-val">—</div></div>
+            <div class="kv-card"><div class="kv-label">Next Renewal Date</div><div id="serpRenewal" class="kv-val">—</div></div>
+            <div class="kv-card"><div class="kv-label">Hourly Rate / Usage</div><div id="serpHourly" class="kv-val">—</div></div>
+            <div class="kv-card"><div class="kv-label">Masked API Key</div><div id="serpMaskedKey" class="kv-val mono">—</div></div>
+          </div>
+
+          <div id="serpSyncMeta" class="updated-at">Not synchronized yet · Account API checks consume zero search credits (cached 60s).</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            Flight Search Performance Analytics
+            <span class="source-tag local">Local App Analytics · This Process</span>
+          </div>
+          <span id="serpAnalyticsMeta" class="updated-at">Distinct from account-wide SerpApi totals</span>
+        </div>
+        <div class="serpapi-body">
+          <div class="kv-grid">
+            <div class="kv-card"><div class="kv-label">Total Flight Requests</div><div id="anTotal" class="kv-val accent">0</div></div>
+            <div class="kv-card"><div class="kv-label">Success / Failed</div><div id="anSuccFail" class="kv-val">0 / 0</div></div>
+            <div class="kv-card"><div class="kv-label">Avg / P95 Latency</div><div id="anLatency" class="kv-val">—</div></div>
+            <div class="kv-card"><div class="kv-label">Cache Hit % (H / M)</div><div id="anCache" class="kv-val green">0% (0 / 0)</div></div>
+            <div class="kv-card"><div class="kv-label">Est. Credits Saved</div><div id="anSaved" class="kv-val green">0</div></div>
+            <div class="kv-card"><div class="kv-label">Rate-Limit Errors</div><div id="anRateErr" class="kv-val">0</div></div>
+            <div class="kv-card"><div class="kv-label">Timeout Errors</div><div id="anTimeoutErr" class="kv-val">0</div></div>
+            <div class="kv-card"><div class="kv-label">Quota / Auth Errors</div><div id="anQuotaAuthErr" class="kv-val">0 / 0</div></div>
+          </div>
+
+          <div class="table-wrap" style="max-height: 220px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Type</th>
+                  <th>Route</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Source</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody id="serpActivityBody">
+                <tr><td colspan="7" class="empty">No flight search activity recorded in this process yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -476,6 +716,166 @@
     let allFlights = [];
     let isPaused = false;
     let pollTimer = null;
+    let serpPollTimer = null;
+    let adminToken = sessionStorage.getItem("skyline_admin_token") || "";
+
+    function adminHeaders() {
+      return adminToken ? { "X-Admin-Token": adminToken } : {};
+    }
+
+    function fmtNum(v) {
+      return (v === null || v === undefined || Number.isNaN(Number(v))) ? "—" : Number(v).toLocaleString();
+    }
+
+    function renderSerpApi(status, usage, analytics) {
+      const pill = document.getElementById("serpConnPill");
+      const conn = status?.connection_status || "unknown";
+      const labelMap = {
+        connected: ["ok", "Connected"],
+        quota_exhausted: ["err", "Quota Exhausted"],
+        warning_75: ["warn", "High Usage"],
+        missing_key: ["err", "Missing API Key"],
+        auth_error: ["err", "Invalid API Key"],
+        rate_limited: ["warn", "Rate Limited"],
+        timeout: ["warn", "Timeout"],
+        network_error: ["err", "Network Error"],
+        error: ["err", "Error"],
+      };
+      const [cls, txt] = labelMap[conn] || ["warn", conn];
+      pill.className = `status-pill ${cls}`;
+      pill.textContent = txt;
+
+      const banner = document.getElementById("serpQuotaBanner");
+      const lvl = usage?.quota_warning_level || "unknown";
+      const msg = usage?.quota_warning_message || status?.last_error || "";
+      if (msg && (lvl === "warning_75" || lvl === "critical_90" || lvl === "exhausted")) {
+        banner.className = `quota-banner show ${lvl}`;
+        banner.textContent = msg;
+      } else if (status?.last_error) {
+        banner.className = "quota-banner show exhausted";
+        banner.textContent = `Account API sync error: ${status.last_error}`;
+      } else {
+        banner.className = "quota-banner";
+        banner.textContent = "";
+      }
+
+      const pct = usage?.quota_utilization_pct;
+      const fill = document.getElementById("serpProgressFill");
+      if (pct !== null && pct !== undefined) {
+        const clamped = Math.max(0, Math.min(100, Number(pct)));
+        fill.style.width = `${clamped}%`;
+        fill.className = "progress-fill" + (clamped >= 100 ? " full" : clamped >= 90 ? " crit" : clamped >= 75 ? " warn" : "");
+        document.getElementById("serpQuotaText").textContent = `${pct}% (${fmtNum(usage.this_month_usage)} / ${fmtNum(usage.searches_per_month)})`;
+      } else {
+        fill.style.width = "0%";
+        fill.className = "progress-fill";
+        document.getElementById("serpQuotaText").textContent = "—";
+      }
+
+      document.getElementById("serpPlan").textContent = status?.plan_name || "—";
+      document.getElementById("serpLimit").textContent = fmtNum(usage?.searches_per_month);
+      document.getElementById("serpUsed").textContent = fmtNum(usage?.this_month_usage);
+      const rem = usage?.total_searches_left ?? usage?.plan_searches_left;
+      const remEl = document.getElementById("serpRemaining");
+      remEl.textContent = fmtNum(rem);
+      remEl.className = "kv-val " + (rem !== null && rem !== undefined && Number(rem) <= 0 ? "red" : "green");
+      document.getElementById("serpExtra").textContent = fmtNum(usage?.extra_credits);
+      document.getElementById("serpRenewal").textContent = usage?.plan_renewal_date || "—";
+      const hrUsed = usage?.this_hour_searches ?? usage?.last_hour_searches;
+      const hrLim = usage?.account_rate_limit_per_hour;
+      document.getElementById("serpHourly").textContent = (hrUsed !== null && hrUsed !== undefined)
+        ? `${fmtNum(hrUsed)} / ${fmtNum(hrLim)} hr`
+        : "—";
+      document.getElementById("serpMaskedKey").textContent = status?.masked_api_key || "Not set";
+
+      const synced = status?.last_synced_at ? formatTime(status.last_synced_at) : "Never";
+      const cacheTag = status?.cached ? `Cached (${status.cache_age_seconds ?? 0}s ago)` : "Live sync";
+      document.getElementById("serpSyncMeta").textContent = `Last successful sync: ${synced} · ${cacheTag} · Zero flight search credits consumed`;
+
+      if (analytics) {
+        document.getElementById("anTotal").textContent = fmtNum(analytics.total_flight_requests);
+        document.getElementById("anSuccFail").textContent = `${fmtNum(analytics.successful_requests)} / ${fmtNum(analytics.failed_requests)}`;
+        document.getElementById("anLatency").textContent = analytics.live_provider_requests > 0
+          ? `${analytics.avg_latency_ms} ms / ${analytics.p95_latency_ms} ms`
+          : "—";
+        document.getElementById("anCache").textContent = `${analytics.cache_hit_pct}% (${fmtNum(analytics.cache_hits)} / ${fmtNum(analytics.cache_misses)})`;
+        document.getElementById("anSaved").textContent = fmtNum(analytics.estimated_credits_saved);
+        document.getElementById("anRateErr").textContent = fmtNum(analytics.rate_limit_errors);
+        document.getElementById("anTimeoutErr").textContent = fmtNum(analytics.timeout_errors);
+        document.getElementById("anQuotaAuthErr").textContent = `${fmtNum(analytics.quota_errors)} / ${fmtNum(analytics.auth_errors)}`;
+
+        const tbody = document.getElementById("serpActivityBody");
+        const acts = analytics.recent_activity || [];
+        if (!acts.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty">No flight search activity recorded in this process yet.</td></tr>';
+        } else {
+          tbody.innerHTML = acts.map((a) => {
+            const stCls = a.status === "ok" ? "badge-direct" : a.status === "no_results" ? "badge-stop" : "badge-low";
+            const src = a.cache_hit ? "Cache" : a.coalesced ? "Coalesced" : "Live API";
+            const route = (a.origin || a.destination) ? `${escapeHtml(a.origin || "?")} → ${escapeHtml(a.destination || "?")}` : "—";
+            return `
+              <tr>
+                <td>${escapeHtml(formatTime(a.timestamp))}</td>
+                <td>${escapeHtml(a.kind)}</td>
+                <td>${route}</td>
+                <td>${escapeHtml(a.date || "—")}</td>
+                <td><span class="badge ${stCls}">${escapeHtml(a.status)}</span></td>
+                <td>${escapeHtml(src)}</td>
+                <td>${a.latency_ms > 0 ? `${escapeHtml(a.latency_ms)} ms` : "0 ms"}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+    }
+
+    async function fetchSerpApi(forceRefresh = false) {
+      if (document.hidden && !forceRefresh) return;
+      try {
+        if (forceRefresh) {
+          const btn = document.getElementById("serpRefreshBtn");
+          btn.disabled = true;
+          btn.textContent = "Refreshing...";
+          try {
+            const res = await fetch("/api/serpapi/refresh", { method: "POST", headers: adminHeaders() });
+            if (res.status === 401) {
+              const entered = window.prompt("Enter ADMIN_API_TOKEN to view SerpApi monitoring:");
+              if (entered) {
+                adminToken = entered.trim();
+                sessionStorage.setItem("skyline_admin_token", adminToken);
+                return fetchSerpApi(true);
+              }
+              return;
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            renderSerpApi(data.status, data.usage, data.analytics);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Refresh Account";
+          }
+          return;
+        }
+        const [stRes, usRes, anRes] = await Promise.all([
+          fetch("/api/serpapi/status", { headers: adminHeaders() }),
+          fetch("/api/serpapi/usage", { headers: adminHeaders() }),
+          fetch("/api/serpapi/analytics", { headers: adminHeaders() }),
+        ]);
+        if (stRes.status === 401 || usRes.status === 401 || anRes.status === 401) {
+          const pill = document.getElementById("serpConnPill");
+          pill.className = "status-pill warn";
+          pill.textContent = "Auth Required";
+          document.getElementById("serpSyncMeta").textContent = "Click 'Refresh Account' to enter ADMIN_API_TOKEN.";
+          return;
+        }
+        const [st, us, an] = await Promise.all([stRes.json(), usRes.json(), anRes.json()]);
+        renderSerpApi(st, us, an);
+      } catch (err) {
+        const pill = document.getElementById("serpConnPill");
+        pill.className = "status-pill err";
+        pill.textContent = "Sync Failed";
+      }
+    }
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -627,13 +1027,18 @@
     function startPolling() {
       stopPolling();
       pollTimer = setInterval(() => {
-        if (!isPaused) fetchAll();
+        if (!isPaused && !document.hidden) fetchAll();
       }, 2000);
+      serpPollTimer = setInterval(() => {
+        if (!isPaused && !document.hidden) fetchSerpApi(false);
+      }, 60000);
     }
 
     function stopPolling() {
       if (pollTimer) clearInterval(pollTimer);
+      if (serpPollTimer) clearInterval(serpPollTimer);
       pollTimer = null;
+      serpPollTimer = null;
     }
 
     document.getElementById("toggleBtn").addEventListener("click", (e) => {
@@ -645,10 +1050,18 @@
     });
 
     document.getElementById("refreshBtn").addEventListener("click", fetchAll);
+    document.getElementById("serpRefreshBtn").addEventListener("click", () => fetchSerpApi(true));
     document.getElementById("flightSearch").addEventListener("input", renderFlights);
     document.getElementById("directOnly").addEventListener("change", renderFlights);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !isPaused) {
+        fetchAll();
+        fetchSerpApi(false);
+      }
+    });
 
     fetchAll();
+    fetchSerpApi(false);
     startPolling();
   </script>
 </body>

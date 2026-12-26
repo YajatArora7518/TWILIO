@@ -1,4 +1,5 @@
 import asyncio
+import hmac
 import json
 import os
 import re
@@ -7,7 +8,7 @@ import uuid
 from contextlib import asynccontextmanager, closing, suppress
 from pathlib import Path
 
-from fastapi import FastAPI, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -19,6 +20,7 @@ from app.flight_engine.handoff import (
     render_handoff_html,
 )
 from app.flight_engine.security import redact_secrets
+from app.flight_engine.serpapi_monitor import SerpApiMonitor
 from app.flight_engine.service import GlobalFlightSearchEngine
 from app.llm import VoiceSession, get_flight_search_mode
 from app.llm_router import LLMRouter, get_response_format
@@ -30,6 +32,38 @@ STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 flight_engine = GlobalFlightSearchEngine()
 handoff_store = BookingHandoffStore(ttl_seconds=600.0, db_path=DEFAULT_HANDOFF_DB_PATH)
 llm_router = LLMRouter()
+serpapi_monitor = SerpApiMonitor(flight_engine.client, cache_ttl_seconds=60.0)
+
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
+
+
+def _require_admin_access(request: Request) -> None:
+    """Protect SerpApi monitoring endpoints.
+
+    - If `ADMIN_API_TOKEN` is set in env, require matching `Authorization: Bearer <token>`
+      or `X-Admin-Token: <token>` using constant-time comparison (401 on failure).
+    - If unset, allow loopback clients only (403 for remote clients).
+    """
+    configured_token = os.getenv("ADMIN_API_TOKEN", "").strip()
+    if configured_token:
+        auth_header = request.headers.get("authorization", "").strip()
+        bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else ""
+        header_token = request.headers.get("x-admin-token", "").strip()
+        supplied = bearer or header_token
+        if not supplied or not hmac.compare_digest(supplied, configured_token):
+            raise HTTPException(
+                status_code=401,
+                detail="Unauthorized. Provide a valid ADMIN_API_TOKEN via Authorization Bearer or X-Admin-Token.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return
+
+    client_host = (request.client.host if request.client else "").strip().lower()
+    if client_host not in _LOOPBACK_HOSTS:
+        raise HTTPException(
+            status_code=403,
+            detail="SerpApi monitoring endpoints are restricted to localhost unless ADMIN_API_TOKEN is configured.",
+        )
 
 
 @asynccontextmanager
@@ -109,6 +143,30 @@ def api_engine_status():
         "llm": llm_router.status_snapshot(),
         "metrics": {**metrics.model_dump(), "avg_latency_ms": metrics.avg_latency_ms},
     }
+
+
+@app.get("/api/serpapi/status", dependencies=[Depends(_require_admin_access)])
+async def api_serpapi_status():
+    """Official SerpApi Account API status (cached 60s, zero search credits, secrets redacted)."""
+    return await serpapi_monitor.get_status(force_refresh=False)
+
+
+@app.get("/api/serpapi/usage", dependencies=[Depends(_require_admin_access)])
+async def api_serpapi_usage():
+    """Official SerpApi Account API quota and usage metrics (cached 60s, zero search credits)."""
+    return await serpapi_monitor.get_usage(force_refresh=False)
+
+
+@app.get("/api/serpapi/analytics", dependencies=[Depends(_require_admin_access)])
+async def api_serpapi_analytics():
+    """Locally measured project flight search analytics (distinct from account-wide SerpApi metrics)."""
+    return serpapi_monitor.get_analytics()
+
+
+@app.post("/api/serpapi/refresh", dependencies=[Depends(_require_admin_access)])
+async def api_serpapi_refresh():
+    """Force-refresh official SerpApi Account API snapshot (coalesced, zero search credits)."""
+    return await serpapi_monitor.refresh()
 
 
 @app.get("/book/{handoff_id}", response_class=HTMLResponse)

@@ -497,10 +497,18 @@ class ApiUsageMetrics(BaseModel):
     return_leg_calls: int = 0
     booking_option_calls: int = 0
     account_check_calls: int = 0
+    successful_requests: int = 0
+    failed_requests: int = 0
     cache_hits: int = 0
+    search_cache_misses: int = 0
     coalesced_requests: int = 0
     retries: int = 0
     errors: int = 0
+    rate_limit_errors: int = 0
+    timeout_errors: int = 0
+    quota_errors: int = 0
+    auth_errors: int = 0
+    network_errors: int = 0
     total_latency_ms: float = 0.0
     last_latency_ms: float = 0.0
 

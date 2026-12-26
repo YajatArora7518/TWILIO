@@ -9,7 +9,8 @@ import os
 import random
 import threading
 import time
-from collections import OrderedDict
+from collections import OrderedDict, deque
+from datetime import datetime, timezone
 from typing import Any, Callable
 
 import aiohttp
@@ -89,6 +90,48 @@ def _serpapi_stops_code(max_stops: int | None) -> str | None:
         return None
     # SerpApi: 0=any, 1=nonstop only, 2=1 stop or fewer, 3=2 stops or fewer.
     return {0: "1", 1: "2", 2: "3"}.get(max_stops)
+
+
+def mask_api_key(api_key: str | None) -> str | None:
+    """Return a non-reversible masked preview of an API key (never exposes raw secret)."""
+    cleaned = (api_key or "").strip()
+    if not cleaned:
+        return None
+    if len(cleaned) <= 8:
+        return "****"
+    return f"{cleaned[:4]}...{cleaned[-4:]}"
+
+
+def _sanitize_account_payload(data: dict[str, Any], latency_ms: float) -> dict[str, Any]:
+    """Map only safe, non-sensitive official SerpApi Account API fields."""
+    # Strictly exclude api_key, account_email, account_id, or any unknown private fields.
+    return {
+        "account_status": data.get("account_status"),
+        "plan_id": data.get("plan_id"),
+        "plan_name": data.get("plan_name"),
+        "plan_monthly_price": data.get("plan_monthly_price"),
+        "plan_renewal_date": data.get("plan_renewal_date"),
+        "searches_per_month": data.get("searches_per_month"),
+        "plan_searches_left": data.get("plan_searches_left"),
+        "extra_credits": data.get("extra_credits"),
+        "total_searches_left": data.get("total_searches_left"),
+        "this_month_usage": data.get("this_month_usage"),
+        "this_hour_searches": data.get("this_hour_searches"),
+        "last_hour_searches": data.get("last_hour_searches"),
+        "account_rate_limit_per_hour": data.get("account_rate_limit_per_hour"),
+        "latency_ms": latency_ms,
+    }
+
+
+def _extract_activity_meta(kind: str, params: dict[str, Any]) -> dict[str, Any]:
+    """Extract only safe, non-PII flight route metadata for analytics logs."""
+    return {
+        "kind": kind,
+        "origin": str(params.get("departure_id") or "")[:32] or None,
+        "destination": str(params.get("arrival_id") or "")[:32] or None,
+        "date": str(params.get("outbound_date") or "")[:16] or None,
+        "trip_type": "round_trip" if str(params.get("type") or "") == "1" else ("one_way" if str(params.get("type") or "") == "2" else None),
+    }
 
 
 def _canonical_cache_key(params: dict[str, Any]) -> str:
@@ -357,14 +400,113 @@ class SerpApiFlightClient:
 
         self._metrics_lock = threading.Lock()
         self._metrics = ApiUsageMetrics()
+        self._flight_latencies_ms: deque[float] = deque(maxlen=200)
+        self._last_flight_latency_ms: float = 0.0
+        self._recent_activity: deque[dict[str, Any]] = deque(maxlen=50)
 
     @property
     def has_api_key(self) -> bool:
         return bool(self._api_key)
 
+    @property
+    def masked_api_key(self) -> str | None:
+        return mask_api_key(self._api_key)
+
     def get_metrics(self) -> ApiUsageMetrics:
         with self._metrics_lock:
             return self._metrics.model_copy()
+
+    def _record_activity(
+        self,
+        *,
+        kind: str,
+        params: dict[str, Any],
+        status: str,
+        cache_hit: bool = False,
+        coalesced: bool = False,
+        latency_ms: float = 0.0,
+        error_type: str | None = None,
+    ) -> None:
+        if kind == "account":
+            return
+        meta = _extract_activity_meta(kind, params)
+        entry = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            **meta,
+            "status": status,
+            "cache_hit": cache_hit,
+            "coalesced": coalesced,
+            "latency_ms": round(latency_ms, 2),
+            "error_type": error_type,
+        }
+        with self._metrics_lock:
+            self._recent_activity.appendleft(entry)
+            if not cache_hit and not coalesced and latency_ms > 0:
+                rounded_lat = round(latency_ms, 2)
+                self._flight_latencies_ms.append(rounded_lat)
+                self._last_flight_latency_ms = rounded_lat
+
+    def _record_error_bucket(self, exc: BaseException) -> str:
+        with self._metrics_lock:
+            self._metrics.errors += 1
+            self._metrics.failed_requests += 1
+            if isinstance(exc, RateLimitError):
+                self._metrics.rate_limit_errors += 1
+                return "rate_limit"
+            if isinstance(exc, RequestTimeoutError):
+                self._metrics.timeout_errors += 1
+                return "timeout"
+            if isinstance(exc, QuotaExhaustedError):
+                self._metrics.quota_errors += 1
+                return "quota_exhausted"
+            if isinstance(exc, AuthenticationError):
+                self._metrics.auth_errors += 1
+                return "auth_error"
+            if isinstance(exc, NetworkError):
+                self._metrics.network_errors += 1
+                return "network_error"
+            if isinstance(exc, BookingTokenError):
+                return "booking_token_error"
+            return "provider_error"
+
+    def get_analytics_snapshot(self) -> dict[str, Any]:
+        """Return project-specific locally measured flight search analytics (no secrets/PII)."""
+        with self._metrics_lock:
+            m = self._metrics.model_copy()
+            lats = sorted(self._flight_latencies_ms)
+            recent = list(self._recent_activity)
+
+        total_flight_ops = m.search_calls + m.return_leg_calls + m.booking_option_calls
+        total_requests_incl_cache = total_flight_ops + m.cache_hits + m.coalesced_requests
+        cache_denom = m.cache_hits + m.search_cache_misses
+        hit_pct = round((m.cache_hits / cache_denom) * 100.0, 1) if cache_denom > 0 else 0.0
+        avg_lat = round(sum(lats) / len(lats), 1) if lats else 0.0
+        p95_lat = round(lats[int(0.95 * (len(lats) - 1))], 1) if lats else 0.0
+        return {
+            "source": "local_runtime_metrics",
+            "total_flight_requests": total_requests_incl_cache,
+            "live_provider_requests": total_flight_ops,
+            "search_calls": m.search_calls,
+            "return_leg_calls": m.return_leg_calls,
+            "booking_option_calls": m.booking_option_calls,
+            "successful_requests": m.successful_requests,
+            "failed_requests": m.failed_requests,
+            "avg_latency_ms": avg_lat,
+            "p95_latency_ms": p95_lat,
+            "last_latency_ms": self._last_flight_latency_ms,
+            "cache_hits": m.cache_hits,
+            "cache_misses": m.search_cache_misses,
+            "cache_hit_pct": hit_pct,
+            "coalesced_requests": m.coalesced_requests,
+            "retries": m.retries,
+            "rate_limit_errors": m.rate_limit_errors,
+            "timeout_errors": m.timeout_errors,
+            "quota_errors": m.quota_errors,
+            "auth_errors": m.auth_errors,
+            "network_errors": m.network_errors,
+            "estimated_credits_saved": m.cache_hits + m.coalesced_requests,
+            "recent_activity": recent,
+        }
 
     def clear_cache(self) -> None:
         self._cache.clear()
@@ -558,6 +700,7 @@ class SerpApiFlightClient:
             cached = self._cache.get(cache_key)
             if cached is not None:
                 self._inc_metric("cache_hits")
+                self._record_activity(kind=kind, params=params, status="ok", cache_hit=True)
                 return cached, cache_key, True, False, 0.0
 
         api_key = self._require_api_key()
@@ -569,9 +712,12 @@ class SerpApiFlightClient:
             if err is not None:
                 raise err
             if result is not None:
+                self._record_activity(kind=kind, params=params, status="ok", coalesced=True)
                 return result, cache_key, False, True, 0.0
             raise RequestTimeoutError("Timed out waiting for coalesced in-flight request.")
 
+        if kind != "account":
+            self._inc_metric("search_cache_misses")
         full_params = dict(params)
         full_params["api_key"] = api_key
         t0 = time.perf_counter()
@@ -595,6 +741,14 @@ class SerpApiFlightClient:
                     classified_payload = self._classify_response(status, raw, is_booking=is_booking)
                     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                     self._record_call(kind, latency_ms)
+                    if kind != "account":
+                        self._inc_metric("successful_requests")
+                    self._record_activity(
+                        kind=kind,
+                        params=params,
+                        status="no_results" if classified_payload.get("_no_results_message") else "ok",
+                        latency_ms=latency_ms,
+                    )
                     if ttl_seconds > 0:
                         self._cache.set(cache_key, classified_payload, ttl_seconds)
                     self._sync_coalescer.finish(cache_key, result=classified_payload)
@@ -605,10 +759,14 @@ class SerpApiFlightClient:
                         self._inc_metric("retries")
                         time.sleep(self._backoff_delay(attempt))
                         continue
-                    self._inc_metric("errors")
+                    err_tag = self._record_error_bucket(exc)
+                    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self._record_activity(kind=kind, params=params, status=err_tag, latency_ms=latency_ms, error_type=type(exc).__name__)
                     raise
                 except Exception as exc:
-                    self._inc_metric("errors")
+                    err_tag = self._record_error_bucket(exc)
+                    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self._record_activity(kind=kind, params=params, status=err_tag, latency_ms=latency_ms, error_type=type(exc).__name__)
                     last_exc = exc
                     raise
 
@@ -633,6 +791,7 @@ class SerpApiFlightClient:
             cached = self._cache.get(cache_key)
             if cached is not None:
                 self._inc_metric("cache_hits")
+                self._record_activity(kind=kind, params=params, status="ok", cache_hit=True)
                 return cached, cache_key, True, False, 0.0
 
         api_key = self._require_api_key()
@@ -640,8 +799,11 @@ class SerpApiFlightClient:
         if existing_fut is not None:
             self._inc_metric("coalesced_requests")
             payload = await asyncio.shield(existing_fut)
+            self._record_activity(kind=kind, params=params, status="ok", coalesced=True)
             return payload, cache_key, False, True, 0.0
 
+        if kind != "account":
+            self._inc_metric("search_cache_misses")
         loop = asyncio.get_running_loop()
         fut: asyncio.Future[dict[str, Any]] = loop.create_future()
         self._async_inflight[cache_key] = fut
@@ -667,19 +829,31 @@ class SerpApiFlightClient:
                     classified_payload = self._classify_response(status, raw, is_booking=is_booking)
                     latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                     self._record_call(kind, latency_ms)
+                    if kind != "account":
+                        self._inc_metric("successful_requests")
+                    self._record_activity(
+                        kind=kind,
+                        params=params,
+                        status="no_results" if classified_payload.get("_no_results_message") else "ok",
+                        latency_ms=latency_ms,
+                    )
                     if ttl_seconds > 0:
                         self._cache.set(cache_key, classified_payload, ttl_seconds)
                     fut.set_result(classified_payload)
                     return classified_payload, cache_key, False, False, latency_ms
-                except (RequestTimeoutError, NetworkError, RateLimitError):
+                except (RequestTimeoutError, NetworkError, RateLimitError) as exc:
                     if attempt < self._max_retries:
                         self._inc_metric("retries")
                         await asyncio.sleep(self._backoff_delay(attempt))
                         continue
-                    self._inc_metric("errors")
+                    err_tag = self._record_error_bucket(exc)
+                    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self._record_activity(kind=kind, params=params, status=err_tag, latency_ms=latency_ms, error_type=type(exc).__name__)
                     raise
-                except Exception:
-                    self._inc_metric("errors")
+                except Exception as exc:
+                    err_tag = self._record_error_bucket(exc)
+                    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self._record_activity(kind=kind, params=params, status=err_tag, latency_ms=latency_ms, error_type=type(exc).__name__)
                     raise
         except BaseException as exc:
             if not fut.done():
@@ -759,16 +933,38 @@ class SerpApiFlightClient:
         self._record_call("account", latency_ms)
         if status != 200 or data.get("error"):
             self._classify_response(status, data)
-        # Return only sanitized quota fields (never account email/api_key if present).
-        return {
-            "plan_name": data.get("plan_name"),
-            "plan_searches_left": data.get("plan_searches_left"),
-            "searches_per_month": data.get("searches_per_month"),
-            "this_month_usage": data.get("this_month_usage"),
-            "total_searches_left": data.get("total_searches_left"),
-            "last_hour_searches": data.get("last_hour_searches"),
-            "latency_ms": latency_ms,
-        }
+        return _sanitize_account_payload(data, latency_ms)
+
+    async def aget_account_info(self, *, max_retries: int = 1) -> dict[str, Any]:
+        """Asynchronously fetch official SerpApi Account API data without consuming search credits.
+
+        Uses bounded retries strictly for transient network/timeout/429/5xx errors.
+        Never retries auth errors or missing API keys. Never exposes private account fields.
+        """
+        api_key = self._require_api_key()
+        retries = max(0, int(max_retries))
+        t0 = time.perf_counter()
+        for attempt in range(retries + 1):
+            try:
+                status, data = await self._raw_get_async(SERPAPI_ACCOUNT_PATH, {"api_key": api_key})
+                if status == 429 or (500 <= status < 600):
+                    try:
+                        self._classify_response(status, data)
+                    except (RateLimitError, ProviderError) as classified:
+                        if attempt < retries and self._is_retryable(status, classified):
+                            await asyncio.sleep(self._backoff_delay(attempt))
+                            continue
+                        raise
+                if status != 200 or data.get("error"):
+                    self._classify_response(status, data)
+                latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                self._record_call("account", latency_ms)
+                return _sanitize_account_payload(data, latency_ms)
+            except (RequestTimeoutError, NetworkError, RateLimitError):
+                if attempt < retries:
+                    await asyncio.sleep(self._backoff_delay(attempt))
+                    continue
+                raise
 
 
 def canonical_search_key(params: dict[str, Any]) -> str:
