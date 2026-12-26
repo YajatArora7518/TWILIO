@@ -150,6 +150,161 @@ def language_instruction(lang: str) -> str:
     return "Reply strictly in English."
 
 
+_ONES = (
+    "", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+    "seventeen", "eighteen", "nineteen",
+)
+_TENS = (
+    "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+)
+
+
+def _under_thousand_words(n: int) -> str:
+    parts: list[str] = []
+    if n >= 100:
+        parts.append(f"{_ONES[n // 100]} hundred")
+        n %= 100
+    if n >= 20:
+        parts.append(_TENS[n // 10])
+        if n % 10:
+            parts.append(_ONES[n % 10])
+    elif n > 0:
+        parts.append(_ONES[n])
+    return " ".join(parts)
+
+
+def number_to_words(n: int) -> str:
+    """Convert a non-negative integer (0..999,999,999) into natural spoken English words."""
+    if n < 0:
+        return f"minus {number_to_words(-n)}"
+    if n == 0:
+        return "zero"
+    if n >= 1_000_000_000:
+        return str(n)
+    parts: list[str] = []
+    millions, rem = divmod(n, 1_000_000)
+    thousands, ones = divmod(rem, 1_000)
+    if millions:
+        parts.append(f"{_under_thousand_words(millions)} million")
+    if thousands:
+        parts.append(f"{_under_thousand_words(thousands)} thousand")
+    if ones:
+        parts.append(_under_thousand_words(ones))
+    return " ".join(parts)
+
+
+_CURRENCY_SPEECH: dict[str, tuple[str, str, str, str]] = {
+    "INR": ("rupee", "rupees", "paisa", "paise"),
+    "₹": ("rupee", "rupees", "paisa", "paise"),
+    "RS": ("rupee", "rupees", "paisa", "paise"),
+    "RS.": ("rupee", "rupees", "paisa", "paise"),
+    "USD": ("dollar", "dollars", "cent", "cents"),
+    "$": ("dollar", "dollars", "cent", "cents"),
+    "EUR": ("euro", "euros", "cent", "cents"),
+    "€": ("euro", "euros", "cent", "cents"),
+    "GBP": ("pound", "pounds", "penny", "pence"),
+    "£": ("pound", "pounds", "penny", "pence"),
+    "AED": ("dirham", "dirhams", "fils", "fils"),
+    "THB": ("baht", "baht", "satang", "satang"),
+    "SGD": ("Singapore dollar", "Singapore dollars", "cent", "cents"),
+    "JPY": ("yen", "yen", "sen", "sen"),
+}
+
+_CURRENCY_AMOUNT_RE = re.compile(
+    r"(?<!\w)(₹|\$|€|£|(?:INR|USD|EUR|GBP|AED|THB|SGD|JPY|Rs\.?)\s*)(\d{1,3}(?:,\d{2,3})*|\d+)(?:\.(\d{1,2}))?(?!\d)",
+    re.IGNORECASE,
+)
+_DURATION_HM_RE = re.compile(r"\b(\d{1,2})h\s+(\d{1,2})m\b", re.IGNORECASE)
+_DURATION_H_RE = re.compile(r"\b(\d{1,2})h\b", re.IGNORECASE)
+_DURATION_M_RE = re.compile(r"\b(\d{1,3})m\b", re.IGNORECASE)
+_PENDING_SPEECH_TAIL_RE = re.compile(
+    r"(?:₹|\$|€|£|\b(?:INR|USD|EUR|GBP|AED|THB|SGD|JPY|Rs\.?))[\s\d,.]*$|\b\d{1,2}h\s*$",
+    re.IGNORECASE,
+)
+
+
+def _speak_currency_match(match: re.Match[str]) -> str:
+    raw_cur = match.group(1).strip()
+    key = raw_cur.upper()
+    if key == "RS.":
+        key = "RS."
+    unit_info = _CURRENCY_SPEECH.get(key) or _CURRENCY_SPEECH.get(raw_cur)
+    if unit_info is None:
+        return match.group(0)
+    sing, plur, sub_sing, sub_plur = unit_info
+    int_val = int(match.group(2).replace(",", ""))
+    words = f"{number_to_words(int_val)} {sing if int_val == 1 else plur}"
+    frac_str = match.group(3)
+    if frac_str is not None:
+        frac_val = int(frac_str.ljust(2, "0"))
+        if frac_val > 0:
+            words += f" and {number_to_words(frac_val)} {sub_sing if frac_val == 1 else sub_plur}"
+    return words
+
+
+def normalize_speech_text(text: str) -> str:
+    """Normalize currency amounts, durations, and route symbols for natural TTS speech."""
+    if not text:
+        return text
+    out = _CURRENCY_AMOUNT_RE.sub(_speak_currency_match, text)
+    # Compact flight durations: "2h 15m" -> "2 hours and 15 minutes"
+    def _hm(m: re.Match[str]) -> str:
+        h, mins = int(m.group(1)), int(m.group(2))
+        h_lbl = f"{h} {'hour' if h == 1 else 'hours'}"
+        if mins == 0:
+            return h_lbl
+        return f"{h_lbl} and {mins} {'minute' if mins == 1 else 'minutes'}"
+
+    out = _DURATION_HM_RE.sub(_hm, out)
+    out = _DURATION_H_RE.sub(lambda m: f"{int(m.group(1))} {'hour' if int(m.group(1)) == 1 else 'hours'}", out)
+    out = _DURATION_M_RE.sub(lambda m: f"{int(m.group(1))} {'minute' if int(m.group(1)) == 1 else 'minutes'}", out)
+    out = out.replace("<->", " round trip to ").replace("↔", " round trip to ").replace("→", " to ")
+    out = re.sub(r"\s*\|\s*", ", ", out)
+    out = re.sub(r"[ \t]{2,}", " ", out)
+    return out
+
+
+class VoiceStreamBuffer:
+    """Low-latency streaming normalizer that preserves word spacing & cross-token currency speech.
+
+    Normal prose flushes immediately on every token (0 ms extra TTFT). Only an incomplete
+    currency prefix/amount or duration suffix is held briefly until its delimiter arrives.
+    """
+
+    def __init__(self, max_hold_chars: int = 36) -> None:
+        self._buf = ""
+        self._max_hold = max_hold_chars
+
+    def push(self, raw_delta: str) -> str:
+        cleaned = format_voice_chunk(raw_delta)
+        if not cleaned:
+            return ""
+        self._buf += cleaned
+        if len(self._buf) <= self._max_hold:
+            m = _PENDING_SPEECH_TAIL_RE.search(self._buf)
+            if m:
+                head = self._buf[: m.start()]
+                self._buf = self._buf[m.start() :]
+                return normalize_speech_text(head) if head else ""
+        # Check tail even if total buffer exceeds max_hold (emit safely before match)
+        m = _PENDING_SPEECH_TAIL_RE.search(self._buf)
+        if m and (len(self._buf) - m.start()) <= self._max_hold:
+            head = self._buf[: m.start()]
+            self._buf = self._buf[m.start() :]
+            return normalize_speech_text(head) if head else ""
+        out = normalize_speech_text(self._buf)
+        self._buf = ""
+        return out
+
+    def flush(self) -> str:
+        if not self._buf:
+            return ""
+        out = normalize_speech_text(self._buf)
+        self._buf = ""
+        return out
+
+
 def format_voice_chunk(chunk: str) -> str:
     """Sanitize a single streamed token for TTS WITHOUT stripping word-boundary spaces."""
     if not chunk:
@@ -312,6 +467,7 @@ def format_for_voice(text: str, *, strip_urls: bool = True) -> str:
     out = re.sub(r"\n{2,}", ". ", out)
     out = re.sub(r"\n", ". ", out)
     out = re.sub(r"\.\s*\.", ".", out)
+    out = normalize_speech_text(out)
     out = re.sub(r"[ \t]{2,}", " ", out)
     return out.strip()
 

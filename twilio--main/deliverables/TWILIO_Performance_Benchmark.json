@@ -1,0 +1,127 @@
+{
+  "run_at": "2026-12-26T15:12:47.749770+00:00",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "provider_mode": "local",
+  "gemini_active": false,
+  "serpapi_credits_used": 0,
+  "hardware_idle": {
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "vram_used_mib": 3126,
+    "vram_total_mib": 8151,
+    "gpu_util_pct": 0,
+    "gpu_temp_c": 40,
+    "ram_total_gb": 15.31,
+    "ram_free_gb": 0.92,
+    "ollama_ps": "NAME                             ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nqwen3:4b-instruct-2507-q4_K_M    0edcdef34593    3.2 GB    100% GPU     4096       llamacpp    4 minutes from now"
+  },
+  "cold_load": {
+    "total_ms": 10082.1,
+    "load_ms": 9777.0,
+    "eval_tokens": 5,
+    "decode_tok_per_s": 37.3,
+    "has_think_tags": false,
+    "chars": 8
+  },
+  "hardware_after_cold_load": {
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "vram_used_mib": 3118,
+    "vram_total_mib": 8151,
+    "gpu_util_pct": 0,
+    "gpu_temp_c": 39,
+    "ram_total_gb": 15.31,
+    "ram_free_gb": 4.6,
+    "ollama_ps": "NAME                             ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nqwen3:4b-instruct-2507-q4_K_M    0edcdef34593    3.2 GB    100% GPU     4096       llamacpp    4 minutes from now"
+  },
+  "warm_native_runs": [
+    {
+      "total_ms": 450.7,
+      "load_ms": 8.0,
+      "eval_tokens": 35,
+      "decode_tok_per_s": 86.6,
+      "has_think_tags": false,
+      "chars": 167
+    },
+    {
+      "total_ms": 560.3,
+      "load_ms": 11.5,
+      "eval_tokens": 47,
+      "decode_tok_per_s": 92.3,
+      "has_think_tags": false,
+      "chars": 239
+    },
+    {
+      "total_ms": 517.1,
+      "load_ms": 8.5,
+      "eval_tokens": 45,
+      "decode_tok_per_s": 92.6,
+      "has_think_tags": false,
+      "chars": 228
+    },
+    {
+      "total_ms": 519.1,
+      "load_ms": 10.8,
+      "eval_tokens": 45,
+      "decode_tok_per_s": 93.3,
+      "has_think_tags": false,
+      "chars": 219
+    },
+    {
+      "total_ms": 438.8,
+      "load_ms": 11.0,
+      "eval_tokens": 37,
+      "decode_tok_per_s": 91.7,
+      "has_think_tags": false,
+      "chars": 176
+    }
+  ],
+  "warm_native_summary": {
+    "median_total_ms": 517.1,
+    "p95_total_ms": 560.3,
+    "median_decode_tok_per_s": 92.3,
+    "any_think_tag_leaks": false
+  },
+  "stream_warm_simple": {
+    "ttft_ms": 143.4,
+    "total_ms": 1015.6,
+    "chars": 358
+  },
+  "stream_search_fixture": {
+    "ttft_ms": 1109.5,
+    "total_ms": 2183.1,
+    "chars": 333
+  },
+  "cached_deterministic_followup": {
+    "total_ms": 0.18,
+    "speaks_rupees": true
+  },
+  "concurrency_benchmarks": {
+    "concurrency_1": {
+      "wall_ms": 328.1,
+      "median_ttft_ms": 57.5,
+      "median_total_ms": 327.7,
+      "max_total_ms": 327.7
+    },
+    "concurrency_2": {
+      "wall_ms": 601.9,
+      "median_ttft_ms": 193.6,
+      "median_total_ms": 459.0,
+      "max_total_ms": 599.7
+    },
+    "concurrency_4": {
+      "wall_ms": 1186.7,
+      "median_ttft_ms": 489.7,
+      "median_total_ms": 756.1,
+      "max_total_ms": 1182.0
+    }
+  },
+  "hardware_after_bench": {
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "vram_used_mib": 3124,
+    "vram_total_mib": 8151,
+    "gpu_util_pct": 90,
+    "gpu_temp_c": 55,
+    "ram_total_gb": 15.31,
+    "ram_free_gb": 3.96,
+    "ollama_ps": "NAME                             ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nqwen3:4b-instruct-2507-q4_K_M    0edcdef34593    3.2 GB    100% GPU     4096       llamacpp    4 minutes from now"
+  }
+}

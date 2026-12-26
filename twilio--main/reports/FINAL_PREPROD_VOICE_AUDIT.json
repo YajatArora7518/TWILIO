@@ -1,0 +1,48 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "gemini_active": false,
+  "serpapi_credits_used": 0,
+  "greeting_cold": {
+    "ttft_ms": 1237.6,
+    "total_ms": 1504.4,
+    "reply": "Hi there! I'm doing great, thanks for asking. How can I help you with your travel plans today?",
+    "has_spaces": true
+  },
+  "layover_warm": {
+    "ttft_ms": 72.0,
+    "total_ms": 623.9,
+    "reply": "A layover is the time you wait between flights when you're not traveling directly from your departure to your destination. It happens when a flight has one or more stops, and you're typically on the ground at an airport during that time.",
+    "no_markdown": true
+  },
+  "search_voice": {
+    "ttft_ms": 891.2,
+    "total_ms": 891.2,
+    "reply": "Top matching Google Flights offers from DEL to BOM on 2027-01-20. IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees.",
+    "speaks_rupees": true
+  },
+  "cheapest_voice_fastpath": {
+    "ttft_ms": 0.4,
+    "total_ms": 0.4,
+    "reply": "The cheapest matching flight returned by Google Flights is IndiGo (6E 201): departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes (nonstop), for five thousand seven hundred rupees.",
+    "speaks_rupees": true,
+    "speaks_duration": true
+  },
+  "barge_in_cancelled_cleanly": true,
+  "post_interrupt_recovery": {
+    "ttft_ms": 949.7,
+    "total_ms": 1435.1,
+    "ok": true,
+    "reply": "PNR stands for Passenger Name Record. It's a unique code assigned to each passenger's booking, used by airlines to track details like name, flight, seat, and ticket information."
+  },
+  "session_isolation": {
+    "ok": true,
+    "s1_dest": [
+      "BOM"
+    ],
+    "s2_dest": [
+      "GOI",
+      "GOX"
+    ]
+  },
+  "warm_median_total_ms": 891.2
+}

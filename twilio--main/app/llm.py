@@ -8,6 +8,7 @@ Modes:
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -53,6 +54,7 @@ from app.flights import book_flight, get_live_flight_status, search_flights
 from app.llm_router import (
     INTENTS_WITHOUT_TOOLS,
     LLMRouter,
+    VoiceStreamBuffer,
     classify_turn_intent,
     compact_history,
     detect_user_language,
@@ -505,6 +507,12 @@ def _build_turn_messages(
     return [sys_msg] + compacted[1:]
 
 
+_PROMISE_SEARCH_RE = re.compile(
+    r"\b(?:let\s+me\s+(?:search|check|look\s+up|find|retrieve|fetch)|i'?ll\s+(?:search|look\s+up|check(?:\s+the\s+available)?|retrieve|fetch)|i\s+will\s+(?:search|look\s+up|check|retrieve)|searching\s+(?:for|available)\s+flights?)\b",
+    re.IGNORECASE,
+)
+
+
 def _active_state_summary(
     result: FlightSearchResult | None,
     *,
@@ -923,7 +931,8 @@ class VoiceSession:
             if status in ("ok", "no_matches"):
                 sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
                 if sr is not None:
-                    return format_deterministic_search_reply(sr, lang=lang, voice=voice)
+                    rendered = format_deterministic_search_reply(sr, lang=lang, voice=voice)
+                    return self._finalize_reply(rendered) if voice else rendered
         if fn_name == "get_booking_options":
             if status in ("ok", "no_direct_link", "provider_error", "invalid_request", "error"):
                 user_sess = self.engine.sessions.get_or_create(self.session_id)
@@ -933,9 +942,10 @@ class VoiceSession:
                     if (offer and offer.flight_numbers)
                     else (offer.airline if offer else "selected flight")
                 )
-                return format_deterministic_booking_reply(
+                rendered_bk = format_deterministic_booking_reply(
                     result_payload, offer_label=label, lang=lang, voice=voice
                 )
+                return self._finalize_reply(rendered_bk) if voice else rendered_bk
         return None
 
     def execute_tool(
@@ -971,7 +981,33 @@ class VoiceSession:
                 user_sess = self.engine.sessions.get_or_create(self.session_id)
                 outbound = user_sess.select_offer(_parse_selection(arguments.get("selection")))
                 if not user_sess.current_request:
-                    raise ValidationError("No active round-trip search found in this session.")
+                    raise ValidationError("No active flight search found in this session.")
+                if (
+                    user_sess.current_request.trip_type.value == "one_way"
+                    or not user_sess.current_request.return_date
+                ):
+                    user_sess.selected_offer = outbound
+                    price_str = (
+                        f"{outbound.currency} {outbound.price:,.0f}"
+                        if outbound.price is not None
+                        else "price unavailable"
+                    )
+                    fn_str = ", ".join(outbound.flight_numbers) or outbound.airline
+                    return {
+                        "status": "ok",
+                        "selected_one_way": True,
+                        "flight_id": fn_str,
+                        "airline": outbound.airline,
+                        "origin_airport": outbound.origin_airport,
+                        "destination_airport": outbound.destination_airport,
+                        "price": outbound.price,
+                        "currency": outbound.currency,
+                        "message": (
+                            f"Selected one-way flight {outbound.airline} ({fn_str}) "
+                            f"from {outbound.origin_airport} to {outbound.destination_airport} "
+                            f"for {price_str}. Would you like me to fetch the verified booking options?"
+                        ),
+                    }
                 ret_result = self.engine.select_outbound_and_search_return(
                     user_sess.current_request, outbound
                 )
@@ -1000,10 +1036,18 @@ class VoiceSession:
                 )
                 return self._serialize_booking_result(bk, route_label=route_label)
             if name == "reset_flight_search":
-                self.engine.sessions.get_or_create(self.session_id).reset()
-                self.last_search_results = []
+                self._clear_flight_state()
                 return {"status": "ok", "message": "Flight search session cleared."}
             if name == "get_live_flight_status":
+                fn_raw = str(arguments.get("flight_number") or "").strip().upper()
+                if re.fullmatch(r"[A-Z]{3}", fn_raw):
+                    return {
+                        "status": "clarification_needed",
+                        "message": (
+                            f"It looks like {fn_raw} is an airport code, not a flight number. "
+                            f"Where would you like to fly from {fn_raw}, and on what date?"
+                        ),
+                    }
                 return get_live_flight_status(flight_number=arguments["flight_number"])
             return {"status": "error", "message": f"Unknown tool: {name}"}
         except (FlightEngineError, PydanticValidationError, ValueError) as exc:
@@ -1044,7 +1088,33 @@ class VoiceSession:
                 user_sess = self.engine.sessions.get_or_create(self.session_id)
                 outbound = user_sess.select_offer(_parse_selection(arguments.get("selection")))
                 if not user_sess.current_request:
-                    raise ValidationError("No active round-trip search found in this session.")
+                    raise ValidationError("No active flight search found in this session.")
+                if (
+                    user_sess.current_request.trip_type.value == "one_way"
+                    or not user_sess.current_request.return_date
+                ):
+                    user_sess.selected_offer = outbound
+                    price_str = (
+                        f"{outbound.currency} {outbound.price:,.0f}"
+                        if outbound.price is not None
+                        else "price unavailable"
+                    )
+                    fn_str = ", ".join(outbound.flight_numbers) or outbound.airline
+                    return {
+                        "status": "ok",
+                        "selected_one_way": True,
+                        "flight_id": fn_str,
+                        "airline": outbound.airline,
+                        "origin_airport": outbound.origin_airport,
+                        "destination_airport": outbound.destination_airport,
+                        "price": outbound.price,
+                        "currency": outbound.currency,
+                        "message": (
+                            f"Selected one-way flight {outbound.airline} ({fn_str}) "
+                            f"from {outbound.origin_airport} to {outbound.destination_airport} "
+                            f"for {price_str}. Would you like me to fetch the verified booking options?"
+                        ),
+                    }
                 ret_result = await self.engine.aselect_outbound_and_search_return(
                     user_sess.current_request, outbound
                 )
@@ -1073,10 +1143,18 @@ class VoiceSession:
                 )
                 return self._serialize_booking_result(bk, route_label=route_label)
             if name == "reset_flight_search":
-                self.engine.sessions.get_or_create(self.session_id).reset()
-                self.last_search_results = []
+                self._clear_flight_state()
                 return {"status": "ok", "message": "Flight search session cleared."}
             if name == "get_live_flight_status":
+                fn_raw = str(arguments.get("flight_number") or "").strip().upper()
+                if re.fullmatch(r"[A-Z]{3}", fn_raw):
+                    return {
+                        "status": "clarification_needed",
+                        "message": (
+                            f"It looks like {fn_raw} is an airport code, not a flight number. "
+                            f"Where would you like to fly from {fn_raw}, and on what date?"
+                        ),
+                    }
                 return get_live_flight_status(flight_number=arguments["flight_number"])
             return {"status": "error", "message": f"Unknown tool: {name}"}
         except (FlightEngineError, PydanticValidationError, ValueError) as exc:
@@ -1129,6 +1207,7 @@ class VoiceSession:
         reply = self._deterministic_render_for_tool(fn_name, result_payload, lang=lang)
         if reply is None:
             reply = result_payload.get("message") or result_payload.get("clarification_question") or "Request could not be completed."
+            reply = self._finalize_reply(reply)
         self.messages.append({"role": "user", "content": user_text})
         self.messages.append({"role": "assistant", "content": reply})
         ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -1145,6 +1224,25 @@ class VoiceSession:
         }
         return reply
 
+    def _clear_flight_state(self) -> None:
+        """Reset session search state and fence prior offer history so no stale fares leak."""
+        self.engine.sessions.get_or_create(self.session_id).reset()
+        self.last_search_results = []
+        if self.messages and self.messages[0].get("role") == "system":
+            self.messages = [
+                self.messages[0],
+                {
+                    "role": "system",
+                    "content": (
+                        "Previous flight search was reset or canceled by the user. "
+                        "Do NOT reference, repeat, or quote any earlier flight offers, airlines, "
+                        "routes, or prices. Ask the user for a new route and date if they ask about flights."
+                    ),
+                },
+            ]
+        else:
+            self.messages = []
+
     def _try_fast_path(self, user_text: str, lang: str) -> str | None:
         if not self.enable_fast_path or self.mode != "live":
             return None
@@ -1156,10 +1254,38 @@ class VoiceSession:
             voice=(self.response_format == "voice"),
         )
 
+    def _try_cancel_fast_path(self, user_text: str) -> str | None:
+        if self.mode != "live":
+            return None
+        sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+        intent = classify_turn_intent(user_text, has_active_results=bool(sr and sr.offers))
+        if intent == "CANCEL":
+            self._clear_flight_state()
+            return "Your flight search has been canceled and cleared. Let me know whenever you'd like to search again!"
+        return None
+
     def chat(self, user_text: str, client: OpenAI | None = None, max_tool_rounds: int = 5) -> str:
         """Process one user turn synchronously with fast-path, language control, and provider routing."""
         t0 = time.perf_counter()
         lang = detect_user_language(user_text)
+
+        cancel_reply = self._try_cancel_fast_path(user_text)
+        if cancel_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": cancel_reply})
+            ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self.last_turn_metrics = {
+                "provider": "deterministic_route",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "intent": "CANCEL",
+                "language": lang,
+                "tool_calls": 1,
+                "total_ms": ms,
+                "ttft_ms": ms,
+            }
+            return cancel_reply
 
         fast_reply = self._try_fast_path(user_text, lang)
         if fast_reply is not None:
@@ -1300,6 +1426,24 @@ class VoiceSession:
         """Process one user turn asynchronously with fast-path, language control, and provider routing."""
         t0 = time.perf_counter()
         lang = detect_user_language(user_text)
+
+        cancel_reply = self._try_cancel_fast_path(user_text)
+        if cancel_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": cancel_reply})
+            ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self.last_turn_metrics = {
+                "provider": "deterministic_route",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "intent": "CANCEL",
+                "language": lang,
+                "tool_calls": 1,
+                "total_ms": ms,
+                "ttft_ms": ms,
+            }
+            return cancel_reply
 
         fast_reply = self._try_fast_path(user_text, lang)
         if fast_reply is not None:
@@ -1460,6 +1604,25 @@ class VoiceSession:
         t0 = time.perf_counter()
         lang = detect_user_language(user_text)
 
+        cancel_reply = self._try_cancel_fast_path(user_text)
+        if cancel_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": cancel_reply})
+            ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self.last_turn_metrics = {
+                "provider": "deterministic_route",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "intent": "CANCEL",
+                "language": lang,
+                "tool_calls": 1,
+                "total_ms": ms,
+                "ttft_ms": ms,
+            }
+            yield cancel_reply
+            return
+
         fast_reply = self._try_fast_path(user_text, lang)
         if fast_reply is not None:
             self.messages.append({"role": "user", "content": user_text})
@@ -1496,6 +1659,7 @@ class VoiceSession:
         used_model = ""
         fallback_used = False
         seen_tool_calls: set[str] = set()
+        retried_promise = False
 
         try:
             for round_idx in range(max_tool_rounds):
@@ -1561,6 +1725,7 @@ class VoiceSession:
 
                 text_parts: list[str] = []
                 tool_calls_acc: dict[int, dict[str, Any]] = {}
+                voice_buf = VoiceStreamBuffer() if self.response_format == "voice" else None
 
                 async for chunk in stream_obj:
                     choices = getattr(chunk, "choices", None) or []
@@ -1574,10 +1739,10 @@ class VoiceSession:
                     if delta_content:
                         if ttft_ms is None:
                             ttft_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-                        # Preserve inter-word spaces during TTS streaming!
+                        # Preserve inter-word spaces AND normalize cross-token currency/durations for TTS!
                         out_chunk = (
-                            format_voice_chunk(delta_content)
-                            if self.response_format == "voice"
+                            voice_buf.push(delta_content)
+                            if voice_buf is not None
                             else delta_content
                         )
                         text_parts.append(delta_content)
@@ -1609,44 +1774,102 @@ class VoiceSession:
 
                 if not tool_calls_acc:
                     raw_full = "".join(text_parts)
-                    if not raw_full.strip():
-                        # Bounded single empty-response recovery (no loops).
-                        recovery = "I didn't catch a clear answer for that. Could you rephrase your question?"
-                        self.messages.append({"role": "assistant", "content": recovery})
+                    # If the model narrated "Let me search..." instead of invoking the tool,
+                    # perform ONE bounded retry with an explicit tool-call instruction (no silent lie!).
+                    if (
+                        not retried_promise
+                        and round_idx == 0
+                        and self.mode == "live"
+                        and turn_tools is not None
+                        and _PROMISE_SEARCH_RE.search(raw_full)
+                        and not raw_full.strip().endswith("?")
+                    ):
+                        retried_promise = True
+                        if voice_buf is not None:
+                            voice_buf.flush()
+                        nudge_messages = list(req_messages) + [
+                            {
+                                "role": "system",
+                                "content": (
+                                    "SYSTEM CHECK: Do NOT say 'Let me search' or 'I will look up' without calling a tool. "
+                                    "If origin, destination, and date are present in the conversation, invoke "
+                                    "`search_live_flights` NOW with the exact parameters. Otherwise ask for the missing field."
+                                ),
+                            }
+                        ]
+                        try:
+                            nudge_resp = await client.chat.completions.create(
+                                model=chosen_ep.model,
+                                messages=nudge_messages,
+                                tools=turn_tools,
+                                tool_choice="required",
+                                temperature=0.0,
+                                **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
+                            )
+                            n_msg = nudge_resp.choices[0].message
+                            n_tcs = getattr(n_msg, "tool_calls", None) or []
+                            if n_tcs:
+                                for idx_tc, ntc in enumerate(n_tcs):
+                                    tool_calls_acc[idx_tc] = (
+                                        ntc.model_dump(exclude_none=True)
+                                        if hasattr(ntc, "model_dump")
+                                        else {
+                                            "id": getattr(ntc, "id", ""),
+                                            "type": "function",
+                                            "function": {
+                                                "name": ntc.function.name,
+                                                "arguments": ntc.function.arguments,
+                                            },
+                                        }
+                                    )
+                                # Fall through into the tool execution block below!
+                        except Exception:
+                            pass
+                    if not tool_calls_acc:
+                        if voice_buf is not None:
+                            tail = voice_buf.flush()
+                            if tail:
+                                yield tail
+                        if not raw_full.strip():
+                            # Bounded single empty-response recovery (no loops).
+                            recovery = "I didn't catch a clear answer for that. Could you rephrase your question?"
+                            self.messages.append({"role": "assistant", "content": recovery})
+                            total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                            self.last_turn_metrics = {
+                                "provider": used_provider,
+                                "model": used_model,
+                                "fallback_used": fallback_used,
+                                "fast_path": False,
+                                "empty_recovery": True,
+                                "intent": intent,
+                                "conversation_stage": stage,
+                                "language": lang,
+                                "tool_calls": tool_count,
+                                "input_messages": len(req_messages),
+                                "ttft_ms": total_ms,
+                                "total_ms": total_ms,
+                            }
+                            yield recovery
+                            return
+                        full_reply = self._finalize_reply(raw_full)
+                        self.messages.append({"role": "assistant", "content": full_reply})
                         total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                         self.last_turn_metrics = {
                             "provider": used_provider,
                             "model": used_model,
                             "fallback_used": fallback_used,
                             "fast_path": False,
-                            "empty_recovery": True,
                             "intent": intent,
                             "conversation_stage": stage,
                             "language": lang,
                             "tool_calls": tool_count,
                             "input_messages": len(req_messages),
-                            "ttft_ms": total_ms,
+                            "ttft_ms": ttft_ms if ttft_ms is not None else total_ms,
                             "total_ms": total_ms,
                         }
-                        yield recovery
                         return
-                    full_reply = self._finalize_reply(raw_full)
-                    self.messages.append({"role": "assistant", "content": full_reply})
-                    total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-                    self.last_turn_metrics = {
-                        "provider": used_provider,
-                        "model": used_model,
-                        "fallback_used": fallback_used,
-                        "fast_path": False,
-                        "intent": intent,
-                        "conversation_stage": stage,
-                        "language": lang,
-                        "tool_calls": tool_count,
-                        "input_messages": len(req_messages),
-                        "ttft_ms": ttft_ms if ttft_ms is not None else total_ms,
-                        "total_ms": total_ms,
-                    }
-                    return
+                    if raw_full and not raw_full[-1].isspace():
+                        yield " "
 
                 ordered_tcs = [tool_calls_acc[k] for k in sorted(tool_calls_acc.keys())]
                 self.messages.append({"role": "assistant", "tool_calls": ordered_tcs})

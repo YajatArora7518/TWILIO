@@ -1,12 +1,18 @@
 import asyncio
 import hmac
+import html
 import json
 import os
 import re
+import secrets as py_secrets
 import sqlite3
+import threading
+import time
 import uuid
+from collections import deque
 from contextlib import asynccontextmanager, closing, suppress
 from pathlib import Path
+from urllib.parse import parse_qsl, urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -40,7 +46,7 @@ from app.flight_engine.serpapi_monitor import SerpApiMonitor
 from app.flight_engine.service import GlobalFlightSearchEngine
 from app.llm import VoiceSession, get_flight_search_mode
 from app.llm_router import LLMRouter, classify_runtime_error, get_response_format
-from app.seed import DB_PATH
+from app.seed import DB_PATH, init_db
 from app.sms import _send_sms, sms_log
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -93,6 +99,238 @@ class DashboardSmsPayload(BaseModel):
     consent: bool = False
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
+_VALID_SESSION_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,120}$")
+_RESERVED_DASHBOARD_SESSIONS = frozenset({"__voice__", "__default__"})
+_PHONE_SANITY_RE = re.compile(r"^\+?[0-9][0-9\s\-()]{5,22}$")
+
+
+class _WsTicketStore:
+    """Short-lived, single-use server-side tickets minted by validated POST /twiml."""
+
+    def __init__(self, ttl_seconds: float = 120.0, max_entries: int = 512) -> None:
+        self._lock = threading.Lock()
+        self._ttl = max(15.0, ttl_seconds)
+        self._max_entries = max_entries
+        self._tickets: dict[str, tuple[str, float]] = {}
+
+    def issue(self, call_sid: str = "") -> str:
+        now = time.monotonic()
+        ticket = py_secrets.token_urlsafe(24)
+        with self._lock:
+            expired = [k for k, (_, exp) in self._tickets.items() if now >= exp]
+            for k in expired:
+                self._tickets.pop(k, None)
+            if len(self._tickets) >= self._max_entries:
+                oldest = min(self._tickets.items(), key=lambda kv: kv[1][1])[0]
+                self._tickets.pop(oldest, None)
+            self._tickets[ticket] = (call_sid.strip()[:80], now + self._ttl)
+        return ticket
+
+    def consume(self, ticket: str) -> tuple[bool, str]:
+        if not ticket:
+            return False, ""
+        now = time.monotonic()
+        with self._lock:
+            item = self._tickets.pop(ticket, None)
+        if item is None:
+            return False, ""
+        call_sid, exp = item
+        if now >= exp:
+            return False, ""
+        return True, call_sid
+
+    def reset(self) -> None:
+        with self._lock:
+            self._tickets.clear()
+
+
+ws_ticket_store = _WsTicketStore()
+
+
+def _trusted_proxy_ips() -> frozenset[str]:
+    raw = os.getenv("TRUSTED_PROXY_IPS", "127.0.0.1,::1").strip()
+    return frozenset(ip.strip().lower() for ip in raw.split(",") if ip.strip())
+
+
+def _get_client_ip(request: Request | WebSocket) -> str:
+    """Resolve client IP without trusting spoofed X-Forwarded-For headers.
+
+    Only honors X-Forwarded-For when TRUST_PROXY_HEADERS=true AND the direct peer
+    is listed in TRUSTED_PROXY_IPS (default: loopback only).
+    """
+    peer = (request.client.host if request.client else "unknown").strip().lower()
+    trust_proxy = os.getenv("TRUST_PROXY_HEADERS", "").strip().lower() in {"1", "true", "yes"}
+    if trust_proxy and peer in _trusted_proxy_ips():
+        xff = request.headers.get("x-forwarded-for", "").strip()
+        if xff:
+            hops = [h.strip().lower() for h in xff.split(",") if h.strip()]
+            trusted = _trusted_proxy_ips()
+            for hop in reversed(hops):
+                if hop not in trusted:
+                    return hop
+            if hops:
+                return hops[0]
+    return peer
+
+
+def _validate_dashboard_session_id(session_id: str | None) -> str | None:
+    if session_id is None:
+        return None
+    cleaned = session_id.strip()
+    if not cleaned:
+        return None
+    if cleaned in _RESERVED_DASHBOARD_SESSIONS or not _VALID_SESSION_ID_RE.match(cleaned):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid session_id. Use 1-120 chars matching [A-Za-z0-9._:-] and avoid reserved names.",
+        )
+    return cleaned
+
+
+def _allowed_ws_origins() -> frozenset[str]:
+    origins: set[str] = set()
+    raw = os.getenv("ALLOWED_ORIGINS", "").strip()
+    if raw:
+        for item in raw.split(","):
+            val = item.strip().rstrip("/").lower()
+            if val:
+                origins.add(val)
+    pub = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/").lower()
+    if pub.startswith(("http://", "https://")):
+        origins.add(pub)
+    return frozenset(origins)
+
+
+def _authorize_websocket(websocket: WebSocket) -> tuple[bool, str]:
+    """Authorize incoming /ws connections.
+
+    Returns (allowed, bound_call_sid). Checks:
+    1. Optional Origin allowlist (CSWSH defense when Origin header is present).
+    2. Single-use ticket minted by validated POST /twiml (for Twilio ConversationRelay).
+    3. ADMIN_API_TOKEN (Bearer / X-Admin-Token / ?token=) when configured.
+    4. Loopback-only fallback when ADMIN_API_TOKEN is unset.
+    """
+    origin = websocket.headers.get("origin", "").strip().rstrip("/").lower()
+    if origin:
+        parsed = urlparse(origin)
+        origin_host = (parsed.hostname or "").lower()
+        allowed = _allowed_ws_origins()
+        if origin_host not in _LOOPBACK_HOSTS and origin not in allowed:
+            return False, ""
+
+    ticket = websocket.query_params.get("ticket", "").strip()
+    if ticket:
+        ok, bound_sid = ws_ticket_store.consume(ticket)
+        if ok:
+            return True, bound_sid
+        return False, ""
+
+    configured_token = os.getenv("ADMIN_API_TOKEN", "").strip()
+    if configured_token:
+        auth_header = websocket.headers.get("authorization", "").strip()
+        bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else ""
+        header_token = websocket.headers.get("x-admin-token", "").strip()
+        query_token = websocket.query_params.get("token", "").strip()
+        supplied = bearer or header_token or query_token
+        if supplied and hmac.compare_digest(supplied, configured_token):
+            return True, ""
+        return False, ""
+
+    peer = _get_client_ip(websocket)
+    return (peer in _LOOPBACK_HOSTS), ""
+
+
+class _SlidingWindowRateLimiter:
+    """Lightweight thread-safe per-(bucket, client_ip) sliding-window rate limiter."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._hits: dict[tuple[str, str], deque[float]] = {}
+
+    def check(self, bucket: str, client_ip: str, *, limit: int, window_seconds: float = 60.0) -> tuple[bool, int]:
+        now = time.monotonic()
+        cutoff = now - window_seconds
+        key = (bucket, client_ip or "unknown")
+        with self._lock:
+            dq = self._hits.setdefault(key, deque())
+            while dq and dq[0] <= cutoff:
+                dq.popleft()
+            if len(dq) >= limit:
+                retry_after = max(1, int(window_seconds - (now - dq[0])) + 1)
+                return False, retry_after
+            dq.append(now)
+            # Bounded cleanup if many distinct keys accumulate.
+            if len(self._hits) > 1024:
+                stale = [k for k, v in self._hits.items() if not v or v[-1] <= cutoff]
+                for k in stale:
+                    self._hits.pop(k, None)
+            return True, 0
+
+    def reset(self) -> None:
+        with self._lock:
+            self._hits.clear()
+
+
+rate_limiter = _SlidingWindowRateLimiter()
+
+
+def _enforce_rate_limit(request: Request, bucket: str, env_var: str, default_limit: int) -> None:
+    try:
+        limit = max(1, int(os.getenv(env_var, str(default_limit))))
+    except ValueError:
+        limit = default_limit
+    client_ip = _get_client_ip(request)
+    allowed, retry_after = rate_limiter.check(bucket, client_ip, limit=limit, window_seconds=60.0)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Rate limit exceeded ({limit}/min for {bucket}). Please retry in {retry_after}s.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+def _limit_search(request: Request) -> None:
+    _enforce_rate_limit(request, "flight_search", "RATE_LIMIT_SEARCH_PER_MIN", 20)
+
+
+def _limit_sms(request: Request) -> None:
+    _enforce_rate_limit(request, "sms_send", "RATE_LIMIT_SMS_PER_MIN", 5)
+
+
+def _limit_refresh(request: Request) -> None:
+    _enforce_rate_limit(request, "serpapi_refresh", "RATE_LIMIT_REFRESH_PER_MIN", 10)
+
+
+def _validate_twilio_request(request: Request, form_params: dict[str, str]) -> bool:
+    """Validate Twilio X-Twilio-Signature when TWILIO_VALIDATE_SIGNATURE=true.
+
+    In local dev (flag false/unset), allows loopback/TestClient only and blocks remote callers.
+    """
+    validate_flag = os.getenv("TWILIO_VALIDATE_SIGNATURE", "").strip().lower() in {"1", "true", "yes"}
+    if not validate_flag:
+        client_host = (request.client.host if request.client else "").strip().lower()
+        return client_host in _LOOPBACK_HOSTS
+
+    auth_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+    signature = request.headers.get("x-twilio-signature", "").strip()
+    if not auth_token or not signature:
+        return False
+
+    from twilio.request_validator import RequestValidator
+
+    public_base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if public_base and public_base.startswith(("https://", "http://")):
+        url = f"{public_base}{request.url.path}"
+        if request.url.query:
+            url = f"{url}?{request.url.query}"
+    else:
+        proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+        host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+        url = f"{proto}://{host}{request.url.path}"
+        if request.url.query:
+            url = f"{url}?{request.url.query}"
+
+    return bool(RequestValidator(auth_token).validate(url, form_params, signature))
 
 
 def _require_admin_access(request: Request) -> None:
@@ -116,7 +354,7 @@ def _require_admin_access(request: Request) -> None:
             )
         return
 
-    client_host = (request.client.host if request.client else "").strip().lower()
+    client_host = _get_client_ip(request)
     if client_host not in _LOOPBACK_HOSTS:
         raise HTTPException(
             status_code=403,
@@ -126,6 +364,7 @@ def _require_admin_access(request: Request) -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    init_db(DB_PATH, seed_demo=False)
     warmup_task: asyncio.Task | None = None
     if llm_router.mode == "local" or (
         llm_router.mode == "auto" and llm_router.primary == "local"
@@ -151,6 +390,7 @@ async def _security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("X-Frame-Options", "DENY")
     return response
 
 WELCOME_GREETING = "Hi! Where would you like to fly from, to, and when?"
@@ -159,10 +399,16 @@ WELCOME_GREETING = "Hi! Where would you like to fly from, to, and when?"
 def _read_db(query: str, params: tuple = ()) -> list[dict]:
     if not DB_PATH.exists():
         return []
-    with closing(sqlite3.connect(DB_PATH)) as conn:
-        conn.row_factory = sqlite3.Row
-        rows = conn.execute(query, params).fetchall()
-    return [dict(row) for row in rows]
+    try:
+        with closing(sqlite3.connect(DB_PATH)) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(query, params).fetchall()
+        return [dict(row) for row in rows]
+    except sqlite3.OperationalError as exc:
+        if "no such table" in str(exc).lower():
+            init_db(DB_PATH, seed_demo=False)
+            return []
+        raise
 
 
 def _derive_public_base_url(websocket: WebSocket) -> str:
@@ -187,7 +433,7 @@ def health():
     return {"status": "ok", "mode": get_flight_search_mode()}
 
 
-@app.get("/api/engine/status")
+@app.get("/api/engine/status", dependencies=[Depends(_require_admin_access)])
 def api_engine_status():
     """Sanitized status & usage telemetry for the live flight engine and AI router (no secrets)."""
     metrics = flight_engine.get_usage_metrics()
@@ -221,7 +467,7 @@ async def api_serpapi_analytics():
     return serpapi_monitor.get_analytics()
 
 
-@app.post("/api/serpapi/refresh", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/serpapi/refresh", dependencies=[Depends(_require_admin_access), Depends(_limit_refresh)])
 async def api_serpapi_refresh():
     """Force-refresh official SerpApi Account API snapshot (coalesced, zero search credits)."""
     return await serpapi_monitor.refresh()
@@ -265,7 +511,7 @@ def api_airports_suggest(
     return {"query": q, "suggestions": flight_engine.airports.suggest(q, limit=limit)}
 
 
-@app.get("/api/flights")
+@app.get("/api/flights", dependencies=[Depends(_require_admin_access)])
 def api_flights(
     sort_by: str | None = Query(default=None),
     direct_only: bool = Query(default=False),
@@ -274,6 +520,7 @@ def api_flights(
     voice_since_version: int = Query(default=0, ge=0),
 ):
     """Return session-isolated real SerpApi flight results (0 demo data, 0 search credits)."""
+    safe_sid = _validate_dashboard_session_id(session_id)
     parsed_sort: SortBy | None = None
     if sort_by:
         try:
@@ -281,7 +528,7 @@ def api_flights(
         except ValueError:
             raise HTTPException(status_code=400, detail="sort_by must be one of: best, cheapest, fastest.")
     return live_board.get_snapshot(
-        session_id=session_id,
+        session_id=safe_sid,
         sort_by=parsed_sort,
         direct_only=direct_only,
         include_voice=include_voice,
@@ -304,18 +551,20 @@ def _error_response(status_code: int, code: str, message: str, **extra) -> JSONR
 @app.post("/api/flights/reset", dependencies=[Depends(_require_admin_access)])
 def api_flights_reset(payload: DashboardResetPayload):
     """Reset ONLY the target dashboard session state (0 credits; preserves bookings, SMS, cache, and voice calls)."""
-    new_version = live_board.clear(session_id=payload.session_id)
+    safe_sid = _validate_dashboard_session_id(payload.session_id)
+    new_version = live_board.clear(session_id=safe_sid)
     return {
         "status": "empty",
         "version": new_version,
-        "generation": live_board.current_generation(payload.session_id),
+        "generation": live_board.current_generation(safe_sid),
         "message": "Dashboard search state cleared. Bookings, SMS logs, analytics, and caches preserved.",
     }
 
 
-@app.post("/api/flights/search", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/flights/search", dependencies=[Depends(_require_admin_access), Depends(_limit_search)])
 async def api_flights_search(payload: DashboardSearchPayload):
     """Execute a real Google Flights search via GlobalFlightSearchEngine (never falls back to demo data)."""
+    _validate_dashboard_session_id(payload.session_id)
     if get_flight_search_mode() != "live":
         return _error_response(503, "live_mode_disabled", "FLIGHT_SEARCH_MODE is not set to 'live'.")
     try:
@@ -403,9 +652,10 @@ async def api_flights_search(payload: DashboardSearchPayload):
     )
 
 
-@app.post("/api/flights/select-return", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/flights/select-return", dependencies=[Depends(_require_admin_access), Depends(_limit_search)])
 async def api_flights_select_return(payload: DashboardReturnSearchPayload):
     """Fetch real returning flight options for a selected round-trip outbound flight using departure_token."""
+    _validate_dashboard_session_id(payload.session_id)
     outbound, out_res, _ = live_board.find_offer(payload.outbound_offer_id, session_id=payload.session_id)
     if outbound is None or out_res is None:
         return _error_response(404, "outbound_not_found", "Selected outbound flight not found in current session.")
@@ -451,9 +701,10 @@ async def api_flights_select_return(payload: DashboardReturnSearchPayload):
     return live_board.get_snapshot(session_id=payload.session_id)
 
 
-@app.post("/api/flights/booking-options", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/flights/booking-options", dependencies=[Depends(_require_admin_access), Depends(_limit_search)])
 async def api_flights_booking_options(payload: DashboardBookingPayload, request: Request):
     """Fetch verified booking handoff links for an offer returned in the session's live search."""
+    _validate_dashboard_session_id(payload.session_id)
     offer, res, sel_out = live_board.find_offer(payload.offer_id, session_id=payload.session_id)
     if offer is None or res is None:
         return _error_response(404, "offer_not_found", "Flight offer not found in current live search results. Please run a search first.")
@@ -529,11 +780,13 @@ async def api_flights_booking_options(payload: DashboardBookingPayload, request:
     }
 
 
-@app.post("/api/flights/send-sms", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/flights/send-sms", dependencies=[Depends(_require_admin_access), Depends(_limit_sms)])
 def api_flights_send_sms(payload: DashboardSmsPayload):
     """Send a verified booking handoff link by SMS ONLY with explicit user consent."""
     if not payload.consent:
         return _error_response(400, "consent_required", "Explicit user consent is required before sending SMS.")
+    if not _PHONE_SANITY_RE.match(payload.phone.strip()):
+        return _error_response(400, "invalid_phone", "Invalid recipient phone number format.")
     if not is_safe_http_url(payload.handoff_url):
         return _error_response(400, "invalid_url", "Invalid booking handoff URL.")
     body = (
@@ -566,7 +819,7 @@ def _mask_phone(phone: str | None) -> str:
     return f"{text[:3]}{'*' * max(2, len(text) - 7)}{text[-4:]}"
 
 
-@app.get("/api/bookings")
+@app.get("/api/bookings", dependencies=[Depends(_require_admin_access)])
 def api_bookings():
     bookings = _read_db(
         """
@@ -586,21 +839,69 @@ def api_bookings():
     return {"count": len(bookings), "bookings": bookings}
 
 
-@app.get("/api/sms-log")
+@app.get("/api/sms-log", dependencies=[Depends(_require_admin_access)])
 def api_sms_log():
-    messages = list(reversed(sms_log))
-    return {"count": len(messages), "messages": messages}
+    secrets = (
+        os.getenv("SERPAPI_API_KEY", ""),
+        os.getenv("LLM_API_KEY", ""),
+        os.getenv("TWILIO_AUTH_TOKEN", ""),
+        os.getenv("TWILIO_ACCOUNT_SID", ""),
+    )
+    sanitized: list[dict] = []
+    for entry in reversed(sms_log):
+        copy = dict(entry)
+        copy["to"] = _mask_phone(copy.get("to"))
+        if isinstance(copy.get("body"), str):
+            copy["body"] = redact_secrets(copy["body"], secrets)
+        sanitized.append(copy)
+    return {"count": len(sanitized), "messages": sanitized}
 
 
 @app.post("/twiml")
 async def twiml(request: Request):
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or "localhost:8000"
-    ws_url = f"wss://{host}/ws"
+    form_params: dict[str, str] = {}
+    content_type = request.headers.get("content-type", "").lower()
+    raw_body = await request.body()
+    if raw_body and "application/x-www-form-urlencoded" in content_type:
+        decoded = raw_body.decode("utf-8", errors="replace")
+        for key, value in parse_qsl(decoded, keep_blank_values=True):
+            form_params[str(key)] = str(value)
+    elif raw_body and "multipart/form-data" in content_type:
+        form = await request.form()
+        form_params = {str(k): str(v) for k, v in form.items()}
+    if not _validate_twilio_request(request, form_params):
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid or missing Twilio webhook signature.",
+        )
+    public_base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if public_base.startswith("https://"):
+        ws_base = "wss://" + public_base[len("https://"):]
+    elif public_base.startswith("http://"):
+        ws_base = "ws://" + public_base[len("http://"):]
+    else:
+        trust_proxy = os.getenv("TRUST_PROXY_HEADERS", "").strip().lower() in {"1", "true", "yes"}
+        raw_host = (
+            (request.headers.get("x-forwarded-host") if trust_proxy else None)
+            or request.headers.get("host")
+            or "localhost:8000"
+        )
+        safe_host = re.sub(r"[^A-Za-z0-9.\-:\[\]]", "", raw_host) or "localhost:8000"
+        ws_base = f"wss://{safe_host}"
+
+    validate_flag = os.getenv("TWILIO_VALIDATE_SIGNATURE", "").strip().lower() in {"1", "true", "yes"}
+    ws_url = f"{ws_base}/ws"
+    if validate_flag:
+        ticket = ws_ticket_store.issue(call_sid=form_params.get("CallSid", ""))
+        ws_url = f"{ws_url}?ticket={ticket}"
+
+    safe_ws_url = html.escape(ws_url, quote=True)
+    safe_greeting = html.escape(WELCOME_GREETING, quote=True)
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         "<Response>\n"
         "  <Connect>\n"
-        f'    <ConversationRelay url="{ws_url}" dtmfDetection="true" welcomeGreeting="{WELCOME_GREETING}" />\n'
+        f'    <ConversationRelay url="{safe_ws_url}" dtmfDetection="true" welcomeGreeting="{safe_greeting}" />\n'
         "  </Connect>\n"
         "</Response>"
     )
@@ -744,9 +1045,19 @@ def _build_ws_session(websocket: WebSocket, *, call_sid: str = "", caller: str =
 
 @app.websocket("/ws")
 async def conversation_relay_ws(websocket: WebSocket):
+    allowed, bound_call_sid = _authorize_websocket(websocket)
+    if not allowed:
+        await websocket.close(code=1008, reason="Unauthorized WebSocket connection.")
+        return
+
     await websocket.accept()
-    session = _build_ws_session(websocket)
+    session = _build_ws_session(websocket, call_sid=bound_call_sid)
+    client_ip = _get_client_ip(websocket)
     current_task: asyncio.Task | None = None
+    try:
+        ws_limit = max(5, int(os.getenv("WS_MAX_MSGS_PER_MIN", "60")))
+    except ValueError:
+        ws_limit = 60
 
     async def cancel_current() -> None:
         nonlocal current_task
@@ -759,6 +1070,13 @@ async def conversation_relay_ws(websocket: WebSocket):
     try:
         while True:
             raw = await websocket.receive_text()
+            ok_rl, retry_after = rate_limiter.check("ws_msg", client_ip, limit=ws_limit, window_seconds=60.0)
+            if not ok_rl:
+                await _stream_text(
+                    websocket,
+                    f"You're sending messages too quickly. Please wait {retry_after} seconds and try again.",
+                )
+                continue
             if len(raw) > 16_384:
                 await _stream_text(websocket, "Message is too large. Please send a shorter request.")
                 continue
@@ -774,9 +1092,11 @@ async def conversation_relay_ws(websocket: WebSocket):
 
             if msg_type == "setup":
                 caller = str(data.get("from", ""))[:40]
-                call_sid = str(data.get("callSid") or "").strip()[:80]
-                session = _build_ws_session(websocket, call_sid=call_sid, caller=caller)
-                print(f"[setup] session_id={session.session_id} mode={session.mode} from={caller}")
+                raw_sid = str(data.get("callSid") or "").strip()[:80]
+                # Lock Twilio-ticketed calls to the verified CallSid from /twiml.
+                effective_sid = bound_call_sid or raw_sid
+                session = _build_ws_session(websocket, call_sid=effective_sid, caller=caller)
+                print(f"[setup] session_id={session.session_id} mode={session.mode} from={_mask_phone(caller)}")
 
             elif msg_type == "prompt":
                 user_text = str(data.get("voicePrompt") or "").strip()
@@ -785,7 +1105,13 @@ async def conversation_relay_ws(websocket: WebSocket):
                 if len(user_text) > 2000:
                     await _stream_text(websocket, "Please keep your request under 2000 characters.")
                     continue
-                print(f"[prompt] ({session.session_id}) {user_text}")
+                secrets_to_hide = (
+                    os.getenv("SERPAPI_API_KEY", ""),
+                    os.getenv("LLM_API_KEY", ""),
+                    os.getenv("TWILIO_AUTH_TOKEN", ""),
+                    os.getenv("ADMIN_API_TOKEN", ""),
+                )
+                print(f"[prompt] ({session.session_id}) {redact_secrets(user_text, secrets_to_hide)}")
                 await cancel_current()
                 current_task = asyncio.create_task(_handle_turn(websocket, session, user_text))
 

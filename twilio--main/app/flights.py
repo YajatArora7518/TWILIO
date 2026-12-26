@@ -13,7 +13,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-from app.seed import DB_PATH
+from app.seed import DB_PATH, init_db
 
 load_dotenv()
 
@@ -93,8 +93,14 @@ def search_flights(
     order_clause = SORT_COLUMNS.get(sort_by.strip().lower(), SORT_COLUMNS["price"])
     query += f" ORDER BY {order_clause}"
 
-    with closing(_connect(db_path)) as conn:
-        rows = conn.execute(query, params).fetchall()
+    try:
+        with closing(_connect(db_path)) as conn:
+            rows = conn.execute(query, params).fetchall()
+    except sqlite3.OperationalError as exc:
+        if "no such table" in str(exc).lower():
+            init_db(db_path=db_path, seed_demo=False)
+            return {"count": 0, "flights": []}
+        raise
 
     flights = [dict(row) for row in rows]
     return {"count": len(flights), "flights": flights}

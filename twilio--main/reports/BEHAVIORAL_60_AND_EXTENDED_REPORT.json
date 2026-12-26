@@ -1,0 +1,183 @@
+{
+  "run_at": "2026-12-26T10:51:05.102870+00:00",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "provider_mode": "local",
+  "gemini_active": false,
+  "serpapi_credits_used": 0,
+  "search_20_behavioral": {
+    "passed": 20,
+    "total": 20,
+    "failures": []
+  },
+  "clarif_20_behavioral": {
+    "passed": 20,
+    "total": 20,
+    "failures": []
+  },
+  "memory_20_behavioral": {
+    "passed": 20,
+    "total": 20,
+    "failures": []
+  },
+  "round_trip_transition": {
+    "ok": true,
+    "calls": 3,
+    "has_departure_token": true,
+    "has_booking_token": true,
+    "has_handoff_url": false
+  },
+  "extended_16": {
+    "passed": 16,
+    "total": 16,
+    "turns": [
+      {
+        "turn": 1,
+        "tag": "no_call",
+        "ok": true,
+        "ms": 350.8,
+        "new_calls": 0,
+        "user": "Hey there, good afternoon!",
+        "assistant": "Good afternoon! How can I assist you with your flight plans today? 😊"
+      },
+      {
+        "turn": 2,
+        "tag": "no_call",
+        "ok": true,
+        "ms": 1043.3,
+        "new_calls": 0,
+        "user": "What does IATA code mean?",
+        "assistant": "IATA code is a 3-letter code assigned to airports and cities worldwide (e.g., JFK for New York, DEL for Delhi). It's used in flight bookings, schedules, and airport references. For example:  \n- LAX = "
+      },
+      {
+        "turn": 3,
+        "tag": "no_call_clarif",
+        "ok": true,
+        "ms": 950.0,
+        "new_calls": 0,
+        "user": "I want to fly from Delhi to Goa",
+        "assistant": "Great! Flying from Delhi to Goa is a popular choice. Would you like to know:  \n- The cheapest flights?  \n- The fastest routes?  \n- Nonstop options?  \n- Or a specific date (e.g., tomorrow, 2026-12-27)?"
+      },
+      {
+        "turn": 4,
+        "tag": "search_del_goa",
+        "ok": true,
+        "ms": 729.0,
+        "new_calls": 1,
+        "user": "On 2027-01-25 please",
+        "assistant": "**DEL → GOI/GOX** (2027-01-25) — matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Best Overall] — DEL 08:00 → GOI 10:15 | 2h 15m (nonstop) | **INR 5,600**\n2. **Air India (AI 805)**"
+      },
+      {
+        "turn": 5,
+        "tag": "cheapest_no_call",
+        "ok": true,
+        "ms": 0.1,
+        "new_calls": 0,
+        "user": "Which flight is the cheapest?",
+        "assistant": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 20:00, arrives GOI at 23:45, 3h 45m (1 stop), for INR 4,800."
+      },
+      {
+        "turn": 6,
+        "tag": "nonstop_update",
+        "ok": true,
+        "ms": 0.9,
+        "new_calls": 0,
+        "user": "Make it nonstop only",
+        "assistant": "**DEL → GOI/GOX** (2027-01-25 (nonstop)) — matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Best Overall] — DEL 08:00 → GOI 10:15 | 2h 15m (nonstop) | **INR 5,600**\n2. **"
+      },
+      {
+        "turn": 7,
+        "tag": "compound_2_16k",
+        "ok": true,
+        "ms": 1.9,
+        "new_calls": 1,
+        "user": "2 adults ke liye under 16000 kar do",
+        "assistant": "**DEL → GOI/GOX** (2027-01-25 for 2 passenger(s) (nonstop, under INR 16,000)) — Google Flights ke matching offers:\n\n1. **IndiGo (6E 201)** [sabse sasti, best overall] — DEL 08:00 → GOI 10:15 | 2h 15m "
+      },
+      {
+        "turn": 8,
+        "tag": "clear_both",
+        "ok": true,
+        "ms": 3.0,
+        "new_calls": 1,
+        "user": "Remove the budget limit and connecting flights are fine too",
+        "assistant": "**DEL → GOI/GOX** (2027-01-25 for 2 passenger(s)) — matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Best Overall] — DEL 08:00 → GOI 10:15 | 2h 15m (nonstop) | **INR 11,200 total f"
+      },
+      {
+        "turn": 9,
+        "tag": "fastest_no_call",
+        "ok": true,
+        "ms": 1446.6,
+        "new_calls": 0,
+        "user": "Which one is fastest now?",
+        "assistant": "The fastest flight is **Air India (AI 805)**:  \nDEL 14:00 → GOI 16:05 | 2h 5m (nonstop) | INR 14,400 (for 2 adults).  \n\nThis is the shortest duration among all options."
+      },
+      {
+        "turn": 10,
+        "tag": "origin_bom",
+        "ok": true,
+        "ms": 1.4,
+        "new_calls": 1,
+        "user": "Change origin to Mumbai",
+        "assistant": "**BOM → GOI/GOX** (2027-01-25 for 2 passenger(s)) — matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Best Overall] — BOM 08:00 → GOI 10:15 | 2h 15m (nonstop) | **INR 11,200 total f"
+      },
+      {
+        "turn": 11,
+        "tag": "booking_link",
+        "ok": true,
+        "ms": 0.5,
+        "new_calls": 1,
+        "user": "Give me the booking link for the cheapest flight",
+        "assistant": "**Verified booking options for Akasa Air (QP 112):**\n- **Fare update:** Fare decreased by INR 4,000.00 (from INR 9,600.00 to INR 5,600.00).\n- **IndiGo** (Airline) — INR 5,600 total for 2 passenger(s) "
+      },
+      {
+        "turn": 12,
+        "tag": "reset",
+        "ok": true,
+        "ms": 2013.7,
+        "new_calls": 0,
+        "user": "Reset my flight search",
+        "assistant": "Sure! Let me know your origin, destination, departure date, and any preferences (like price, stops, or airline). For example:  \n\"From Delhi to Tokyo, departing 2027-01-15, nonstop, economy.\"  \n\nI’ll f"
+      },
+      {
+        "turn": 13,
+        "tag": "no_call_no_stale",
+        "ok": true,
+        "ms": 1953.7,
+        "new_calls": 0,
+        "user": "By the way, what is jet lag?",
+        "assistant": "Jet lag is a temporary disorder caused by rapid travel across time zones. Your body's internal clock (circadian rhythm) gets disrupted, leading to symptoms like fatigue, insomnia, irritability, and di"
+      },
+      {
+        "turn": 14,
+        "tag": "no_stale_after_reset",
+        "ok": true,
+        "ms": 477.4,
+        "new_calls": 0,
+        "user": "Which one was the cheapest flight?",
+        "assistant": "I don't have any flight results yet. Please provide your origin, destination, and travel dates so I can search for flights and tell you the cheapest option."
+      },
+      {
+        "turn": 15,
+        "tag": "no_call",
+        "ok": true,
+        "ms": 281.1,
+        "new_calls": 0,
+        "user": "Thanks for helping me today!",
+        "assistant": "You're welcome! Safe travels and happy flying! 🛫😊"
+      },
+      {
+        "turn": 16,
+        "tag": "no_call",
+        "ok": true,
+        "ms": 261.0,
+        "new_calls": 0,
+        "user": "Goodbye!",
+        "assistant": "Goodbye! Fly safe and see you soon! 🛫😊"
+      }
+    ]
+  },
+  "latency_ms": {
+    "median": 722.9,
+    "p95": 1446.6
+  }
+}
