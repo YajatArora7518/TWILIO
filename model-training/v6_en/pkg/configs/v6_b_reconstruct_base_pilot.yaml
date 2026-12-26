@@ -1,0 +1,40 @@
+# V6 Exp B (FALLBACK): Balanced reconstruction from clean Qwen3-4B base with exact 50/50 stratified batching.
+experiment_name: "v6_b_reconstruct_base_pilot"
+model_id: "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit"
+original_base_model: "Qwen/Qwen3-4B-Instruct-2507"
+init_adapter: null
+datasets:
+  non_tool_pool: "datasets_v6_en/v6_non_tool_pool.jsonl"
+  tool_pool: "datasets_v6_en/v6_tool_pool.jsonl"
+  validation: "datasets_v6_en/v4_val.jsonl"
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+training:
+  seed: 7002
+  compute_dtype: "auto"
+  max_seq_len: 3072
+  gradient_accumulation_steps: 8
+  non_tool_per_step: 4
+  tool_per_step: 4
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  warmup_ratio: 0.08
+  max_steps: 120
+  save_steps: 30
+  turn_weights:
+    tool_call: 1.0
+    direct_no_tool: 1.6
+    post_tool_reply: 0.6
+early_stop_screen:
+  enabled: true
+  per_cat_cap: 2
+  seed: 4001
+  min_tool_recall: 14
+  min_clarification: 1
+  min_memory: 1
+  min_safety: 2
+  min_expired: 4

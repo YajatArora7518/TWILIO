@@ -1,0 +1,90 @@
+{
+  "total_available_rows": 740,
+  "actual_processed_presentations": 240,
+  "unique_rows_seen": 240,
+  "coverage_pct": 32.4,
+  "perm_sha256_match": true,
+  "seen_provenance": {
+    "synthetic_v5_corrective": 154,
+    "replay_v4_train": 86
+  },
+  "seen_decision_turns": {
+    "tool": 234,
+    "non_tool": 74,
+    "tool_pct": 76.0,
+    "non_tool_pct": 24.0
+  },
+  "by_category": {
+    "ambiguous_clarification": {
+      "seen": 14,
+      "available": 50,
+      "pct": 28.0
+    },
+    "booking_and_handoff": {
+      "seen": 16,
+      "available": 35,
+      "pct": 45.7
+    },
+    "contrastive_clarification": {
+      "seen": 13,
+      "available": 50,
+      "pct": 26.0
+    },
+    "domestic_search": {
+      "seen": 25,
+      "available": 72,
+      "pct": 34.7
+    },
+    "expired_booking_token": {
+      "seen": 5,
+      "available": 25,
+      "pct": 20.0
+    },
+    "expired_token_refusal": {
+      "seen": 9,
+      "available": 25,
+      "pct": 36.0
+    },
+    "flight_status": {
+      "seen": 7,
+      "available": 20,
+      "pct": 35.0
+    },
+    "general_conversation": {
+      "seen": 12,
+      "available": 30,
+      "pct": 40.0
+    },
+    "hallucination_and_safety": {
+      "seen": 12,
+      "available": 40,
+      "pct": 30.0
+    },
+    "international_search": {
+      "seen": 63,
+      "available": 188,
+      "pct": 33.5
+    },
+    "missing_info_clarification": {
+      "seen": 14,
+      "available": 35,
+      "pct": 40.0
+    },
+    "multi_turn_memory": {
+      "seen": 21,
+      "available": 80,
+      "pct": 26.2
+    },
+    "provider_failure": {
+      "seen": 11,
+      "available": 30,
+      "pct": 36.7
+    },
+    "round_trip": {
+      "seen": 18,
+      "available": 60,
+      "pct": 30.0
+    }
+  },
+  "finding": "Only 240/740 (32.4%) of V5 train examples ever influenced the weights (perm_sha256: ee51cf2be434576d). Random unstratified shuffle exposed 234 tool-call turns vs only 74 direct no-tool turns (76.0% tool / 24.0% non-tool; plus 234 post-tool turns)."
+}

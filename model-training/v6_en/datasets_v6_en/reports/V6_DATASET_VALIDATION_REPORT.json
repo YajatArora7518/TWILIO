@@ -1,0 +1,79 @@
+{
+  "today_anchor": "2026-12-25 (Friday)",
+  "counts": {
+    "non_tool_pool": 520,
+    "tool_pool": 520,
+    "v6_train_total": 1040,
+    "v4_val": 395
+  },
+  "validation": {
+    "non_tool_pool": {
+      "dupes": 0,
+      "pax_key_hits": 0,
+      "bad_tool": 0,
+      "invalid": 0
+    },
+    "tool_pool": {
+      "dupes": 0,
+      "pax_key_hits": 0,
+      "bad_tool": 0,
+      "invalid": 0
+    }
+  },
+  "on_disk_duplicates": {
+    "exact_full_message": 0,
+    "exact_ignoring_system_prompt": 0
+  },
+  "categories_non_tool": {
+    "ambiguous_clarification": 160,
+    "contrastive_clarification": 100,
+    "expired_token_refusal": 30,
+    "general_conversation": 30,
+    "hallucination_and_safety": 60,
+    "missing_info_clarification": 140
+  },
+  "categories_tool": {
+    "booking_and_handoff": 60,
+    "domestic_search": 60,
+    "expired_booking_token": 30,
+    "flight_status": 30,
+    "international_search": 140,
+    "multi_turn_memory": 100,
+    "provider_failure": 30,
+    "round_trip": 70
+  },
+  "pool_turn_counts": {
+    "non_tool_pool": {
+      "direct_no_tool": 520,
+      "tool_call": 101,
+      "post_tool": 101
+    },
+    "tool_pool": {
+      "tool_call": 710,
+      "post_tool": 710
+    }
+  },
+  "exp_a_60step_decision_audit": {
+    "steps": 60,
+    "rows_seen": 480,
+    "row_split": "4 non_tool + 4 tool per step (50.0% / 50.0%)",
+    "turns": {
+      "direct_no_tool": 240,
+      "tool_call": 377,
+      "post_tool": 377
+    },
+    "decision_turn_split_pct": {
+      "tool_call": 61.1,
+      "direct_no_tool": 38.9
+    }
+  },
+  "leakage": {
+    "exact_overlap_vs_v4_val": 0,
+    "exact_overlap_vs_untouched_holdout": 0,
+    "route_pair_overlap_vs_v4_val": 0,
+    "route_pair_overlap_vs_untouched_holdout": 0,
+    "note_norm_template_overlap": "6 flight_status replay templates share normalized phrasing ('Check live flight status and gate for <FLIGHT>.') with different flight numbers; 0 raw first-user overlaps."
+  },
+  "pax_key_leaks_remaining": 0,
+  "stratified_batch_design": "train_v6.py draws EXACTLY 4 non_tool + 4 tool rows per 8-sample optimizer step (50.0% / 50.0% row-level; multi-turn rows raise decision-turn count share \u2014 see exp_a_60step_decision_audit)."
+}

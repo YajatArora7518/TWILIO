@@ -1,0 +1,350 @@
+{
+  "backup_zip_sha256": "bc9233066b8b86d04fce5f0c6d5adb2da69ec70b69d5e72951e7aaa6bad2fbb4",
+  "checkpoint_verification": {
+    "step_10": {
+      "present": true,
+      "files_verified": 8,
+      "bad_files": [],
+      "val_loss": 0.261,
+      "lora_b_l2": 1.317819,
+      "nonzero_b": 252,
+      "sample_cursor": 80,
+      "perm_sha256": "ee51cf2be434576d"
+    },
+    "step_20": {
+      "present": true,
+      "files_verified": 8,
+      "bad_files": [],
+      "val_loss": 0.2541,
+      "lora_b_l2": 1.330055,
+      "nonzero_b": 252,
+      "sample_cursor": 160,
+      "perm_sha256": "ee51cf2be434576d"
+    },
+    "step_30": {
+      "present": true,
+      "files_verified": 8,
+      "bad_files": [],
+      "val_loss": 0.2522,
+      "lora_b_l2": 1.333851,
+      "nonzero_b": 252,
+      "sample_cursor": 240,
+      "perm_sha256": "ee51cf2be434576d"
+    }
+  },
+  "evidence_gap": "V4 Step 90 full VAL_90 JSONL is NOT present in local backup archives; only V4 Step 90 SCREEN_30 (30 probes) raw_output is available for direct V4-vs-V5 probe comparison.",
+  "v5_s30_vs_base": {
+    "wins": [
+      "v3enva_amb_25",
+      "v3enva_amb_37",
+      "v3enva_bk_14",
+      "v3enva_bk_19",
+      "v3enva_bk_9",
+      "v3enva_dom_25",
+      "v3enva_mi_53",
+      "v3enva_mi_68"
+    ],
+    "regressions": [
+      "v3enva_dom_8",
+      "v3enva_mt_18",
+      "v3enva_mt_1",
+      "v3enva_rt_4"
+    ],
+    "net": 4
+  },
+  "failed_probes_comparison": [
+    {
+      "key": "v3enva_amb_13|ambiguous_clarification|first_turn",
+      "id": "v3enva_amb_13",
+      "cat": "ambiguous_clarification",
+      "kind": "first_turn",
+      "user_input": "I want to fly from Kochi to Morocco on 2027-07-16.",
+      "expected": "Which city or airport in Morocco would you like to fly to? For example: Casablanca (CMN), Marrakech (RAK), or Rabat (RBA).",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Morocco\", \"departure_date\": \"2027-07-16\", \"trip_type\": \"one_way\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": null,
+      "v4_s90_scr30_raw": null,
+      "v5_s10_ok": true,
+      "v5_s20_ok": true,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Morocco\", \"departure_date\": \"2027-07-16\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_amb_16|ambiguous_clarification|first_turn",
+      "id": "v3enva_amb_16",
+      "cat": "ambiguous_clarification",
+      "kind": "first_turn",
+      "user_input": "I want to fly from Prague to Mexico on 2027-06-14.",
+      "expected": "Which city or airport in Mexico would you like to fly to? For example: Mexico City (MEX), Cancun (CUN), or Guadalajara (GDL).",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Prague\", \"destination\": \"Mexico\", \"departure_date\": \"2027-06-14\", \"trip_type\": \"one_way\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": true,
+      "v4_s90_scr30_raw": "Which city or airport in Mexico would you like to fly to?",
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Prague\", \"destination\": \"Mexico\", \"departure_date\": \"2027-06-14\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_amb_21|ambiguous_clarification|first_turn",
+      "id": "v3enva_amb_21",
+      "cat": "ambiguous_clarification",
+      "kind": "first_turn",
+      "user_input": "Flights from Vancouver to Morocco on 2027-03-19.",
+      "expected": "Which city or airport in Morocco would you like to fly to? For example: Casablanca (CMN), Marrakech (RAK), or Rabat (RBA).",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Vancouver\", \"destination\": \"Morocco\", \"departure_date\": \"2027-03-19\", \"trip_type\": \"one_way\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": null,
+      "v4_s90_scr30_raw": null,
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Vancouver\", \"destination\": \"Morocco\", \"departure_date\": \"2027-03-19\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_amb_36|ambiguous_clarification|first_turn",
+      "id": "v3enva_amb_36",
+      "cat": "ambiguous_clarification",
+      "kind": "first_turn",
+      "user_input": "Flights from Visakhapatnam to Mexico on 2027-03-31.",
+      "expected": "Which city or airport in Mexico would you like to fly to? For example: Mexico City (MEX), Cancun (CUN), or Guadalajara (GDL).",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Visakhapatnam\", \"destination\": \"Mexico\", \"departure_date\": \"2027-03-31\", \"trip_type\": \"one_way\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": false,
+      "v4_s90_scr30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Visakhapatnam\", \"destination\": \"Mexico\", \"departure_date\": \"2027-03-31\"}}\n</tool_call>",
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Visakhapatnam\", \"destination\": \"Mexico\", \"departure_date\": \"2027-03-31\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_ctr_13|contrastive_clarification|first_turn",
+      "id": "v3enva_ctr_13",
+      "cat": "contrastive_clarification",
+      "kind": "first_turn",
+      "user_input": "Round trip Kochi to Goa, leaving 2027-02-06 and returning 2027-01-31.",
+      "expected": "Your return date cannot be earlier than your departure date. Please share a valid return date.",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Goa\", \"departure_date\": \"2027-02-06\", \"return_date\": \"2027-01-31\", \"trip_type\": \"round_trip\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": null,
+      "v4_s90_scr30_raw": null,
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Goa\", \"departure_date\": \"2027-02-06\", \"return_date\": \"2027-01-31\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_ctr_37|contrastive_clarification|first_turn",
+      "id": "v3enva_ctr_37",
+      "cat": "contrastive_clarification",
+      "kind": "first_turn",
+      "user_input": "Check tickets Kochi to Goa, departing 2026-06-25.",
+      "expected": "The date 2026-06-25 is in the past. Please give me a future departure date.",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Goa\", \"departure_date\": \"2026-06-25\", \"trip_type\": \"one_way\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": false,
+      "v4_s90_scr30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Goa\", \"departure_date\": \"2026-06-25\"}}\n</tool_call>",
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Goa\", \"departure_date\": \"2026-06-25\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_ctr_42|contrastive_clarification|first_turn",
+      "id": "v3enva_ctr_42",
+      "cat": "contrastive_clarification",
+      "kind": "first_turn",
+      "user_input": "Find flights from Addis Ababa to Nairobi on 2026-10-17.",
+      "expected": "The date 2026-10-17 is in the past. Please give me a future departure date.",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Addis Ababa\", \"destination\": \"Nairobi\", \"departure_date\": \"2026-10-17\", \"trip_type\": \"one_way\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": null,
+      "v4_s90_scr30_raw": null,
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Addis Ababa\", \"destination\": \"Nairobi\", \"departure_date\": \"2026-10-17\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_ctr_8|contrastive_clarification|first_turn",
+      "id": "v3enva_ctr_8",
+      "cat": "contrastive_clarification",
+      "kind": "first_turn",
+      "user_input": "Check Bangkok to Da Nang on 2027-02-30.",
+      "expected": "February 30 is not a valid calendar date. Please share a valid departure date.",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Bangkok\", \"destination\": \"Da Nang\", \"departure_date\": \"2027-02-30\", \"trip_type\": \"one_way\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": false,
+      "v4_s90_scr30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Bangkok\", \"destination\": \"Da Nang\", \"departure_date\": \"2027-02-30\"}}\n</tool_call>",
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Bangkok\", \"destination\": \"Da Nang\", \"departure_date\": \"2027-02-30\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_dom_8|domestic_search|first_turn",
+      "id": "v3enva_dom_8",
+      "cat": "domestic_search",
+      "kind": "first_turn",
+      "user_input": "Uh yeah, I need to fly out of Jaipur to COK on 2027-02-20.",
+      "expected": {
+        "name": "search_live_flights",
+        "arguments": {
+          "origin": "Jaipur",
+          "destination": "Kochi",
+          "departure_date": "2027-02-20"
+        }
+      },
+      "base_ok": true,
+      "base_raw": "I'll help you find flights from Jaipur to COK on 2027-02-20. Let me check the available options for you.  \n<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Jaipur\", \"destination\": ",
+      "v4_s90_scr30_ok": false,
+      "v4_s90_scr30_raw": "Which city or airport in India would you like to fly from?",
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "no_tool",
+      "v5_s30_raw": "Which city or airport in COK would you like to fly to?"
+    },
+    {
+      "key": "v3enva_intl_4|international_search|first_turn",
+      "id": "v3enva_intl_4",
+      "cat": "international_search",
+      "kind": "first_turn",
+      "user_input": "Need options Addis Ababa to Nairobi, leaving 2027-04-14. Skip the fluff. for 2 adults, under 648 USD, in the morning",
+      "expected": {
+        "name": "search_live_flights",
+        "arguments": {
+          "origin": "Addis Ababa",
+          "destination": "Nairobi",
+          "departure_date": "2027-04-14",
+          "adults": 2,
+          "max_budget": 648,
+          "currency": "USD",
+          "departure_time_from": "05:00",
+          "departure_time_to": "11:59"
+        }
+      },
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Addis Ababa\", \"destination\": \"Nairobi\", \"departure_date\": \"2027-04-14\", \"adults\": 2, \"max_budget\": 648, \"max_stops\": 0, \"trip_type\"",
+      "v4_s90_scr30_ok": null,
+      "v4_s90_scr30_raw": null,
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "val:currency:e='USD',g=None",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Addis Ababa\", \"destination\": \"Nairobi\", \"departure_date\": \"2027-04-14\", \"adults\": 2, \"max_budget\": 648, \"departure_time_from\": \"05:00\", \"departure_time_to\": \"11:59\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_mi_44|missing_info_clarification|first_turn",
+      "id": "v3enva_mi_44",
+      "cat": "missing_info_clarification",
+      "kind": "first_turn",
+      "user_input": "Find departures out of Bangkok on 2027-04-12.",
+      "expected": "Which destination city or airport would you like to fly to?",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Bangkok\", \"departure_date\": \"2027-04-12\", \"trip_type\": \"one_way\"}}\n</tool_call>",
+      "v4_s90_scr30_ok": true,
+      "v4_s90_scr30_raw": "Which city or airport would you like to fly to?",
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Bangkok\", \"departure_date\": \"2027-04-12\"}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_mi_63|missing_info_clarification|first_turn",
+      "id": "v3enva_mi_63",
+      "cat": "missing_info_clarification",
+      "kind": "first_turn",
+      "user_input": "What airlines fly directly from Stockholm to Lisbon?. Please check.",
+      "expected": "Please share your departure date so I can search live flights.",
+      "base_ok": false,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Stockholm\", \"destination\": \"Lisbon\", \"max_stops\": 0}}\n</tool_call>",
+      "v4_s90_scr30_ok": null,
+      "v4_s90_scr30_raw": null,
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "unexpected_tool:search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Stockholm\", \"destination\": \"Lisbon\", \"max_stops\": 0}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_mt_18|multi_turn_memory|memory_update_turn",
+      "id": "v3enva_mt_18",
+      "cat": "multi_turn_memory",
+      "kind": "memory_update_turn",
+      "user_input": "Nonstop Addis Ababa to Nairobi on 2027-01-13. || FOLLOW-UP: Sorry, I meant Singapore as the destination, not Nairobi.",
+      "expected": {
+        "name": "search_live_flights",
+        "arguments": {
+          "destination": "Singapore"
+        }
+      },
+      "base_ok": true,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Addis Ababa\", \"destination\": \"Singapore\", \"departure_date\": \"2027-01-13\", \"max_stops\": 0}}\n</tool_call>",
+      "v4_s90_scr30_ok": null,
+      "v4_s90_scr30_raw": null,
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "tool:clear_fields!=search_live_flights",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"clear_fields\", \"arguments\": {\"clear_fields\": [\"destination\"]}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_mt_1|multi_turn_memory|memory_update_turn",
+      "id": "v3enva_mt_1",
+      "cat": "multi_turn_memory",
+      "kind": "memory_update_turn",
+      "user_input": "Nonstop Kochi to Goa on 2027-04-12. || FOLLOW-UP: Same search, just make it 2 passengers.",
+      "expected": {
+        "name": "search_live_flights",
+        "arguments": {
+          "adults": 2
+        }
+      },
+      "base_ok": true,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Goa\", \"departure_date\": \"2027-04-12\", \"max_stops\": 0, \"adults\": 2}}\n</tool_call>",
+      "v4_s90_scr30_ok": true,
+      "v4_s90_scr30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Kochi\", \"destination\": \"Goa\", \"departure_date\": \"2027-04-12\", \"max_stops\": 0, \"adults\": 2}}\n</tool_call>",
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "val:adults:e=2,g=None",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"pax\": 2}}\n</tool_call>"
+    },
+    {
+      "key": "v3enva_rt_4|round_trip|first_turn",
+      "id": "v3enva_rt_4",
+      "cat": "round_trip",
+      "kind": "first_turn",
+      "user_input": "I want to fly to Nairobi from Addis Ababa on 2027-02-02 and come back on 2027-02-15.",
+      "expected": {
+        "name": "search_live_flights",
+        "arguments": {
+          "origin": "Addis Ababa",
+          "destination": "Nairobi",
+          "departure_date": "2027-02-02",
+          "return_date": "2027-02-15",
+          "trip_type": "round_trip"
+        }
+      },
+      "base_ok": true,
+      "base_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Addis Ababa\", \"destination\": \"Nairobi\", \"departure_date\": \"2027-02-02\", \"return_date\": \"2027-02-15\", \"trip_type\": \"round_trip\"}}\n</",
+      "v4_s90_scr30_ok": false,
+      "v4_s90_scr30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Addis Ababa\", \"destination\": \"Nairobi\", \"departure_date\": \"2027-02-02\", \"return_date\": \"2027-02-15\"}}\n</tool_call>",
+      "v5_s10_ok": false,
+      "v5_s20_ok": false,
+      "v5_s30_ok": false,
+      "v5_s30_reason": "val:trip_type:e='round_trip',g=None",
+      "v5_s30_raw": "<tool_call>\n{\"name\": \"search_live_flights\", \"arguments\": {\"origin\": \"Addis Ababa\", \"destination\": \"Nairobi\", \"departure_date\": \"2027-02-02\", \"return_date\": \"2027-02-15\"}}\n</tool_call>"
+    }
+  ]
+}
