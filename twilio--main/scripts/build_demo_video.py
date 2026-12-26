@@ -291,42 +291,43 @@ def _card_html(title: str, subtitle: str, badge: str, rows: list[tuple[str, str]
 
 def _turn_html(flow_id: str, flow_title: str, sid: str, history: list[dict[str, Any]], active_role: str, active_text: str, trace: dict[str, Any]) -> str:
     msgs = []
-    for h in history[-4:]:
+    for h in history[-3:]:
         msgs.append(f'<div class="msg user"><div class="role">CALLER</div><div class="txt">{html.escape(h["user"])}</div></div>')
         if "assistant" in h:
-            msgs.append(f'<div class="msg bot"><div class="role">SKYLINE AI</div><div class="txt">{html.escape(h["assistant"][:280])}</div></div>')
+            msgs.append(f'<div class="msg bot"><div class="role">SKYLINE AI</div><div class="txt">{html.escape(h["assistant"])}</div></div>')
     if active_role == "user":
         msgs.append(f'<div class="msg user speaking"><div class="role">CALLER &bull; SPEAKING</div><div class="txt">{html.escape(active_text)}</div></div>')
     else:
-        msgs.append(f'<div class="msg bot speaking"><div class="role">SKYLINE AI &bull; SPEAKING</div><div class="txt">{html.escape(active_text[:320])}</div></div>')
+        msgs.append(f'<div class="msg bot speaking"><div class="role">SKYLINE AI &bull; SPEAKING</div><div class="txt">{html.escape(active_text)}</div></div>')
     sub_lbl = "CALLER" if active_role == "user" else "SKYLINE AI"
     sub_color = "#38bdf8" if active_role == "user" else "#34d399"
+    cap_font = "22px" if len(active_text) <= 210 else ("19px" if len(active_text) <= 320 else "16px")
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     *{{box-sizing:border-box;margin:0;padding:0;}}
     body{{width:1920px;height:1080px;background:#070d19;color:#f1f5f9;font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;}}
     .banner{{background:#0f1d33;border-bottom:1px solid #243652;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;}}
     .brand{{font-size:24px;font-weight:800;color:#fff;}}
     .disc{{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4);padding:6px 16px;border-radius:999px;font-size:15px;font-weight:700;letter-spacing:.04em;}}
-    .main{{flex:1;display:grid;grid-template-columns:1.45fr 0.85fr;gap:28px;padding:28px 40px 18px;overflow:hidden;}}
-    .panel{{background:#0e1726;border:1px solid #223047;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:16px;}}
-    .hdr{{font-size:20px;font-weight:700;color:#7dd3fc;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid #1e2d44;padding-bottom:12px;}}
-    .chat{{display:flex;flex-direction:column;gap:14px;overflow:hidden;}}
-    .msg{{padding:16px 20px;border-radius:14px;max-width:92%;line-height:1.4;}}
+    .main{{flex:1;display:grid;grid-template-columns:1.45fr 0.85fr;gap:28px;padding:24px 40px 14px;overflow:hidden;}}
+    .panel{{background:#0e1726;border:1px solid #223047;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px;overflow:hidden;}}
+    .hdr{{font-size:20px;font-weight:700;color:#7dd3fc;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid #1e2d44;padding-bottom:10px;}}
+    .chat{{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;flex:1;overflow:hidden;}}
+    .msg{{padding:13px 18px;border-radius:14px;max-width:94%;line-height:1.35;word-wrap:break-word;overflow-wrap:anywhere;}}
     .msg.user{{background:#132a47;border:1px solid #1e4b7c;align-self:flex-start;}}
     .msg.bot{{background:#0e2e2a;border:1px solid #166554;align-self:flex-end;}}
     .msg.speaking{{box-shadow:0 0 0 2px #38bdf8;}}
     .msg.bot.speaking{{box-shadow:0 0 0 2px #34d399;}}
-    .role{{font-size:13px;font-weight:800;letter-spacing:.08em;margin-bottom:5px;color:#93c5fd;}}
+    .role{{font-size:12px;font-weight:800;letter-spacing:.08em;margin-bottom:4px;color:#93c5fd;}}
     .msg.bot .role{{color:#6ee7b7;}}
-    .txt{{font-size:22px;color:#f8fafc;}}
+    .txt{{font-size:19px;color:#f8fafc;}}
     .stat{{background:#131f33;border:1px solid #23334c;border-radius:12px;padding:16px 18px;}}
     .sk{{font-size:13px;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}}
     .sv{{font-size:26px;font-weight:800;color:#38bdf8;word-break:break-word;}}
     .sv.green{{color:#34d399;}}
     .sv.small{{font-size:18px;font-family:Consolas,monospace;color:#e2e8f0;font-weight:500;}}
-    .subbar{{margin:0 40px 26px;background:rgba(15,23,42,.95);border:1px solid #2d405c;border-radius:14px;padding:18px 28px;display:flex;align-items:center;gap:20px;min-height:92px;}}
-    .spkr{{font-size:16px;font-weight:800;padding:8px 14px;border-radius:8px;background:rgba(56,189,248,.16);color:{sub_color};white-space:nowrap;}}
-    .cap{{font-size:24px;color:#ffffff;line-height:1.3;}}
+    .subbar{{margin:0 40px 24px;background:rgba(15,23,42,.95);border:1px solid #2d405c;border-radius:14px;padding:16px 26px;display:flex;align-items:center;gap:20px;min-height:96px;max-height:170px;}}
+    .spkr{{font-size:16px;font-weight:800;padding:8px 14px;border-radius:8px;background:rgba(56,189,248,.16);color:{sub_color};white-space:nowrap;flex-shrink:0;}}
+    .cap{{font-size:{cap_font};color:#ffffff;line-height:1.32;word-wrap:break-word;overflow-wrap:anywhere;}}
     </style></head><body>
     <div class="banner">
       <div class="brand">SkyLine Voice AI &mdash; {html.escape(flow_id)}: {html.escape(flow_title)}</div>
@@ -348,7 +349,7 @@ def _turn_html(flow_id: str, flow_title: str, sid: str, history: list[dict[str, 
     </div>
     <div class="subbar">
       <div class="spkr">{sub_lbl}</div>
-      <div class="cap">{html.escape(active_text[:195])}</div>
+      <div class="cap">{html.escape(active_text)}</div>
     </div>
     </body></html>"""
 
@@ -482,9 +483,9 @@ async def main() -> None:
             "Final Summary • Production Telephony HOLD",
             [
                 ("200-Case Runtime", score_200),
-                ("Regression Pytest", "313/313 PASS"),
-                ("60-Min Soak Test", "1,077 turns • 0 err"),
-                ("Currency Speech", "INR 5,700 -> Words"),
+                ("Regression Pytest", "319/319 PASS"),
+                ("Unseen 20-Case", "19/20 (95.0%)"),
+                ("Currency Speech", "5700 / 5701 -> Words"),
                 ("Cloud LLM Fallback", "Gemini INACTIVE"),
                 ("Real Twilio Calls", "HOLD (Jan 5, 2027)"),
             ],

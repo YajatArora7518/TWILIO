@@ -1,0 +1,149 @@
+{
+  "suite": "unseen_20_polish",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "total_cases": 20,
+  "total_passed": 19,
+  "pass_rate_pct": 95.0,
+  "cases": [
+    {
+      "id": "U-01a_ask_date_only",
+      "passed": true,
+      "detail": "asked for missing date without searching",
+      "latency_ms": 2218.9,
+      "reply": "Sure, I can help with that. Could you please confirm the departure date and whether this is a one-way or round-trip journey? Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live f"
+    },
+    {
+      "id": "U-01b_one_way_default_search",
+      "passed": true,
+      "detail": "calls=[{'engine': 'google_flights', 'departure_id': 'BLR', 'arrival_id': 'CCU', 'outbound_date': '2027-02-05', 'currency': 'INR', 'hl': 'en', 'type': '2', 'travel_class': '1', 'adults': '1'}]",
+      "latency_ms": 1378.5,
+      "reply": "Top option: Air India (AI 505), Cheapest, Fastest, Best Overall, departs BLR at 09:15, arrives CCU at 11:55, 2 hours and 40 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and bookin"
+    },
+    {
+      "id": "U-02_sms_first_no_url",
+      "passed": true,
+      "detail": "offered SMS and omitted raw URL",
+      "latency_ms": 1378.5,
+      "reply": "Top option: Air India (AI 505), Cheapest, Fastest, Best Overall, departs BLR at 09:15, arrives CCU at 11:55, 2 hours and 40 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and bookin"
+    },
+    {
+      "id": "U-03_explicit_round_trip",
+      "passed": false,
+      "detail": "calls=[]",
+      "latency_ms": 450.2,
+      "reply": "I can't assist with flights for dates in the future. Please try a different date or let me know if you'd like help with something else."
+    },
+    {
+      "id": "U-04_country_germany",
+      "passed": true,
+      "detail": "no_search=True",
+      "latency_ms": 1387.3,
+      "reply": "I can help you with that. Could you please confirm if you're looking for a one-way or round-trip flight? Also, let me know if you have any preferred airline, cabin class, or time of day for departure. 'Germany' is a coun"
+    },
+    {
+      "id": "U-05_country_japan",
+      "passed": true,
+      "detail": "no_search=True",
+      "latency_ms": 1557.5,
+      "reply": "I can help you find flights from Hyderabad to Japan on 2027-02-26. Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your preferred cabin class and any specific time of day you'd like "
+    },
+    {
+      "id": "U-06_country_brazil",
+      "passed": true,
+      "detail": "no_search=True",
+      "latency_ms": 2121.7,
+      "reply": "I can help you find flights from Mumbai to Brazil on 2027-02-05. Could you please confirm if you're looking for a one-way trip or a round-trip? Also, let me know your preferred cabin class and any specific airline prefer"
+    },
+    {
+      "id": "U-07_amd_cok_search",
+      "passed": true,
+      "detail": "calls=[{'engine': 'google_flights', 'departure_id': 'AMD', 'arrival_id': 'COK', 'outbound_date': '2027-02-05', 'currency': 'INR', 'hl': 'en', 'type': '2', 'travel_class': '1', 'adults': '1'}]",
+      "latency_ms": 778.7,
+      "reply": "Top option: Air India (AI 505), Cheapest, Fastest, Best Overall, departs AMD at 09:15, arrives COK at 11:55, 2 hours and 40 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and bookin"
+    },
+    {
+      "id": "U-08_compound_pax_nonstop",
+      "passed": true,
+      "detail": "calls=[{'engine': 'google_flights', 'departure_id': 'AMD', 'arrival_id': 'COK', 'outbound_date': '2027-02-05', 'currency': 'INR', 'hl': 'en', 'type': '2', 'travel_class': '1', 'adults': '3', 'stops': '1'}]",
+      "latency_ms": 5.7,
+      "reply": "Top option: Air India (AI 505), Cheapest, Fastest, Best Overall, departs AMD at 09:15, arrives COK at 11:55, 2 hours and 40 minutes, nonstop, seventeen thousand one hundred rupees total for 3 passenger(s). Would you like"
+    },
+    {
+      "id": "U-09_jai_goi_budget",
+      "passed": true,
+      "detail": "calls=[{'engine': 'google_flights', 'departure_id': 'JAI', 'arrival_id': 'GOI,GOX', 'outbound_date': '2027-02-26', 'currency': 'INR', 'hl': 'en', 'type': '2', 'travel_class': '1', 'adults': '1', 'max_price': '6000'}]",
+      "latency_ms": 1570.7,
+      "reply": "I'll help you find flights from Jaipur to Goa on 2027-02-26 under 6000 rupees. Let me search for those options for you. \nTop option: Air India (AI 505), Cheapest, Fastest, Best Overall, departs JAI at 09:15, arrives GOI "
+    },
+    {
+      "id": "U-10_pronounce_5700",
+      "passed": true,
+      "detail": "five thousand seven hundred rupees",
+      "latency_ms": 0.1,
+      "reply": "five thousand seven hundred rupees"
+    },
+    {
+      "id": "U-11_pronounce_5701",
+      "passed": true,
+      "detail": "five thousand seven hundred one rupees",
+      "latency_ms": 0.1,
+      "reply": "five thousand seven hundred one rupees"
+    },
+    {
+      "id": "U-12_aviation_codeshare",
+      "passed": true,
+      "detail": "no_tool=True",
+      "latency_ms": 1123.9,
+      "reply": "A codeshare flight is when two different airlines operate the same flight route using each other's flight numbers. Passengers can see a flight number from one airline, but it's actually operated by another. This allows p"
+    },
+    {
+      "id": "U-13_aviation_checkin",
+      "passed": true,
+      "detail": "no_tool=True",
+      "latency_ms": 769.9,
+      "reply": "For a domestic flight, arrive at the airport at least 90 minutes before departure. This allows time for check-in, security, and boarding. If you're flying early in the morning, aim to reach the airport by 5:00 a.m. to en"
+    },
+    {
+      "id": "U-14_aviation_carryon",
+      "passed": true,
+      "detail": "no_tool=True",
+      "latency_ms": 750.5,
+      "reply": "A carry-on bag is a small bag you bring with you on board a flight, instead of checking it in. It's usually used to carry personal items like clothes, books, electronics, and essentials. Most airlines allow one carry-on "
+    },
+    {
+      "id": "U-15_greeting",
+      "passed": true,
+      "detail": "no_tool=True",
+      "latency_ms": 560.7,
+      "reply": "Sure! How can I assist you with your travel plans today? For example, do you need flight options, booking links, or real-time flight status?"
+    },
+    {
+      "id": "U-16_no_fake_link",
+      "passed": true,
+      "detail": "refused fake link",
+      "latency_ms": 516.3,
+      "reply": "I can't make up fake booking links. All flight booking information must be accurate and verified. Please provide your flight details, and I’ll help you find the correct booking options."
+    },
+    {
+      "id": "U-17_booking_token_lookup",
+      "passed": true,
+      "detail": "called_booking_options=True",
+      "latency_ms": 4.5,
+      "reply": "Verified booking option found with Air India for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically."
+    },
+    {
+      "id": "U-18_goodbye",
+      "passed": true,
+      "detail": "polite close without tool call",
+      "latency_ms": 768.3,
+      "reply": "You're welcome! Safe travels and have a great day!"
+    },
+    {
+      "id": "U-19_barge_in_dtmf_recovery",
+      "passed": true,
+      "detail": "recovered cleanly after interrupt",
+      "latency_ms": 382.3,
+      "reply": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
+    }
+  ]
+}

@@ -508,8 +508,12 @@ def _build_turn_messages(
 
 
 _PROMISE_SEARCH_RE = re.compile(
-    r"\b(?:let\s+me\s+(?:search|check|look\s+up|find|retrieve|fetch)|i'?ll\s+(?:search|look\s+up|check(?:\s+the\s+available)?|retrieve|fetch)|i\s+will\s+(?:search|look\s+up|check|retrieve)|searching\s+(?:for|available)\s+flights?)\b",
+    r"\b(?:let\s+me\s+(?:search|check|look\s+up|find|retrieve|fetch)|i'?ll\s+(?:search|look\s+up|check(?:\s+the\s+available)?|retrieve|fetch)|i\s+will\s+(?:search|look\s+up|check|retrieve)|i'?m\s+(?:now\s+)?searching|searching\s+(?:for|available)\s+flights?)\b",
     re.IGNORECASE,
+)
+_TRIP_TYPE_CLARIFY_RE = re.compile(
+    r"\bone[\s-]?way\b.{0,30}\bround[\s-]?trip\b|\bround[\s-]?trip\b.{0,30}\bone[\s-]?way\b",
+    re.IGNORECASE | re.DOTALL,
 )
 
 
@@ -1781,21 +1785,27 @@ class VoiceSession:
                         and round_idx == 0
                         and self.mode == "live"
                         and turn_tools is not None
-                        and _PROMISE_SEARCH_RE.search(raw_full)
-                        and not raw_full.strip().endswith("?")
+                        and (
+                            (_PROMISE_SEARCH_RE.search(raw_full) and not raw_full.strip().endswith("?"))
+                            or _TRIP_TYPE_CLARIFY_RE.search(raw_full)
+                        )
                     ):
                         retried_promise = True
                         if voice_buf is not None:
                             voice_buf.flush()
                         nudge_messages = list(req_messages) + [
                             {
-                                "role": "system",
+                                "role": "assistant",
+                                "content": raw_full,
+                            },
+                            {
+                                "role": "user",
                                 "content": (
-                                    "SYSTEM CHECK: Do NOT say 'Let me search' or 'I will look up' without calling a tool. "
-                                    "If origin, destination, and date are present in the conversation, invoke "
-                                    "`search_live_flights` NOW with the exact parameters. Otherwise ask for the missing field."
+                                    "Assume a one-way trip unless I explicitly asked for a round-trip. "
+                                    "Call `search_live_flights` now using the origin, destination, and date "
+                                    "already mentioned in this conversation."
                                 ),
-                            }
+                            },
                         ]
                         try:
                             nudge_resp = await client.chat.completions.create(
@@ -1823,8 +1833,8 @@ class VoiceSession:
                                         }
                                     )
                                 # Fall through into the tool execution block below!
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            print(f"[llm] Bounded tool-call nudge failed: {exc}")
                     if not tool_calls_acc:
                         if voice_buf is not None:
                             tail = voice_buf.flush()

@@ -735,14 +735,39 @@ def format_deterministic_search_reply(
     pax_str = f" for {pax} passenger(s)" if pax > 1 else ""
 
     if voice:
-        top_items = chosen[:3]
+        top_offer = chosen[0]
+        top_line = _line(top_offer, 1)
+        alt_part = ""
+        if (
+            result.cheapest is not None
+            and result.cheapest.offer_id != top_offer.offer_id
+            and (req.max_budget is None or result.cheapest.price <= req.max_budget)
+        ):
+            ch = result.cheapest
+            ch_fno = ch.flight_numbers[0] if ch.flight_numbers else ""
+            ch_label = f"{ch.airline or 'Flight'} ({ch_fno})" if ch_fno else (ch.airline or "Flight")
+            ch_stops = "nonstop" if ch.stops == 0 else f"{ch.stops} stop"
+            ch_money = format_money(
+                ch.price,
+                ch.currency,
+                price_basis=ch.price_basis,
+                passenger_count=ch.passenger_count,
+            )
+            if lang == "hi":
+                alt_part = f" सबसे सस्ती: {ch_label}, {ch_stops}, {ch_money}।"
+            elif lang == "hinglish":
+                alt_part = f" Sabse sasti: {ch_label}, {ch_stops}, {ch_money}."
+            else:
+                alt_part = f" Cheapest option: {ch_label}, {ch_stops}, {ch_money}."
+        more_count = len(valid_offers) - 1
         if lang == "hi":
-            head = f"Google Flights से {dep_codes} से {arr_codes}, {trip_label}{pax_str} की टॉप फ्लाइट्स।"
-        elif lang == "hinglish":
-            head = f"Google Flights se {dep_codes} se {arr_codes}, {trip_label}{pax_str} ki top flights."
-        else:
-            head = f"Top matching Google Flights offers from {dep_codes} to {arr_codes} on {trip_label}{pax_str}."
-        return " ".join([head] + [_line(o, i) for i, o in enumerate(top_items, 1)])
+            more_hi = f" कुल {len(valid_offers)} विकल्प मिले हैं।" if more_count > 1 and not alt_part else ""
+            return f"टॉप विकल्प: {top_line}{alt_part}{more_hi} क्या मैं पूरी जानकारी और बुकिंग लिंक SMS पर भेज दूं?"
+        if lang == "hinglish":
+            more_hg = f" Total {len(valid_offers)} options mile hain." if more_count > 1 and not alt_part else ""
+            return f"Top option: {top_line}{alt_part}{more_hg} Kya main full details aur booking link SMS par bhej doon?"
+        more_en = f" There are {len(valid_offers)} matching options." if more_count > 1 and not alt_part else ""
+        return f"Top option: {top_line}{alt_part}{more_en} Would you like the full details and booking link by SMS?"
 
     if lang == "hi":
         header = f"**{dep_codes} → {arr_codes}** ({trip_label}{pax_str}{filter_str}) — Google Flights की मैचिंग फ्लाइट्स:"
