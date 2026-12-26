@@ -309,6 +309,8 @@ class TestWebSocketSecurityValidation:
             ws.send_text(json.dumps({"type": "prompt", "voicePrompt": "x" * 2500}))
             assert "under 2000 characters" in collect()
 
-            # Socket stays healthy after invalid frames
+            # Socket stays healthy after invalid frames (must not reference nonexistent flights!)
             ws.send_text(json.dumps({"type": "dtmf", "digit": "0"}))
-            assert "What would you like to know" in collect()
+            reply0 = collect()
+            assert "Sure, go ahead." in reply0
+            assert "these flights" not in reply0.lower()
