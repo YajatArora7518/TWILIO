@@ -1,0 +1,43 @@
+{
+  "created_at_utc": "2026-12-25T19:25:47.852907+00:00",
+  "file_count": 8,
+  "total_bytes": 111741407,
+  "meta": {
+    "step": 90,
+    "experiment": "v4_a_corrective_r8_lr2e5"
+  },
+  "files": {
+    "README.md": {
+      "bytes": 5248,
+      "sha256": "adbdd49dbb0035e170a21396aef410c7406c294b967530882546690a58cd5076"
+    },
+    "adapter_config.json": {
+      "bytes": 1226,
+      "sha256": "1dd70e3aff24fba8720e3bb8c3360735915133b54e6fa8b9d60c90dccab605d1"
+    },
+    "adapter_model.safetensors": {
+      "bytes": 66126768,
+      "sha256": "82106d7de2e9905c374274b5db68752e092c65d378a4003ae122624bb0683247"
+    },
+    "chat_template.jinja": {
+      "bytes": 2630,
+      "sha256": "64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326"
+    },
+    "tokenizer.json": {
+      "bytes": 11422650,
+      "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+    },
+    "tokenizer_config.json": {
+      "bytes": 720,
+      "sha256": "7c89130c9e9d82f3af068b504461138e570411add0e8222afb8fa6b95257ef3d"
+    },
+    "trainer_meta.json": {
+      "bytes": 1150,
+      "sha256": "3c4c213a898d7cc6ee6f7cc1f71f2647a598cd6b1cf08d0a8129a9329b2a09da"
+    },
+    "training_state.pt": {
+      "bytes": 34181015,
+      "sha256": "40fddbc6a09147ae67ff4360466bd6eb3f9509d7d8140d35fca4bdf993a8ff71"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "backup_zip_sha256": "d6d786b5d2e6317939b95f1562af4ad77f6649d7d1ba98f6cadc50173a8605ad",
+  "base_val_eval_status": {
+    "full_metrics_available": false,
+    "source": "user_recorded_reference_prior_session",
+    "warning": "base_val_eval.json contains placeholder zeros for recall/precision/no_tool/safety/expired; raw base predictions are MISSING and must be re-captured on external GPU before final promotion.",
+    "recorded_accuracy_pct": 70.0,
+    "recorded_val_loss": 0.9623
+  },
+  "en_b_checkpoints": {
+    "step_5": {
+      "val_loss": 0.9404,
+      "passed": 63,
+      "acc_pct": 70.0,
+      "lora_b_l2": 0.083084,
+      "total_probes": 90
+    },
+    "step_10": {
+      "val_loss": 0.9209,
+      "passed": 62,
+      "acc_pct": 68.9,
+      "lora_b_l2": 0.133172,
+      "total_probes": 90
+    },
+    "step_15": {
+      "val_loss": 0.9157,
+      "passed": 63,
+      "acc_pct": 70.0,
+      "lora_b_l2": 0.143518,
+      "total_probes": 90
+    }
+  },
+  "probe_level_differences_count": {
+    "step_5_vs_10": 1,
+    "step_10_vs_15": 1,
+    "step_5_vs_15": 0
+  },
+  "differing_probes": [
+    {
+      "probe_key": "v3enva_dom_8|domestic_search|first_turn",
+      "step_outcomes": {
+        "5": {
+          "ok": true,
+          "reason": ""
+        },
+        "10": {
+          "ok": false,
+          "reason": "no_tool"
+        },
+        "15": {
+          "ok": true,
+          "reason": ""
+        }
+      }
+    }
+  ],
+  "historical_note": "C3 (52 multilingual probes, base 53.8% -> step25 38.5%) is NOT directly comparable to V3-EN (90 English-only probes, base 70.0% -> EN-B 70.0%) because probe sets, languages, and templates differ."
+}

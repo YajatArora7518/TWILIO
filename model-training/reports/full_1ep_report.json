@@ -1,0 +1,739 @@
+{
+  "mode": "full",
+  "model_id": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+  "original_base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "optimizer": "paged_adamw_8bit",
+  "train_stats": {
+    "input_rows": 489,
+    "kept": 452,
+    "skipped_over_max_len": 37,
+    "excluded_examples": [
+      {
+        "family_id": "rt_HYD_CMB",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3368
+      },
+      {
+        "family_id": "rt_MAA_KUL",
+        "category": "round_trip",
+        "language": "hinglish",
+        "token_count": 3350
+      },
+      {
+        "family_id": "rt_BLR_AMS",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3351
+      },
+      {
+        "family_id": "rt_IXC_DXB",
+        "category": "round_trip",
+        "language": "hinglish",
+        "token_count": 3392
+      },
+      {
+        "family_id": "rt_ATQ_MXP",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3341
+      },
+      {
+        "family_id": "rt_AMD_SHJ",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3351
+      },
+      {
+        "family_id": "rt_CCU_HAN",
+        "category": "round_trip",
+        "language": "hinglish",
+        "token_count": 3377
+      },
+      {
+        "family_id": "rt_WAW_ARN",
+        "category": "round_trip",
+        "language": "hinglish",
+        "token_count": 3288
+      },
+      {
+        "family_id": "rt_BRU_DUB",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3314
+      },
+      {
+        "family_id": "rt_ATH_CAI",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3298
+      },
+      {
+        "family_id": "rt_DOH_JNB",
+        "category": "round_trip",
+        "language": "hinglish",
+        "token_count": 3341
+      },
+      {
+        "family_id": "rt_RUH_IST",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3291
+      },
+      {
+        "family_id": "mt_cmp_COK_MCT",
+        "category": "compound_update",
+        "language": "hinglish",
+        "token_count": 3170
+      },
+      {
+        "family_id": "mt_cmp_MAA_KUL",
+        "category": "compound_update",
+        "language": "hi",
+        "token_count": 3264
+      },
+      {
+        "family_id": "mt_cmp_BLR_AMS",
+        "category": "compound_update",
+        "language": "en",
+        "token_count": 3144
+      },
+      {
+        "family_id": "mt_cmp_IXC_DXB",
+        "category": "compound_update",
+        "language": "hi",
+        "token_count": 3306
+      },
+      {
+        "family_id": "mt_cmp_AMD_SHJ",
+        "category": "compound_update",
+        "language": "hinglish",
+        "token_count": 3157
+      },
+      {
+        "family_id": "mt_cmp_CCU_HAN",
+        "category": "compound_update",
+        "language": "hi",
+        "token_count": 3290
+      },
+      {
+        "family_id": "mt_cmp_LIS_MAD",
+        "category": "compound_update",
+        "language": "en",
+        "token_count": 3089
+      },
+      {
+        "family_id": "mt_cmp_VIE_FCO",
+        "category": "compound_update",
+        "language": "hinglish",
+        "token_count": 3100
+      },
+      {
+        "family_id": "mt_cmp_WAW_ARN",
+        "category": "compound_update",
+        "language": "hi",
+        "token_count": 3201
+      },
+      {
+        "family_id": "mt_cmp_RUH_IST",
+        "category": "compound_update",
+        "language": "en",
+        "token_count": 3082
+      },
+      {
+        "family_id": "mt_cmp_MNL_TPE",
+        "category": "compound_update",
+        "language": "hinglish",
+        "token_count": 3108
+      },
+      {
+        "family_id": "mt_cmp_CGK_MEL",
+        "category": "compound_update",
+        "language": "hi",
+        "token_count": 3218
+      },
+      {
+        "family_id": "mt_cabin_stops_AMD_GOI",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3869
+      },
+      {
+        "family_id": "mt_cabin_stops_HYD_IXC",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3887
+      },
+      {
+        "family_id": "mt_cabin_stops_PNQ_COK",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3895
+      },
+      {
+        "family_id": "mt_cabin_stops_LKO_BLR",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3895
+      },
+      {
+        "family_id": "mt_cabin_stops_ATQ_HYD",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3881
+      },
+      {
+        "family_id": "mt_cabin_stops_IDR_MAA",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3875
+      },
+      {
+        "family_id": "mt_cabin_stops_GAU_BOM",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3896
+      },
+      {
+        "family_id": "mt_cabin_stops_NAG_CCU",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3883
+      },
+      {
+        "family_id": "mt_cabin_stops_BBI_AMD",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3879
+      },
+      {
+        "family_id": "mt_cabin_stops_TRV_PNQ",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3902
+      },
+      {
+        "family_id": "mt_cabin_stops_CJB_JAI",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3886
+      },
+      {
+        "family_id": "mt_cabin_stops_STV_DEL",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3860
+      },
+      {
+        "family_id": "mt_cabin_stops_VNS_BLR",
+        "category": "cabin_and_stops",
+        "language": "hinglish",
+        "token_count": 3896
+      }
+    ],
+    "truncated_tool_call_targets": 0,
+    "verified_complete_tool_call_examples": 441,
+    "min_tokens": 1532,
+    "median_tokens": 2319,
+    "max_tokens": 3069
+  },
+  "val_stats": {
+    "input_rows": 58,
+    "kept": 51,
+    "skipped_over_max_len": 7,
+    "excluded_examples": [
+      {
+        "family_id": "rt_PNQ_KTM",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3363
+      },
+      {
+        "family_id": "rt_LIS_MAD",
+        "category": "round_trip",
+        "language": "en",
+        "token_count": 3304
+      },
+      {
+        "family_id": "mt_cmp_PNQ_KTM",
+        "category": "compound_update",
+        "language": "hinglish",
+        "token_count": 3177
+      },
+      {
+        "family_id": "mt_cmp_ATQ_MXP",
+        "category": "compound_update",
+        "language": "en",
+        "token_count": 3143
+      },
+      {
+        "family_id": "mt_cmp_BRU_DUB",
+        "category": "compound_update",
+        "language": "en",
+        "token_count": 3101
+      },
+      {
+        "family_id": "mt_cmp_ATH_CAI",
+        "category": "compound_update",
+        "language": "hinglish",
+        "token_count": 3104
+      },
+      {
+        "family_id": "mt_dest_TRV_PNQ",
+        "category": "destination_change",
+        "language": "en",
+        "token_count": 3074
+      }
+    ],
+    "truncated_tool_call_targets": 0,
+    "verified_complete_tool_call_examples": 49,
+    "min_tokens": 1531,
+    "median_tokens": 2337,
+    "max_tokens": 3069
+  },
+  "load_seconds": 14.86,
+  "train_seconds": 883.24,
+  "completed_steps": 25,
+  "sec_per_step": 35.33,
+  "trainable_params": 16515072,
+  "total_params": 2523135488,
+  "weight_updated": true,
+  "sample_lora_B_norm_before": 0.0,
+  "sample_lora_B_norm_after": 0.136839,
+  "initial_loss": 1.6139,
+  "final_loss": 0.4259,
+  "baseline_val_loss": 1.8855,
+  "final_val_loss": 0.4324,
+  "best_val_loss": 0.4324,
+  "best_val_step": 25,
+  "stopped_reason": "gpu_overtemp_86C",
+  "loss_history": [
+    {
+      "step": 1,
+      "epoch": 1,
+      "loss": 1.6139,
+      "grad_norm": 2.579,
+      "lr": 5e-05,
+      "step_s": 36.2,
+      "torch_vram_alloc_mib": 3564.1,
+      "torch_vram_peak_mib": 5056.0,
+      "proc_ram_mb": 1890.0,
+      "sys_ram_free_gb": 1.56,
+      "smi_vram_used_mib": 5266,
+      "smi_vram_free_mib": 2645,
+      "gpu_util_pct": 6,
+      "gpu_temp_c": 58
+    },
+    {
+      "step": 2,
+      "epoch": 1,
+      "loss": 1.6401,
+      "grad_norm": 2.419,
+      "lr": 0.0001,
+      "step_s": 31.66,
+      "torch_vram_alloc_mib": 3563.6,
+      "torch_vram_peak_mib": 5056.0,
+      "proc_ram_mb": 1786.4,
+      "sys_ram_free_gb": 2.09,
+      "smi_vram_used_mib": 5296,
+      "smi_vram_free_mib": 2615,
+      "gpu_util_pct": 100,
+      "gpu_temp_c": 70
+    },
+    {
+      "step": 3,
+      "epoch": 1,
+      "loss": 1.8511,
+      "grad_norm": 2.753,
+      "lr": 9.992e-05,
+      "step_s": 30.89,
+      "torch_vram_alloc_mib": 3563.7,
+      "torch_vram_peak_mib": 5056.0,
+      "proc_ram_mb": 1472.5,
+      "sys_ram_free_gb": 2.52,
+      "smi_vram_used_mib": 5296,
+      "smi_vram_free_mib": 2615,
+      "gpu_util_pct": 36,
+      "gpu_temp_c": 62
+    },
+    {
+      "step": 4,
+      "epoch": 1,
+      "loss": 1.5003,
+      "grad_norm": 2.118,
+      "lr": 9.967e-05,
+      "step_s": 30.99,
+      "torch_vram_alloc_mib": 3558.8,
+      "torch_vram_peak_mib": 5056.0,
+      "proc_ram_mb": 1472.7,
+      "sys_ram_free_gb": 2.52,
+      "smi_vram_used_mib": 5296,
+      "smi_vram_free_mib": 2615,
+      "gpu_util_pct": 22,
+      "gpu_temp_c": 61
+    },
+    {
+      "step": 5,
+      "epoch": 1,
+      "loss": 1.4576,
+      "grad_norm": 2.165,
+      "lr": 9.927e-05,
+      "step_s": 34.09,
+      "torch_vram_alloc_mib": 3563.4,
+      "torch_vram_peak_mib": 5056.0,
+      "proc_ram_mb": 1473.0,
+      "sys_ram_free_gb": 2.48,
+      "smi_vram_used_mib": 5296,
+      "smi_vram_free_mib": 2615,
+      "gpu_util_pct": 99,
+      "gpu_temp_c": 69
+    },
+    {
+      "step": 6,
+      "epoch": 1,
+      "loss": 1.3037,
+      "grad_norm": 2.341,
+      "lr": 9.87e-05,
+      "step_s": 31.14,
+      "torch_vram_alloc_mib": 3562.5,
+      "torch_vram_peak_mib": 5056.0,
+      "proc_ram_mb": 1473.7,
+      "sys_ram_free_gb": 2.54,
+      "smi_vram_used_mib": 5296,
+      "smi_vram_free_mib": 2615,
+      "gpu_util_pct": 99,
+      "gpu_temp_c": 69
+    },
+    {
+      "step": 7,
+      "epoch": 1,
+      "loss": 1.3163,
+      "grad_norm": 1.956,
+      "lr": 9.797e-05,
+      "step_s": 32.0,
+      "torch_vram_alloc_mib": 3563.0,
+      "torch_vram_peak_mib": 5056.0,
+      "proc_ram_mb": 1475.3,
+      "sys_ram_free_gb": 2.5,
+      "smi_vram_used_mib": 5296,
+      "smi_vram_free_mib": 2615,
+      "gpu_util_pct": 96,
+      "gpu_temp_c": 69
+    },
+    {
+      "step": 8,
+      "epoch": 1,
+      "loss": 0.8944,
+      "grad_norm": 1.098,
+      "lr": 9.709e-05,
+      "step_s": 35.13,
+      "torch_vram_alloc_mib": 3562.6,
+      "torch_vram_peak_mib": 5085.3,
+      "proc_ram_mb": 1475.4,
+      "sys_ram_free_gb": 2.48,
+      "smi_vram_used_mib": 5318,
+      "smi_vram_free_mib": 2593,
+      "gpu_util_pct": 71,
+      "gpu_temp_c": 65
+    },
+    {
+      "step": 9,
+      "epoch": 1,
+      "loss": 0.8703,
+      "grad_norm": 0.897,
+      "lr": 9.606e-05,
+      "step_s": 33.61,
+      "torch_vram_alloc_mib": 3565.1,
+      "torch_vram_peak_mib": 5085.3,
+      "proc_ram_mb": 1475.5,
+      "sys_ram_free_gb": 2.45,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 99,
+      "gpu_temp_c": 73
+    },
+    {
+      "step": 10,
+      "epoch": 1,
+      "loss": 0.9201,
+      "grad_norm": 0.988,
+      "lr": 9.487e-05,
+      "step_s": 30.43,
+      "torch_vram_alloc_mib": 3564.6,
+      "torch_vram_peak_mib": 5085.3,
+      "proc_ram_mb": 1360.0,
+      "sys_ram_free_gb": 2.74,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 96,
+      "gpu_temp_c": 76
+    },
+    {
+      "step": 11,
+      "epoch": 1,
+      "loss": 0.7891,
+      "grad_norm": 0.845,
+      "lr": 9.354e-05,
+      "step_s": 33.98,
+      "torch_vram_alloc_mib": 3563.6,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 1359.9,
+      "sys_ram_free_gb": 2.68,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 7,
+      "gpu_temp_c": 68
+    },
+    {
+      "step": 12,
+      "epoch": 1,
+      "loss": 0.6584,
+      "grad_norm": 0.786,
+      "lr": 9.206e-05,
+      "step_s": 35.5,
+      "torch_vram_alloc_mib": 3564.1,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 1360.0,
+      "sys_ram_free_gb": 2.68,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 4,
+      "gpu_temp_c": 69
+    },
+    {
+      "step": 13,
+      "epoch": 1,
+      "loss": 1.0316,
+      "grad_norm": 1.307,
+      "lr": 9.045e-05,
+      "step_s": 29.65,
+      "torch_vram_alloc_mib": 3558.8,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 696.2,
+      "sys_ram_free_gb": 2.93,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 99,
+      "gpu_temp_c": 78
+    },
+    {
+      "step": 14,
+      "epoch": 1,
+      "loss": 0.994,
+      "grad_norm": 0.773,
+      "lr": 8.871e-05,
+      "step_s": 32.32,
+      "torch_vram_alloc_mib": 3556.1,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 696.5,
+      "sys_ram_free_gb": 3.64,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 95,
+      "gpu_temp_c": 79
+    },
+    {
+      "step": 15,
+      "epoch": 1,
+      "loss": 0.8265,
+      "grad_norm": 0.735,
+      "lr": 8.684e-05,
+      "step_s": 31.86,
+      "torch_vram_alloc_mib": 3567.1,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 698.3,
+      "sys_ram_free_gb": 3.62,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 42,
+      "gpu_temp_c": 74
+    },
+    {
+      "step": 16,
+      "epoch": 1,
+      "loss": 0.5804,
+      "grad_norm": 0.645,
+      "lr": 8.485e-05,
+      "step_s": 98.31,
+      "torch_vram_alloc_mib": 3564.6,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 725.9,
+      "sys_ram_free_gb": 3.46,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 56,
+      "gpu_temp_c": 76
+    },
+    {
+      "step": 17,
+      "epoch": 1,
+      "loss": 0.9525,
+      "grad_norm": 0.892,
+      "lr": 8.274e-05,
+      "step_s": 32.15,
+      "torch_vram_alloc_mib": 3563.8,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.1,
+      "sys_ram_free_gb": 3.45,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 99,
+      "gpu_temp_c": 80
+    },
+    {
+      "step": 18,
+      "epoch": 1,
+      "loss": 0.5896,
+      "grad_norm": 0.693,
+      "lr": 8.053e-05,
+      "step_s": 31.82,
+      "torch_vram_alloc_mib": 3562.5,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.1,
+      "sys_ram_free_gb": 3.39,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 33,
+      "gpu_temp_c": 75
+    },
+    {
+      "step": 19,
+      "epoch": 1,
+      "loss": 0.7794,
+      "grad_norm": 0.766,
+      "lr": 7.822e-05,
+      "step_s": 31.7,
+      "torch_vram_alloc_mib": 3562.4,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.2,
+      "sys_ram_free_gb": 3.38,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 100,
+      "gpu_temp_c": 84
+    },
+    {
+      "step": 20,
+      "epoch": 1,
+      "loss": 0.5214,
+      "grad_norm": 0.653,
+      "lr": 7.582e-05,
+      "step_s": 32.14,
+      "torch_vram_alloc_mib": 3566.7,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.1,
+      "sys_ram_free_gb": 3.48,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 66,
+      "gpu_temp_c": 78
+    },
+    {
+      "step": 21,
+      "epoch": 1,
+      "loss": 0.5547,
+      "grad_norm": 0.614,
+      "lr": 7.333e-05,
+      "step_s": 32.1,
+      "torch_vram_alloc_mib": 3564.7,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.2,
+      "sys_ram_free_gb": 3.48,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 74,
+      "gpu_temp_c": 79
+    },
+    {
+      "step": 22,
+      "epoch": 1,
+      "loss": 0.632,
+      "grad_norm": 0.778,
+      "lr": 7.077e-05,
+      "step_s": 31.64,
+      "torch_vram_alloc_mib": 3563.3,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.5,
+      "sys_ram_free_gb": 3.5,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 96,
+      "gpu_temp_c": 76
+    },
+    {
+      "step": 23,
+      "epoch": 1,
+      "loss": 0.5347,
+      "grad_norm": 0.523,
+      "lr": 6.814e-05,
+      "step_s": 31.59,
+      "torch_vram_alloc_mib": 3562.6,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.5,
+      "sys_ram_free_gb": 3.48,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 91,
+      "gpu_temp_c": 84
+    },
+    {
+      "step": 24,
+      "epoch": 1,
+      "loss": 0.381,
+      "grad_norm": 0.44,
+      "lr": 6.545e-05,
+      "step_s": 34.9,
+      "torch_vram_alloc_mib": 3563.9,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.6,
+      "sys_ram_free_gb": 3.47,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 100,
+      "gpu_temp_c": 85
+    },
+    {
+      "step": 25,
+      "epoch": 1,
+      "loss": 0.4259,
+      "grad_norm": 0.412,
+      "lr": 6.271e-05,
+      "step_s": 34.0,
+      "torch_vram_alloc_mib": 3564.0,
+      "torch_vram_peak_mib": 5086.3,
+      "proc_ram_mb": 726.5,
+      "sys_ram_free_gb": 3.45,
+      "smi_vram_used_mib": 5378,
+      "smi_vram_free_mib": 2533,
+      "gpu_util_pct": 100,
+      "gpu_temp_c": 86
+    }
+  ],
+  "val_history": [
+    {
+      "step": 0,
+      "val_loss": 1.8855
+    },
+    {
+      "step": 15,
+      "val_loss": 0.6077
+    },
+    {
+      "step": 25,
+      "val_loss": 0.4324
+    }
+  ],
+  "peak_torch_vram_mib": 5086.3,
+  "max_smi_vram_mib": 5378,
+  "min_sys_ram_free_gb": 1.56,
+  "max_gpu_temp_c": 86,
+  "adapter_size_mb": 147.94,
+  "resume_reload_verified": false,
+  "full_training_estimate": {
+    "estimated_kept_examples": 452,
+    "epochs": 2,
+    "estimated_opt_steps": 113,
+    "estimated_minutes_2ep": 66.5,
+    "estimated_minutes_1ep": 33.2
+  }
+}

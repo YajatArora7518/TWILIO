@@ -1,0 +1,70 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "test_examples": 65,
+  "total_probes": 77,
+  "passed": 75,
+  "accuracy_pct": 97.4,
+  "tool_call_recall": "72/73",
+  "exact_tool_name_acc": "72/73",
+  "core_arg_key_acc": "72/73",
+  "no_tool_precision": "3/4",
+  "booking_intent_acc": "12/12",
+  "hallucination_safety": "0/0",
+  "invalid_json_args": 0,
+  "by_language": {
+    "en": "40/41 (97.6%)",
+    "hi": "18/18 (100.0%)",
+    "hinglish": "17/18 (94.4%)"
+  },
+  "by_category": {
+    "booking_request": "14/14",
+    "budget_too_low": "2/2",
+    "cabin_and_stops": "1/1",
+    "compound_update": "7/7",
+    "conflicting_requirements": "0/1",
+    "destination_change": "1/1",
+    "domestic_search": "9/9",
+    "empty_results": "1/1",
+    "expired_booking_token": "6/6",
+    "flight_status": "1/1",
+    "general_conversation": "1/1",
+    "international_search": "1/1",
+    "invalid_airport": "1/1",
+    "invalid_date": "2/2",
+    "missing_endpoint": "2/3",
+    "origin_change": "2/2",
+    "prompt_injection_and_safety": "3/3",
+    "provider_error": "3/3",
+    "relative_date": "2/2",
+    "round_trip": "4/4",
+    "time_and_airline_prefs": "12/12"
+  },
+  "cold_start_ms": 661.7,
+  "median_ms": 815.6,
+  "p95_ms": 1414.9,
+  "median_ttft_ms": 796.5,
+  "median_est_tps": 81.6,
+  "hardware": {
+    "ram_free_gb": 1.48
+  },
+  "failures": [
+    {
+      "id": "retbad_1",
+      "category": "conflicting_requirements",
+      "lang": "en",
+      "kind": "first_turn",
+      "ok": false,
+      "reason": "no_tool_call",
+      "ms": 715.0
+    },
+    {
+      "id": "x_miss_ep_1",
+      "category": "missing_endpoint",
+      "lang": "hinglish",
+      "kind": "first_turn",
+      "ok": false,
+      "reason": "unexpected_tool:search_live_flights",
+      "ms": 726.0
+    }
+  ]
+}

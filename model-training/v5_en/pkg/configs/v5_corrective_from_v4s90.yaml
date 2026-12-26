@@ -1,0 +1,36 @@
+# V5-EN Targeted Corrective Fine-Tuning (continues from V4 Step 90 with a FRESH optimizer!)
+experiment_name: "v5_corrective_from_v4s90"
+model_id: "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit"
+original_base_model: "Qwen/Qwen3-4B-Instruct-2507"
+init_adapter:
+  drive_path: "/content/drive/MyDrive/qwen3_flight_assistant_v4_en_backups/v4_a_corrective_r8_lr2e5/step_90"
+  expected_lora_r: 8
+  expected_lora_alpha: 16
+  expected_lora_b_count: 252
+  reference_manifest: "references/v4_step_90_manifest.json"
+  fresh_optimizer: true
+datasets:
+  train: "datasets_v5_en/v5_train.jsonl"
+  validation: "datasets_v5_en/v4_val.jsonl"
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+training:
+  seed: 6001
+  compute_dtype: "auto"
+  max_seq_len: 3072
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-6
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  warmup_ratio: 0.1
+  max_steps: 30
+  save_steps: 10
+  # Gentle clarification boost (1.6 vs V4's 1.8) because V5 corrects over-clarification on valid cities
+  # while retaining strong protection for the 230 non-tool turns inside v5_train (740 rows).
+  turn_weights:
+    tool_call: 1.0
+    direct_no_tool: 1.6
+    post_tool_reply: 0.6

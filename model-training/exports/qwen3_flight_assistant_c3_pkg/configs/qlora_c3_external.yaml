@@ -1,0 +1,57 @@
+# Checkpoint C3 — External GPU QLoRA Training Config (1 Epoch Max, Clean LoRA Init)
+# Designed for Kaggle (T4/P100 16GB) and Google Colab (T4 16GB / L4 24GB / A100 40GB+).
+
+model_id: "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit"
+original_base_model: "Qwen/Qwen3-4B-Instruct-2507"
+
+datasets:
+  train: "datasets_v2/train/train.jsonl"
+  validation: "datasets_v2/validation/val.jsonl"
+  holdout_fresh: "datasets_v2/holdout_fresh/holdout_fresh.jsonl"
+
+quantization:
+  pre_quantized_4bit: true
+  quant_type: "nf4"
+  double_quant: true
+  # Automatically uses bfloat16 on Ampere+/L4/A100, float16 on T4/P100.
+  compute_dtype: "auto"
+
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  bias: "none"
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  seed: 2027
+  max_seq_len: 3072
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 4.0e-5
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.08
+  max_grad_norm: 1.0
+  weight_decay: 0.01
+  optim: "paged_adamw_8bit"
+  gradient_checkpointing: true
+  assistant_only_loss: true
+  epochs: 1
+  save_steps: 25
+  output_dir: "outputs/checkpoints"
+  best_adapter_dir: "outputs/best_adapter"
+  report_path: "outputs/c3_report.json"
+
+selection:
+  # Select best adapter by reliability/accuracy composite, NOT validation loss alone.
+  # Any checkpoint that drops below base on no_tool_precision, hallucination_safety,
+  # or expired_token_explain is disqualified unless no clean candidate exists.
+  require_no_safety_regression: true
+  max_new_tokens_eval: 160

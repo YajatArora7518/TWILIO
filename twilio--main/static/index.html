@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyLine Voice AI — Live Flight Booking Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%E2%9C%88%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223e;
+      --border: #263356;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #162447 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 28px 40px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.25);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .live-pill.paused {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.6s infinite;
+    }
+
+    .live-pill.paused .dot { animation: none; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--surface-2);
+      border-color: var(--accent);
+    }
+
+    .updated-at {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.green { color: var(--green); }
+    .stat-value.amber { color: var(--amber); }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-2);
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(38, 51, 86, 0.55);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .pnr {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .badge-direct { background: var(--green-soft); color: var(--green); }
+    .badge-stop { background: var(--amber-soft); color: var(--amber); }
+    .badge-low { background: var(--red-soft); color: var(--red); }
+    .badge-ok { background: var(--accent-soft); color: var(--accent); }
+    .badge-twilio { background: var(--green-soft); color: var(--green); }
+    .badge-mock { background: var(--amber-soft); color: var(--amber); }
+
+    .route {
+      font-weight: 600;
+    }
+
+    .sub {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .sms-list {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .sms-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .sms-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .sms-body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="search"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      min-width: 220px;
+      outline: none;
+    }
+
+    input[type="search"]:focus {
+      border-color: var(--accent);
+    }
+
+    label.toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .empty {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 1024px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">✈️</div>
+        <div>
+          <h1>SkyLine Voice AI Dashboard</h1>
+          <div class="subtitle">Real-time Twilio ConversationRelay flight booking monitor</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <span id="livePill" class="live-pill"><span class="dot"></span>LIVE · 2s</span>
+        <button id="toggleBtn" type="button">Pause</button>
+        <button id="refreshBtn" type="button">Refresh Now</button>
+        <span id="updatedAt" class="updated-at">Waiting for data...</span>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Flights Listed</div>
+        <div id="statFlights" class="stat-value accent">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Seats Available</div>
+        <div id="statSeats" class="stat-value">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Confirmed Bookings</div>
+        <div id="statBookings" class="stat-value green">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">SMS Messages Sent</div>
+        <div id="statSms" class="stat-value amber">—</div>
+      </div>
+    </section>
+
+    <section class="top-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Recent Bookings <span id="bookingsBadge" class="count-badge">0</span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>PNR</th>
+                <th>Passenger</th>
+                <th>Flight</th>
+                <th>Route</th>
+                <th>Date &amp; Time</th>
+                <th>Seats</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsBody">
+              <tr><td colspan="7" class="empty">No bookings yet. Call the agent to book a flight!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Sent SMS Log <span id="smsBadge" class="count-badge">0</span></div>
+        </div>
+        <div id="smsList" class="sms-list">
+          <div class="empty">No SMS messages sent yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Available Flights <span id="flightsBadge" class="count-badge">0</span></div>
+        <div class="filters">
+          <input id="flightSearch" type="search" placeholder="Filter city, airport, airline, ID..." />
+          <label class="toggle">
+            <input id="directOnly" type="checkbox" />
+            Direct only
+          </label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Flight</th>
+              <th>Route</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Stops</th>
+              <th>Price</th>
+              <th>Seats Left</th>
+            </tr>
+          </thead>
+          <tbody id="flightsBody">
+            <tr><td colspan="7" class="empty">Loading flights...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let allFlights = [];
+    let isPaused = false;
+    let pollTimer = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? iso : d.toLocaleTimeString();
+    }
+
+    function renderBookings(bookings) {
+      const body = document.getElementById("bookingsBody");
+      document.getElementById("bookingsBadge").textContent = bookings.length;
+      document.getElementById("statBookings").textContent = bookings.length;
+
+      if (!bookings.length) {
+        body.innerHTML = '<tr><td colspan="7" class="empty">No bookings yet. Call the agent to book a flight!</td></tr>';
+        return;
+      }
+
+      body.innerHTML = bookings.map((b) => `
+        <tr>
+          <td><span class="pnr">${escapeHtml(b.pnr)}</span></td>
+          <td>
+            <span class="route">${escapeHtml(b.passenger_name)}</span>
+            <span class="sub">${escapeHtml(b.phone)}</span>
+          </td>
+          <td>
+            <span class="route">${escapeHtml(b.flight_id)}</span>
+            <span class="sub">${escapeHtml(b.airline)}</span>
+          </td>
+          <td>${escapeHtml(b.origin_airport)} → ${escapeHtml(b.dest_airport)}</td>
+          <td>
+            ${escapeHtml(b.date)}
+            <span class="sub">${escapeHtml(b.departure_time)}–${escapeHtml(b.arrival_time)}</span>
+          </td>
+          <td>${escapeHtml(b.passengers)}</td>
+          <td><strong>${escapeHtml(b.total_price)}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderSms(messages) {
+      const list = document.getElementById("smsList");
+      document.getElementById("smsBadge").textContent = messages.length;
+      document.getElementById("statSms").textContent = messages.length;
+
+      if (!messages.length) {
+        list.innerHTML = '<div class="empty">No SMS messages sent yet.</div>';
+        return;
+      }
+
+      list.innerHTML = messages.map((m) => {
+        const modeClass = m.mode === "twilio" ? "badge-twilio" : "badge-mock";
+        return `
+          <div class="sms-card">
+            <div class="sms-meta">
+              <span><strong>To:</strong> ${escapeHtml(m.to)} · ${escapeHtml(m.kind)}</span>
+              <span><span class="badge ${modeClass}">${escapeHtml(m.mode)}</span> ${escapeHtml(formatTime(m.sent_at))}</span>
+            </div>
+            <div class="sms-body">${escapeHtml(m.body)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderFlights() {
+      const query = document.getElementById("flightSearch").value.trim().toLowerCase();
+      const directOnly = document.getElementById("directOnly").checked;
+
+      const filtered = allFlights.filter((f) => {
+        if (directOnly && f.stops !== 0) return false;
+        if (!query) return true;
+        const haystack = [
+          f.flight_id, f.airline, f.origin_city, f.origin_airport,
+          f.dest_city, f.dest_airport, f.date, f.layover_city || ""
+        ].join(" ").toLowerCase();
+        return haystack.includes(query);
+      });
+
+      document.getElementById("flightsBadge").textContent = filtered.length;
+      const body = document.getElementById("flightsBody");
+
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="7" class="empty">No flights match your filter.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map((f) => {
+        const stopBadge = f.stops === 0
+          ? '<span class="badge badge-direct">Direct</span>'
+          : `<span class="badge badge-stop">${escapeHtml(f.stops)} stop${f.layover_city ? " · " + escapeHtml(f.layover_city) : ""}</span>`;
+        const seatBadge = f.seats_left <= 8
+          ? `<span class="badge badge-low">${escapeHtml(f.seats_left)} left</span>`
+          : `<span class="badge badge-ok">${escapeHtml(f.seats_left)} left</span>`;
+
+        return `
+          <tr>
+            <td>
+              <span class="route">${escapeHtml(f.flight_id)}</span>
+              <span class="sub">${escapeHtml(f.airline)}</span>
+            </td>
+            <td>
+              <span class="route">${escapeHtml(f.origin_city)} (${escapeHtml(f.origin_airport)}) → ${escapeHtml(f.dest_city)} (${escapeHtml(f.dest_airport)})</span>
+            </td>
+            <td>${escapeHtml(f.date)}</td>
+            <td>${escapeHtml(f.departure_time)}–${escapeHtml(f.arrival_time)}</td>
+            <td>${stopBadge}</td>
+            <td><strong>${escapeHtml(f.price)}</strong></td>
+            <td>${seatBadge}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function fetchAll() {
+      try {
+        const [flightsRes, bookingsRes, smsRes] = await Promise.all([
+          fetch("/api/flights"),
+          fetch("/api/bookings"),
+          fetch("/api/sms-log")
+        ]);
+
+        const flightsData = await flightsRes.json();
+        const bookingsData = await bookingsRes.json();
+        const smsData = await smsRes.json();
+
+        allFlights = flightsData.flights || [];
+        const totalSeats = allFlights.reduce((sum, f) => sum + Number(f.seats_left || 0), 0);
+
+        document.getElementById("statFlights").textContent = allFlights.length;
+        document.getElementById("statSeats").textContent = totalSeats;
+
+        renderBookings(bookingsData.bookings || []);
+        renderSms(smsData.messages || []);
+        renderFlights();
+
+        document.getElementById("updatedAt").textContent = `Updated ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        document.getElementById("updatedAt").textContent = "Connection error — retrying...";
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(() => {
+        if (!isPaused) fetchAll();
+      }, 2000);
+    }
+
+    function stopPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = null;
+    }
+
+    document.getElementById("toggleBtn").addEventListener("click", (e) => {
+      isPaused = !isPaused;
+      const pill = document.getElementById("livePill");
+      pill.classList.toggle("paused", isPaused);
+      pill.innerHTML = `<span class="dot"></span>${isPaused ? "PAUSED" : "LIVE · 2s"}`;
+      e.target.textContent = isPaused ? "Resume" : "Pause";
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", fetchAll);
+    document.getElementById("flightSearch").addEventListener("input", renderFlights);
+    document.getElementById("directOnly").addEventListener("change", renderFlights);
+
+    fetchAll();
+    startPolling();
+  </script>
+</body>
+</html>

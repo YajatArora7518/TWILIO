@@ -1,0 +1,43 @@
+{
+  "experiment_name": "v4_a_corrective_r8_lr2e5",
+  "config_hash": "0e0957c0b370ada8",
+  "dataset_hashes": {
+    "train_sha256": "8e966bd26e19c615",
+    "val_sha256": "c6e2520c222500d5"
+  },
+  "model_id": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+  "max_steps": 120,
+  "dtype": "torch.float16",
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "learning_rate": 2e-05,
+  "turn_weights": {
+    "tool_call": 1.0,
+    "direct_no_tool": 1.8,
+    "post_tool_reply": 0.6
+  },
+  "val_loss": 0.2723,
+  "weight_check": {
+    "ok": true,
+    "path": "/content/qwen3_flight_assistant_v4_en_pkg/outputs/v4_a_corrective_r8_lr2e5/step_90",
+    "r": 8,
+    "lora_alpha": 16,
+    "tensor_count": 504,
+    "lora_a_count": 252,
+    "lora_b_count": 252,
+    "nonzero_lora_b": 252,
+    "total_lora_b_l2": 1.303074,
+    "max_lora_b_l2": 0.223898,
+    "max_lora_a_l2": 1.738588,
+    "nonfinite_count": 0,
+    "errors": []
+  },
+  "unique_samples_seen": 720,
+  "dataset_coverage_pct": 31.4,
+  "step": 90,
+  "sample_cursor": 720,
+  "perm_sha256": "40d30f2abca01111",
+  "best_val_loss": 0.2723,
+  "elapsed_seconds": 4012.54,
+  "saved_at_utc": "2026-12-25T19:25:47.534610+00:00"
+}

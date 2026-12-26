@@ -1,0 +1,58 @@
+# QLoRA Pilot Configuration — Qwen3-4B-Instruct-2507 on RTX 5050 8GB VRAM / 16GB RAM
+model_id: "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit"
+original_base_model: "Qwen/Qwen3-4B-Instruct-2507"
+train_file: "datasets/train/train.jsonl"
+val_file: "datasets/validation/val.jsonl"
+
+quantization:
+  pre_quantized_4bit: true
+  quant_type: "nf4"
+  double_quant: true
+  compute_dtype: "bfloat16"
+
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  bias: "none"
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  seed: 42
+  max_seq_len: 3072
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 1.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  weight_decay: 0.01
+  optim: "paged_adamw_8bit"
+  gradient_checkpointing: true
+  assistant_only_loss: true
+
+pilot:
+  max_train_examples: 80
+  max_steps: 10
+  save_steps: 5
+  output_dir: "checkpoints/pilot"
+  adapter_dir: "adapters/pilot"
+  report_path: "reports/pilot_report.json"
+
+full:
+  epochs: 1
+  save_steps: 25
+  eval_steps: 15
+  early_stopping_patience: 4
+  max_gpu_temp_c: 86
+  min_free_ram_gb: 0.45
+  output_dir: "checkpoints/full_1ep"
+  adapter_dir: "adapters/full_1ep"
+  report_path: "reports/full_1ep_report.json"

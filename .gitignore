@@ -1,0 +1,69 @@
+# Python & caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+**/.venv/
+venv/
+env/
+
+# Secrets & local environment
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Local databases & regenerated caches
+data/*.db
+**/data/*.db
+**/data/*.db-wal
+**/data/*.db-shm
+*.sqlite
+*.sqlite3
+**/data/airports_cache.json
+
+# Training artifacts, checkpoints, backups & heavy generated datasets
+model-training/adapters/
+model-training/checkpoints/
+model-training/logs/
+model-training/datasets/
+model-training/datasets_v2/
+model-training/datasets_v3/
+model-training/datasets_v3_en/
+model-training/v4_en/datasets_v4_en/
+model-training/v5_en/datasets_v5_en/
+model-training/v4_en/pkg/datasets_v4_en/
+model-training/v5_en/pkg/datasets_v5_en/
+model-training/exports/*.zip
+model-training/exports/V3_EN_COMPLETE_BACKUP/
+model-training/exports/*_pkg/datasets*/
+model-training/exports/*_pkg/outputs/
+model-training/v4_en/pkg/outputs/
+model-training/v5_en/pkg/outputs/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.jsonl
+
+# Archives & logs
+*.zip
+*.tar.gz
+*.log
+**/logs/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

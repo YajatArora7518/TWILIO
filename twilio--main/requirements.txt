@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+openai
+twilio
+python-dotenv
+pydantic
+serpapi
+requests
+aiohttp
+airportsdata
+tzdata
+pytest

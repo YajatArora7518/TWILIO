@@ -1,0 +1,31 @@
+{
+  "total_probes_step_15": 90,
+  "strict_v3_en_passed": 63,
+  "strict_v3_en_failed": 27,
+  "strict_v3_en_accuracy_pct": 70.0,
+  "by_failure_type": {
+    "dataset_label_bug_unspoken_max_stops": 2,
+    "evaluator_overstrict_booking_rank_equiv": 6,
+    "llm_best_vs_cheapest_confusion": 3,
+    "model_omitted_explicit_currency": 1,
+    "model_premature_search_ambiguous_country": 6,
+    "model_premature_search_invalid_date": 4,
+    "model_premature_search_missing_slot": 4,
+    "model_relative_date_year_rollover_error": 1
+  },
+  "by_category": {
+    "ambiguous_clarification": 6,
+    "booking_and_handoff": 4,
+    "contrastive_clarification": 4,
+    "domestic_search": 1,
+    "expired_booking_token": 5,
+    "international_search": 1,
+    "missing_info_clarification": 4,
+    "provider_failure": 2
+  },
+  "evaluator_or_dataset_bugs_count": 8,
+  "genuine_model_failures_count": 19,
+  "corrected_v4_en_implied_passed_step_15": 71,
+  "corrected_v4_en_implied_accuracy_pct": 78.9,
+  "raw_text_limitation": "V3-EN eval_progress JSONL omitted raw generated text; V4 evaluate_v4.py persists raw_output on every probe."
+}

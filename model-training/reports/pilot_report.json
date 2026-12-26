@@ -1,0 +1,175 @@
+{
+  "mode": "pilot",
+  "model_id": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+  "original_base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "optimizer": "paged_adamw_8bit",
+  "train_stats": {
+    "input_rows": 80,
+    "kept": 75,
+    "skipped_over_max_len": 5,
+    "min_tokens": 1550,
+    "median_tokens": 2328,
+    "max_tokens": 3068
+  },
+  "val_stats": {
+    "input_rows": 12,
+    "kept": 11,
+    "skipped_over_max_len": 1,
+    "min_tokens": 1630,
+    "median_tokens": 2334,
+    "max_tokens": 3052
+  },
+  "load_seconds": 12.0,
+  "train_seconds": 345.01,
+  "completed_steps": 10,
+  "sec_per_step": 34.5,
+  "trainable_params": 16515072,
+  "total_params": 2523135488,
+  "weight_updated": true,
+  "sample_lora_B_norm_before": 0.0,
+  "sample_lora_B_norm_after": 0.054466,
+  "initial_loss": 1.5807,
+  "final_loss": 1.5585,
+  "final_val_loss": 1.146,
+  "loss_history": [
+    {
+      "step": 1,
+      "epoch": 1,
+      "loss": 1.5807,
+      "grad_norm": 2.733,
+      "lr": 0.0001,
+      "step_s": 56.33,
+      "torch_vram_alloc_mib": 3563.6,
+      "torch_vram_peak_mib": 5056.0,
+      "proc_ram_mb": 1911.3,
+      "sys_ram_free_gb": 1.59
+    },
+    {
+      "step": 2,
+      "epoch": 1,
+      "loss": 1.7283,
+      "grad_norm": 2.454,
+      "lr": 9.698e-05,
+      "step_s": 34.56,
+      "torch_vram_alloc_mib": 3566.5,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1914.6,
+      "sys_ram_free_gb": 1.62
+    },
+    {
+      "step": 3,
+      "epoch": 1,
+      "loss": 1.9137,
+      "grad_norm": 2.591,
+      "lr": 8.83e-05,
+      "step_s": 30.19,
+      "torch_vram_alloc_mib": 3566.4,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1914.8,
+      "sys_ram_free_gb": 1.57
+    },
+    {
+      "step": 4,
+      "epoch": 1,
+      "loss": 1.5688,
+      "grad_norm": 2.233,
+      "lr": 7.5e-05,
+      "step_s": 31.6,
+      "torch_vram_alloc_mib": 3565.1,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1915.0,
+      "sys_ram_free_gb": 1.61
+    },
+    {
+      "step": 5,
+      "epoch": 1,
+      "loss": 1.4822,
+      "grad_norm": 2.247,
+      "lr": 5.868e-05,
+      "step_s": 32.36,
+      "torch_vram_alloc_mib": 3564.0,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1914.8,
+      "sys_ram_free_gb": 1.65
+    },
+    {
+      "step": 6,
+      "epoch": 1,
+      "loss": 1.1132,
+      "grad_norm": 1.622,
+      "lr": 4.132e-05,
+      "step_s": 35.89,
+      "torch_vram_alloc_mib": 3564.3,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1921.9,
+      "sys_ram_free_gb": 1.64
+    },
+    {
+      "step": 7,
+      "epoch": 1,
+      "loss": 1.2735,
+      "grad_norm": 1.826,
+      "lr": 2.5e-05,
+      "step_s": 31.31,
+      "torch_vram_alloc_mib": 3563.7,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1922.0,
+      "sys_ram_free_gb": 1.7
+    },
+    {
+      "step": 8,
+      "epoch": 1,
+      "loss": 1.6395,
+      "grad_norm": 2.554,
+      "lr": 1.17e-05,
+      "step_s": 32.03,
+      "torch_vram_alloc_mib": 3562.9,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1693.6,
+      "sys_ram_free_gb": 1.79
+    },
+    {
+      "step": 9,
+      "epoch": 1,
+      "loss": 1.2849,
+      "grad_norm": 1.714,
+      "lr": 3.02e-06,
+      "step_s": 29.85,
+      "torch_vram_alloc_mib": 3557.1,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1693.5,
+      "sys_ram_free_gb": 1.85
+    },
+    {
+      "step": 10,
+      "epoch": 2,
+      "loss": 1.5585,
+      "grad_norm": 2.305,
+      "lr": 0.0,
+      "step_s": 28.98,
+      "torch_vram_alloc_mib": 3557.1,
+      "torch_vram_peak_mib": 5090.6,
+      "proc_ram_mb": 1421.6,
+      "sys_ram_free_gb": 1.42
+    }
+  ],
+  "val_history": [
+    {
+      "step": 10,
+      "val_loss": 1.146
+    }
+  ],
+  "peak_torch_vram_mib": 5175.3,
+  "max_smi_vram_mib": 0,
+  "min_sys_ram_free_gb": 1.42,
+  "max_gpu_temp_c": 0,
+  "adapter_size_mb": 73.97,
+  "resume_reload_verified": true,
+  "full_training_estimate": {
+    "estimated_kept_examples": 458,
+    "epochs": 2,
+    "estimated_opt_steps": 115,
+    "estimated_minutes_2ep": 66.1,
+    "estimated_minutes_1ep": 33.0
+  }
+}

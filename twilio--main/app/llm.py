@@ -1,0 +1,1593 @@
+"""Conversational flight assistant powered by Gemini / Local Ollama + GlobalFlightSearchEngine.
+
+Modes:
+- `FLIGHT_SEARCH_MODE`: `live` (default, real SerpApi) or `mock` (explicit testing mode).
+- `AI_PROVIDER_MODE`: `gemini` (default), `local` (Ollama), or `auto` (automatic fallback).
+- `RESPONSE_FORMAT`: `chat` (default) or `voice` (plain spoken sentences, no Markdown).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+import uuid
+from collections.abc import AsyncIterator
+from datetime import datetime
+from typing import Any
+
+from dotenv import load_dotenv
+from openai import AsyncOpenAI, OpenAI
+from pydantic import ValidationError as PydanticValidationError
+
+from app.flight_engine.exceptions import (
+    AirportResolutionError,
+    AmbiguousLocationError,
+    FlightEngineError,
+    ValidationError,
+)
+from app.flight_engine.guards import (
+    coerce_search_args,
+    extract_booking_selection,
+    extract_budget_preference,
+    extract_compound_updates,
+    extract_explicit_adults,
+    extract_explicit_budget,
+    extract_origin_change,
+    extract_stop_preference,
+    format_deterministic_booking_reply,
+    format_deterministic_search_reply,
+    format_missing_date_prompt,
+    has_booking_intent,
+    has_explicit_date_cue,
+    is_allowed_live_tool,
+    recover_user_city_from_text,
+    resolve_explicit_relative_date,
+)
+from app.flight_engine.handoff import BookingHandoffStore
+from app.flight_engine.models import BookingOptionsResult, FlightOffer, FlightSearchResult, SortBy
+from app.flight_engine.security import redact_secrets
+from app.flight_engine.service import GlobalFlightSearchEngine
+from app.flights import book_flight, get_live_flight_status, search_flights
+from app.llm_router import (
+    LLMRouter,
+    compact_history,
+    detect_user_language,
+    format_for_voice,
+    get_response_format,
+    language_instruction,
+    try_fast_followup_reply,
+)
+from app.sms import send_booking_sms, send_options_sms
+
+load_dotenv()
+
+DEFAULT_PUBLIC_BASE_URL = "http://localhost:8000"
+
+# Compact, high-signal prompt (~45% smaller than Phase 2 to reduce TTFT & token cost).
+SYSTEM_PROMPT = """You are an accurate, concise live flight assistant.
+Today: {today}. Mode: {mode_label}.
+Style: {style_rule}
+
+Rules:
+- Match the user's current language (English, Hindi Devanagari, or Hinglish). Keep airport codes, flight numbers, prices, times, and URLs exact.
+- Convert relative dates ("tomorrow", "kal", "20 January") to future YYYY-MM-DD.
+- NEVER invent prices, airlines, schedules, durations, stops, baggage, or booking URLs. Only cite tool outputs.
+- Describe cheapest/fastest/best as matching offers returned by Google Flights, never the entire market.
+- Never claim a ticket is purchased. Never display raw booking tokens as URLs.
+- Always state fare changes (`fare_change_summary`) when present, and clearly separate `fallback_search_url` from verified booking/handoff links.
+- Ask briefly only for missing fields (origin, destination, departure_date) or when `status == "needs_clarification"`. NEVER default a missing departure date to today — ask the user first.
+- Preserve unchanged preferences across turns. When changing one field, pass ONLY that field. Use `clear_fields` to remove constraints (e.g. ["max_stops"], ["max_budget"], ["return_date"]).
+- Map "nonstop"/"direct"/"no halt" to `max_stops: 0`. Windows: morning 05:00-11:59, afternoon 12:00-16:59, evening 17:00-21:59, night 21:00-23:59.
+- ALWAYS call `get_booking_options` when the user asks for a booking link, URL, or how to book; NEVER claim links are unavailable or invent a Google Flights / airline URL without calling it first.
+- Round-trip: call `select_return_flights` on an outbound flight with `has_departure_token: true`, then `get_booking_options` on the chosen return flight.
+- On provider errors or quota exhaustion, explain honestly without mock fallbacks."""
+
+LIVE_TOOLS: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_live_flights",
+            "description": (
+                "Search live worldwide flights via Google Flights (SerpApi) and update saved criteria. "
+                "Omit unchanged fields to keep previous preferences. Use `clear_fields` to remove constraints."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "origin": {"type": "string", "description": "Origin city or airport name exactly as the user wrote it (e.g., 'Mumbai', 'Reykjavik', 'London'). Do NOT guess 3-letter IATA codes unless the user typed one."},
+                    "destination": {"type": "string", "description": "Destination city or airport name exactly as the user wrote it (e.g., 'Bangkok', 'Queenstown, NZ'). Do NOT guess 3-letter IATA codes unless the user typed one."},
+                    "departure_date": {"type": "string", "description": "Future YYYY-MM-DD date."},
+                    "return_date": {"type": "string", "description": "YYYY-MM-DD return date for round-trip."},
+                    "trip_type": {"type": "string", "enum": ["one_way", "round_trip"]},
+                    "adults": {"type": "integer", "minimum": 1, "maximum": 9},
+                    "children": {"type": "integer", "minimum": 0, "maximum": 8},
+                    "infants_in_seat": {"type": "integer", "minimum": 0, "maximum": 8},
+                    "infants_on_lap": {"type": "integer", "minimum": 0, "maximum": 9},
+                    "cabin_class": {"type": "string", "enum": ["economy", "premium_economy", "business", "first"]},
+                    "max_stops": {"type": "integer", "enum": [0, 1, 2], "description": "0=nonstop, 1<=1 stop, 2<=2 stops."},
+                    "max_budget": {"type": "number", "description": "Max total fare in selected currency."},
+                    "currency": {"type": "string", "description": "3-letter ISO currency (default INR)."},
+                    "departure_time_from": {"type": "string", "description": "HH:MM (24h)."},
+                    "departure_time_to": {"type": "string", "description": "HH:MM (24h)."},
+                    "arrival_time_from": {"type": "string", "description": "HH:MM (24h)."},
+                    "arrival_time_to": {"type": "string", "description": "HH:MM (24h)."},
+                    "preferred_airlines": {"type": "array", "items": {"type": "string"}},
+                    "excluded_airlines": {"type": "array", "items": {"type": "string"}},
+                    "sort_by": {"type": "string", "enum": ["best", "cheapest", "fastest"]},
+                    "clear_fields": {"type": "array", "items": {"type": "string"}},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "select_return_flights",
+            "description": "Select a round-trip outbound flight (`has_departure_token: true`) to fetch return flights.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "selection": {"type": "string", "description": "1-based rank, 'cheapest', 'fastest', 'best', or offer_id."}
+                },
+                "required": ["selection"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_booking_options",
+            "description": "Fetch verified booking partners, revalidated prices, baggage, and safe booking links for a selected flight.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "selection": {"type": "string", "description": "1-based rank, 'cheapest', 'fastest', 'best', or offer_id."}
+                },
+                "required": ["selection"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "reset_flight_search",
+            "description": "Clear saved flight search criteria and results.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_live_flight_status",
+            "description": "Check live flight status, delay, terminal, and gate for a specific flight number.",
+            "parameters": {
+                "type": "object",
+                "properties": {"flight_number": {"type": "string"}},
+                "required": ["flight_number"],
+            },
+        },
+    },
+]
+
+MOCK_TOOLS: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_mock_flights",
+            "description": "MOCK TESTING ONLY: Search local SQLite sample flights (not live fares).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "origin": {"type": "string"},
+                    "dest": {"type": "string"},
+                    "date": {"type": "string"},
+                    "time_window": {"type": "string", "enum": ["morning", "afternoon", "evening"]},
+                    "nonstop_only": {"type": "boolean"},
+                    "origin_airport": {"type": "string"},
+                    "sort_by": {"type": "string", "enum": ["price", "departure", "earliest", "stops"]},
+                },
+                "required": ["origin", "dest", "date"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "book_mock_flight",
+            "description": "MOCK TESTING ONLY: Simulate a booking in local SQLite.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "flight_id": {"type": "string"},
+                    "passenger_name": {"type": "string"},
+                    "passengers": {"type": "integer"},
+                    "phone": {"type": "string"},
+                },
+                "required": ["flight_id", "passenger_name", "passengers"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "send_options_sms",
+            "description": "MOCK TESTING ONLY: Log sample flight options SMS.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "phone": {"type": "string"},
+                    "flight_ids": {"type": "array", "items": {"type": "string"}},
+                },
+            },
+        },
+    },
+    LIVE_TOOLS[-1],
+]
+
+TOOLS = LIVE_TOOLS
+
+
+def get_flight_search_mode() -> str:
+    mode = os.getenv("FLIGHT_SEARCH_MODE", "live").strip().lower()
+    return "mock" if mode == "mock" else "live"
+
+
+def create_client() -> OpenAI:
+    api_key = os.getenv("LLM_API_KEY", "").strip()
+    base_url = os.getenv("LLM_BASE_URL", "").strip() or None
+    return OpenAI(api_key=api_key, base_url=base_url, timeout=30.0)
+
+
+def create_async_client() -> AsyncOpenAI:
+    api_key = os.getenv("LLM_API_KEY", "").strip()
+    base_url = os.getenv("LLM_BASE_URL", "").strip() or None
+    return AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=30.0)
+
+
+def get_model_name() -> str:
+    model = os.getenv("LLM_MODEL", "").strip()
+    if not model:
+        raise ValueError("LLM_MODEL is not set in environment.")
+    return model
+
+
+def _fmt_duration(minutes: int) -> str:
+    hours, rem = divmod(minutes, 60)
+    return f"{hours}h {rem}m" if hours else f"{rem}m"
+
+
+def _summarize_offer(offer: FlightOffer) -> dict[str, Any]:
+    return {
+        "rank": offer.rank_position,
+        "offer_id": offer.offer_id,
+        "flight_id": offer.flight_numbers[0] if offer.flight_numbers else offer.offer_id,
+        "airline": offer.airline,
+        "airlines": offer.airlines,
+        "flight_numbers": offer.flight_numbers,
+        "origin_airport": offer.origin_airport,
+        "dest_airport": offer.destination_airport,
+        "destination_airport": offer.destination_airport,
+        "departure_time": offer.departure_datetime_iso or offer.departure_time,
+        "arrival_time": offer.arrival_datetime_iso or offer.arrival_time,
+        "departure_local": offer.departure_time,
+        "arrival_local": offer.arrival_time,
+        "departure_timezone": offer.departure_timezone,
+        "arrival_timezone": offer.arrival_timezone,
+        "total_duration_minutes": offer.total_duration_minutes,
+        "total_duration_text": _fmt_duration(offer.total_duration_minutes),
+        "stops": offer.stops,
+        "layovers": [
+            {
+                "airport": lay.airport,
+                "duration_minutes": lay.duration_minutes,
+                "duration_text": _fmt_duration(lay.duration_minutes) if lay.duration_minutes else None,
+                "overnight": lay.overnight,
+            }
+            for lay in offer.layovers
+        ],
+        "price": offer.price,
+        "currency": offer.currency,
+        "cabin_class": offer.cabin_class,
+        "baggage_info": offer.baggage_info,
+        "has_booking_token": bool(offer.booking_token),
+        "has_departure_token": bool(offer.departure_token),
+        "rank_score": offer.rank_score,
+        "recommendation_reason": offer.recommendation_reason,
+    }
+
+
+def _compact_offer_for_llm(offer: FlightOffer, labels: list[str]) -> dict[str, Any]:
+    """Ultra-compact offer representation for LLM context (~65% fewer tokens than full dict)."""
+    entry: dict[str, Any] = {
+        "rank": offer.rank_position,
+        "airline": offer.airline,
+        "flight": offer.flight_numbers[0] if offer.flight_numbers else offer.offer_id,
+        "route": f"{offer.origin_airport}->{offer.destination_airport}",
+        "dep": offer.departure_time,
+        "arr": offer.arrival_time,
+        "dur": _fmt_duration(offer.total_duration_minutes),
+        "stops": offer.stops,
+        "price": offer.price,
+        "currency": offer.currency,
+    }
+    if labels:
+        entry["labels"] = labels
+    if offer.layovers:
+        entry["layovers"] = [
+            f"{l.airport}({_fmt_duration(l.duration_minutes) if l.duration_minutes else '?'})"
+            for l in offer.layovers
+        ]
+    if offer.baggage_info:
+        entry["bags"] = offer.baggage_info[:2]
+    if offer.has_departure_token if hasattr(offer, "has_departure_token") else offer.departure_token:
+        entry["has_departure_token"] = True
+    if offer.booking_token:
+        entry["has_booking_token"] = True
+    return entry
+
+
+def _serialize_search_result(result: FlightSearchResult, limit: int = 5) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Return `(llm_compact_payload, full_session_offers)` so LLM context stays small inside 4096 tokens."""
+    cheap_id = result.cheapest.offer_id if result.cheapest else None
+    fast_id = result.fastest.offer_id if result.fastest else None
+    best_id = result.best_overall.offer_id if result.best_overall else None
+
+    def _labels_for(offer: FlightOffer) -> list[str]:
+        tags: list[str] = []
+        if offer.offer_id == cheap_id:
+            tags.append("cheapest")
+        if offer.offer_id == fast_id:
+            tags.append("fastest")
+        if offer.offer_id == best_id:
+            tags.append("best_overall")
+        return tags
+
+    # Guarantee cheapest, fastest, and best_overall from the COMPLETE eligible pool
+    # are never dropped by display truncation (`offers[:limit]`).
+    selected: list[FlightOffer] = list(result.offers[:limit])
+    seen_ids = {o.offer_id for o in selected}
+    for pinned in (result.cheapest, result.fastest, result.best_overall):
+        if pinned is not None and pinned.offer_id not in seen_ids:
+            selected.append(pinned)
+            seen_ids.add(pinned.offer_id)
+
+    def _short_pin(offer: FlightOffer | None) -> str | None:
+        if offer is None:
+            return None
+        fno = offer.flight_numbers[0] if offer.flight_numbers else offer.offer_id
+        return f"{offer.airline} ({fno}) — {offer.currency} {offer.price:,.2f}, {_fmt_duration(offer.total_duration_minutes)}"
+
+    full_offers = [{**_summarize_offer(o), "labels": _labels_for(o)} for o in selected]
+    compact_criteria = {
+        k: v
+        for k, v in {
+            "origin": result.request.origin,
+            "destination": result.request.destination,
+            "departure_date": result.request.departure_date.isoformat(),
+            "return_date": result.request.return_date.isoformat() if result.request.return_date else None,
+            "trip_type": result.request.trip_type.value if result.request.trip_type else "one_way",
+            "adults": result.request.adults,
+            "children": result.request.children or None,
+            "cabin_class": result.request.cabin_class.value,
+            "max_stops": result.request.max_stops,
+            "max_budget": result.request.max_budget,
+            "currency": result.request.currency,
+            "dep_from": result.request.departure_time_from,
+            "dep_to": result.request.departure_time_to,
+            "sort_by": result.request.sort_by.value,
+        }.items()
+        if v is not None
+    }
+
+    llm_payload = {
+        "status": "ok" if result.offers else "no_matches",
+        "mode": "live",
+        "is_return_leg": result.is_return_leg,
+        "resolved": f"{','.join(result.resolved_origin.codes)} -> {','.join(result.resolved_destination.codes)}",
+        "active_criteria": compact_criteria,
+        "ranking_guardrails": {
+            "cheapest": _short_pin(result.cheapest),
+            "fastest": _short_pin(result.fastest),
+            "best_overall": _short_pin(result.best_overall),
+        },
+        "matching_count": len(result.offers),
+        "offers": [_compact_offer_for_llm(o, _labels_for(o)) for o in selected],
+        "empty_reason": result.empty_reason,
+        "cache_hit": result.cache_hit,
+        "market_note": "Matching offers returned by Google Flights, not the entire market.",
+    }
+    return llm_payload, full_offers
+
+
+def _parse_selection(selection: Any) -> int | str:
+    if isinstance(selection, int):
+        return selection
+    text = str(selection or "").strip()
+    if text.isdigit():
+        return int(text)
+    return text
+
+
+def _clean_assistant_message_dict(message: Any) -> dict[str, Any]:
+    """Serialize assistant tool-call message while preserving provider extensions (e.g. Gemini `extra_content`)."""
+    raw = message.model_dump(exclude_none=True)
+    cleaned: dict[str, Any] = dict(raw)
+    cleaned["role"] = "assistant"
+    if raw.get("tool_calls"):
+        tool_calls_out: list[dict[str, Any]] = []
+        for tc in raw["tool_calls"]:
+            tc_entry = dict(tc)
+            tc_entry["id"] = tc["id"]
+            tc_entry["type"] = tc.get("type", "function")
+            tc_entry["function"] = {
+                "name": tc["function"]["name"],
+                "arguments": tc["function"].get("arguments", "{}"),
+            }
+            tool_calls_out.append(tc_entry)
+        cleaned["tool_calls"] = tool_calls_out
+    return cleaned
+
+
+def _format_pydantic_error(exc: PydanticValidationError) -> str:
+    parts: list[str] = []
+    for err in exc.errors()[:3]:
+        loc = ".".join(str(x) for x in err.get("loc", ()))
+        msg = err.get("msg", "Invalid value")
+        parts.append(f"{loc}: {msg}" if loc else msg)
+    return "; ".join(parts)
+
+
+_FENCE_RE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.IGNORECASE)
+_TRAILING_COMMA_RE = re.compile(r",\s*([}\]])")
+
+
+def _parse_tool_arguments(raw_args: str | None) -> tuple[dict[str, Any] | None, str | None]:
+    """Parse tool-call JSON with bounded, non-eval repair for common small-model formatting quirks."""
+    if not raw_args or not raw_args.strip():
+        return {}, None
+
+    candidate = raw_args.strip()
+    attempts = [candidate]
+
+    # Repair 1: Strip markdown code fences
+    unfenced = _FENCE_RE.sub("", candidate).strip()
+    if unfenced != candidate:
+        attempts.append(unfenced)
+
+    # Repair 2: Extract first balanced {...} block if wrapped in prose
+    brace_start = unfenced.find("{")
+    brace_end = unfenced.rfind("}")
+    if brace_start != -1 and brace_end > brace_start:
+        sliced = unfenced[brace_start : brace_end + 1]
+        attempts.append(sliced)
+        # Repair 3: Strip trailing commas before closing } or ]
+        no_trailing = _TRAILING_COMMA_RE.sub(r"\1", sliced)
+        if no_trailing != sliced:
+            attempts.append(no_trailing)
+    else:
+        no_trailing = _TRAILING_COMMA_RE.sub(r"\1", unfenced)
+        if no_trailing != unfenced:
+            attempts.append(no_trailing)
+
+    last_err = "Invalid JSON"
+    for item in attempts:
+        try:
+            parsed = json.loads(item)
+        except json.JSONDecodeError as exc:
+            last_err = exc.msg
+            continue
+        if isinstance(parsed, dict):
+            return parsed, None
+        last_err = "Tool arguments must be a JSON object."
+
+    return None, f"Invalid JSON tool arguments: {last_err}"
+
+
+def _build_turn_messages(
+    history: list[dict[str, Any]],
+    *,
+    lang: str,
+    max_tail_messages: int = 12,
+    active_state_note: str | None = None,
+) -> list[dict[str, Any]]:
+    """Build compacted history + 1-line deterministic language & active-state notes."""
+    compacted = compact_history(history, max_tail_messages=max_tail_messages)
+    sys_msg = dict(compacted[0])
+    extra = f"\n\nCurrent turn language: {language_instruction(lang)}"
+    if active_state_note:
+        extra += f"\nActive session state: {active_state_note}"
+    sys_msg["content"] = f"{sys_msg['content']}{extra}"
+    return [sys_msg] + compacted[1:]
+
+
+def _active_state_summary(result: FlightSearchResult | None) -> str | None:
+    if result is None:
+        return None
+    req = result.request
+    dep = "/".join(result.resolved_origin.codes)
+    arr = "/".join(result.resolved_destination.codes)
+    pax = req.adults + req.children + req.infants_in_seat
+    parts = [
+        f"route={dep}->{arr}",
+        f"date={req.departure_date.isoformat()}",
+        f"pax={pax}",
+        f"cabin={req.cabin_class.value}",
+        f"currency={req.currency}",
+        f"matches={len(result.offers)}",
+    ]
+    if req.return_date:
+        parts.append(f"return={req.return_date.isoformat()}")
+    if req.max_stops is not None:
+        parts.append(f"max_stops={req.max_stops}")
+    if req.max_budget is not None:
+        parts.append(f"max_budget={req.max_budget}")
+    if result.cheapest:
+        fno = result.cheapest.flight_numbers[0] if result.cheapest.flight_numbers else ""
+        parts.append(f"cheapest={result.cheapest.airline} {fno} {result.cheapest.currency} {result.cheapest.price:,.0f}")
+    if result.fastest:
+        fno = result.fastest.flight_numbers[0] if result.fastest.flight_numbers else ""
+        parts.append(f"fastest={result.fastest.airline} {fno} {_fmt_duration(result.fastest.total_duration_minutes)}")
+    return "; ".join(parts) + " (prices are TOTAL fares for all passengers — do NOT multiply)."
+
+
+class VoiceSession:
+    """Isolated per-conversation session connecting Gemini/Ollama tool-calling to GlobalFlightSearchEngine."""
+
+    def __init__(
+        self,
+        caller_phone: str = "",
+        *,
+        session_id: str | None = None,
+        engine: GlobalFlightSearchEngine | None = None,
+        handoff_store: BookingHandoffStore | None = None,
+        router: LLMRouter | None = None,
+        public_base_url: str = DEFAULT_PUBLIC_BASE_URL,
+        mode: str | None = None,
+        response_format: str | None = None,
+        max_history_messages: int = 12,
+        enable_fast_path: bool = True,
+        enable_deterministic_replies: bool = True,
+    ) -> None:
+        today = datetime.now().strftime("%Y-%m-%d")
+        self.caller_phone = caller_phone
+        self.session_id = (session_id or f"sess_{uuid.uuid4().hex[:12]}").strip()
+        self.mode = (mode or get_flight_search_mode()).strip().lower()
+        if self.mode not in ("live", "mock"):
+            self.mode = "live"
+
+        self.response_format = (response_format or get_response_format()).strip().lower()
+        if self.response_format not in ("chat", "voice"):
+            self.response_format = "chat"
+
+        self.engine = engine or GlobalFlightSearchEngine()
+        self.handoff_store = handoff_store or BookingHandoffStore()
+        self.router = router or LLMRouter()
+        self.public_base_url = public_base_url.rstrip("/")
+        self.max_history_messages = max(4, int(max_history_messages))
+        self.enable_fast_path = enable_fast_path
+        self.enable_deterministic_replies = enable_deterministic_replies
+        self.last_search_results: list[dict[str, Any]] = []
+        self.last_turn_metrics: dict[str, Any] = {}
+
+        mode_label = (
+            "LIVE Google Flights via SerpApi"
+            if self.mode == "live"
+            else "MOCK TESTING ONLY (local SQLite — state clearly that results are simulated)"
+        )
+        style_rule = (
+            "Voice mode: write 1-3 short plain spoken sentences. NO Markdown, NO asterisks, NO bullet lists, NO backticks."
+            if self.response_format == "voice"
+            else "Chat mode: keep answers concise, scannable, and direct."
+        )
+        self.messages: list[dict[str, Any]] = [
+            {
+                "role": "system",
+                "content": SYSTEM_PROMPT.format(
+                    today=today, mode_label=mode_label, style_rule=style_rule
+                ),
+            }
+        ]
+
+    @property
+    def active_tools(self) -> list[dict[str, Any]]:
+        return LIVE_TOOLS if self.mode == "live" else MOCK_TOOLS
+
+    def _finalize_reply(self, text: str) -> str:
+        reply = (text or "").strip()
+        if self.response_format == "voice":
+            return format_for_voice(reply)
+        return reply
+
+    def _serialize_booking_result(
+        self,
+        booking: BookingOptionsResult,
+        *,
+        route_label: str,
+        limit: int = 5,
+    ) -> dict[str, Any]:
+        partner_entries: list[dict[str, Any]] = []
+        for opt in booking.booking_options[:limit]:
+            entry: dict[str, Any] = {
+                "book_with": opt.book_with,
+                "is_airline": opt.is_airline,
+                "separate_tickets": opt.separate_tickets,
+                "price": opt.price,
+                "currency": opt.currency,
+                "baggage_prices": opt.baggage_prices,
+                "extensions": opt.extensions,
+                "link_kind": "unavailable",
+                "url": None,
+                "request_method": None,
+                "requires_post_form": False,
+                "expires_in_seconds": None,
+            }
+            if opt.booking_request is not None:
+                entry["request_method"] = opt.booking_request.method
+                if opt.booking_request.method == "GET":
+                    entry["link_kind"] = "direct_get_url"
+                    entry["url"] = opt.booking_request.url
+                else:
+                    rec = self.handoff_store.create(
+                        owner_session_id=self.session_id,
+                        option=opt,
+                        request_spec=opt.booking_request,
+                        route_label=route_label,
+                        fallback_search_url=booking.fallback_search_url,
+                    )
+                    entry["link_kind"] = "secure_handoff_interstitial"
+                    entry["url"] = f"{self.public_base_url}/book/{rec.handoff_id}"
+                    entry["requires_post_form"] = True
+                    entry["expires_in_seconds"] = self.handoff_store.ttl_seconds
+                    entry["post_form_ready"] = bool(rec.exact_form_fields)
+            elif opt.leg_booking_requests:
+                leg_links: dict[str, Any] = {}
+                for leg_name, spec in opt.leg_booking_requests.items():
+                    if spec.method == "GET":
+                        leg_links[leg_name] = {
+                            "link_kind": "direct_get_url",
+                            "url": spec.url,
+                            "request_method": "GET",
+                        }
+                    else:
+                        rec = self.handoff_store.create(
+                            owner_session_id=self.session_id,
+                            option=opt,
+                            request_spec=spec,
+                            route_label=f"{route_label} ({leg_name})",
+                            fallback_search_url=booking.fallback_search_url,
+                        )
+                        leg_links[leg_name] = {
+                            "link_kind": "secure_handoff_interstitial",
+                            "url": f"{self.public_base_url}/book/{rec.handoff_id}",
+                            "request_method": "POST",
+                            "expires_in_seconds": self.handoff_store.ttl_seconds,
+                            "post_form_ready": bool(rec.exact_form_fields),
+                        }
+                entry["link_kind"] = "separate_ticket_links"
+                entry["leg_links"] = leg_links
+
+            partner_entries.append(entry)
+
+        fare_change_summary: str | None = None
+        if booking.price_changed and booking.original_price is not None and booking.latest_price is not None:
+            direction = "decreased" if (booking.price_difference or 0) < 0 else "increased"
+            fare_change_summary = (
+                f"Fare {direction} by {booking.currency} {abs(booking.price_difference or 0):,.2f} "
+                f"(from {booking.currency} {booking.original_price:,.2f} to "
+                f"{booking.currency} {booking.latest_price:,.2f})."
+            )
+
+        # Also compact booking partner payloads slightly for 4096-ctx local models
+        return {
+            "status": "ok" if booking.direct_booking_available else "no_direct_link",
+            "mode": "live",
+            "offer_id": booking.offer_id,
+            "itinerary_verified": booking.itinerary_verified,
+            "direct_booking_available": booking.direct_booking_available,
+            "original_price": booking.original_price,
+            "latest_price": booking.latest_price,
+            "price_basis": booking.price_basis.value,
+            "passenger_count": booking.passenger_count,
+            "price_changed": booking.price_changed,
+            "price_difference": booking.price_difference,
+            "fare_change_summary": fare_change_summary,
+            "currency": booking.currency,
+            "verified_partner_options": [
+                {k: v for k, v in pe.items() if v not in (None, [], False) or k in ("book_with", "is_airline", "price", "url", "link_kind")}
+                for pe in partner_entries
+            ],
+            "fallback_search_url": booking.fallback_search_url,
+            "fallback_notice": (
+                "Google Flights search URL is a fallback only, NOT a direct airline booking link."
+                if booking.fallback_search_url
+                else None
+            ),
+            "unavailable_reason": booking.unavailable_reason,
+            "cache_hit": booking.cache_hit,
+        }
+
+    def _handle_engine_exception(self, exc: BaseException) -> dict[str, Any]:
+        if isinstance(exc, AmbiguousLocationError):
+            return {
+                "status": "needs_clarification",
+                "error_code": exc.code,
+                "query": exc.query,
+                "clarification_question": exc.clarification_question,
+                "candidates": exc.candidates,
+            }
+        if isinstance(exc, AirportResolutionError):
+            return {
+                "status": "invalid_request",
+                "error_code": exc.code,
+                "message": exc.message,
+                "suggestions": exc.details.get("suggestions", []),
+            }
+        if isinstance(exc, ValidationError):
+            return {
+                "status": "invalid_request",
+                "error_code": exc.code,
+                "message": exc.message,
+                "missing_fields": exc.details.get("missing_fields", []),
+            }
+        if isinstance(exc, PydanticValidationError):
+            return {
+                "status": "invalid_request",
+                "error_code": "validation_error",
+                "message": _format_pydantic_error(exc),
+            }
+        if isinstance(exc, FlightEngineError):
+            return {
+                "status": "provider_error",
+                "error_code": exc.code,
+                "message": exc.message,
+            }
+        secrets_to_hide = (os.getenv("SERPAPI_API_KEY", ""), os.getenv("LLM_API_KEY", ""))
+        return {
+            "status": "error",
+            "error_code": "unexpected_error",
+            "message": redact_secrets(str(exc), secrets_to_hide),
+        }
+
+    def _execute_mock_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        if name == "search_mock_flights":
+            res = search_flights(
+                origin=arguments["origin"],
+                dest=arguments["dest"],
+                date=arguments["date"],
+                time_window=arguments.get("time_window"),
+                nonstop_only=bool(arguments.get("nonstop_only", False)),
+                origin_airport=arguments.get("origin_airport"),
+                sort_by=arguments.get("sort_by", "price"),
+            )
+            res["mode"] = "mock_testing_only"
+            self.last_search_results = res.get("flights", [])
+            return res
+        if name == "book_mock_flight":
+            phone = (arguments.get("phone") or self.caller_phone).strip()
+            res = book_flight(
+                flight_id=arguments["flight_id"],
+                passenger_name=arguments["passenger_name"],
+                passengers=int(arguments["passengers"]),
+                phone=phone,
+            )
+            res["mode"] = "mock_testing_only"
+            if res.get("success") and phone:
+                res["sms"] = send_booking_sms(phone, res)
+            return res
+        if name == "send_options_sms":
+            phone = (arguments.get("phone") or self.caller_phone).strip()
+            if not phone:
+                return {"sent": False, "error": "No phone number provided."}
+            selected = self.last_search_results
+            wanted_ids = arguments.get("flight_ids")
+            if wanted_ids:
+                wanted = {fid.strip().upper() for fid in wanted_ids}
+                selected = [
+                    f for f in self.last_search_results if str(f.get("flight_id", "")).upper() in wanted
+                ]
+            return send_options_sms(phone, selected)
+        if name == "get_live_flight_status":
+            return get_live_flight_status(flight_number=arguments["flight_number"])
+        return {"status": "error", "message": f"Unknown tool in mock mode: {name}"}
+
+    def _apply_search_guards(
+        self,
+        raw_args: dict[str, Any],
+        *,
+        user_text: str | None,
+        lang: str,
+    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        """Deterministically coerce args and block assumed/missing departure dates BEFORE API calls."""
+        args = coerce_search_args(raw_args)
+        user_sess = self.engine.sessions.get_or_create(self.session_id)
+        existing_date = user_sess.partial_criteria.get("departure_date")
+
+        if user_text is not None:
+            has_cue = has_explicit_date_cue(user_text)
+            if not has_cue:
+                if existing_date is None:
+                    # NEVER allow the model to fabricate/default a missing departure date!
+                    return None, {
+                        "status": "needs_date",
+                        "error_code": "missing_departure_date",
+                        "message": format_missing_date_prompt(lang),
+                    }
+                # Preserve existing saved date; drop any hallucinated date overwrite.
+                args.pop("departure_date", None)
+            else:
+                rel = resolve_explicit_relative_date(user_text)
+                if rel and "departure_date" not in args:
+                    args["departure_date"] = rel
+
+        # If caller explicitly passed `departure_date` as empty string, treat as missing.
+        if "departure_date" in args and not str(args["departure_date"]).strip():
+            args.pop("departure_date", None)
+            if existing_date is None:
+                return None, {
+                    "status": "needs_date",
+                    "error_code": "missing_departure_date",
+                    "message": format_missing_date_prompt(lang),
+                }
+
+        # Prevent 4B model from mangling city names into wrong 3-letter codes (e.g. Mumbai->MUM, Reykjavik->REY).
+        if user_text is not None:
+            for field_name in ("origin", "destination"):
+                raw_loc = args.get(field_name)
+                if isinstance(raw_loc, str):
+                    recovered = recover_user_city_from_text(
+                        user_text, raw_loc, self.engine.airports, role=field_name
+                    )
+                    if recovered:
+                        args[field_name] = recovered
+            # Enforce strict budget preservation: never let the model silently clear, raise, lower, or invent max_budget.
+            budget_pref = extract_budget_preference(user_text)
+            if budget_pref is not None:
+                b_action, b_val = budget_pref
+                if b_action == "set" and b_val is not None:
+                    args["max_budget"] = b_val
+                    if args.get("clear_fields"):
+                        args["clear_fields"] = [f for f in args["clear_fields"] if f != "max_budget"]
+                elif b_action == "clear":
+                    args.pop("max_budget", None)
+                    cleared = list(args.get("clear_fields") or [])
+                    if "max_budget" not in cleared:
+                        cleared.append("max_budget")
+                    args["clear_fields"] = cleared
+            else:
+                args.pop("max_budget", None)
+                if args.get("clear_fields"):
+                    args["clear_fields"] = [f for f in args["clear_fields"] if f != "max_budget"]
+            if "adults" not in args:
+                exp_adults = extract_explicit_adults(user_text)
+                if exp_adults is not None:
+                    args["adults"] = exp_adults
+            # Enforce exact stop-preference semantics (never let 'connecting ok' turn into max_stops=1).
+            stop_pref = extract_stop_preference(user_text)
+            if stop_pref is not None:
+                action, val = stop_pref
+                if action == "clear":
+                    args.pop("max_stops", None)
+                    cleared = list(args.get("clear_fields") or [])
+                    if "max_stops" not in cleared:
+                        cleared.append("max_stops")
+                    args["clear_fields"] = cleared
+                elif action == "set":
+                    args["max_stops"] = val
+                    if args.get("clear_fields"):
+                        args["clear_fields"] = [f for f in args["clear_fields"] if f != "max_stops"]
+
+        return args, None
+
+    def _deterministic_render_for_tool(
+        self,
+        fn_name: str,
+        result_payload: dict[str, Any],
+        *,
+        lang: str,
+    ) -> str | None:
+        if not self.enable_deterministic_replies or self.mode != "live":
+            return None
+        voice = self.response_format == "voice"
+        status = result_payload.get("status")
+        if fn_name in ("search_live_flights", "select_return_flights"):
+            if status == "needs_date":
+                return result_payload.get("message") or format_missing_date_prompt(lang)
+            if status == "needs_clarification":
+                return result_payload.get("clarification_question")
+            if status in ("ok", "no_matches"):
+                sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+                if sr is not None:
+                    return format_deterministic_search_reply(sr, lang=lang, voice=voice)
+        if fn_name == "get_booking_options":
+            if status in ("ok", "no_direct_link", "provider_error", "invalid_request", "error"):
+                user_sess = self.engine.sessions.get_or_create(self.session_id)
+                offer = user_sess.selected_offer
+                label = (
+                    f"{offer.airline} ({offer.flight_numbers[0]})"
+                    if (offer and offer.flight_numbers)
+                    else (offer.airline if offer else "selected flight")
+                )
+                return format_deterministic_booking_reply(
+                    result_payload, offer_label=label, lang=lang, voice=voice
+                )
+        return None
+
+    def execute_tool(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        *,
+        user_text: str | None = None,
+    ) -> dict[str, Any]:
+        if self.mode == "mock":
+            return self._execute_mock_tool(name, arguments)
+        if not is_allowed_live_tool(name):
+            return {"status": "error", "error_code": "disallowed_tool", "message": f"Unknown tool: {name}"}
+        lang = detect_user_language(user_text or "")
+        try:
+            if name == "search_live_flights":
+                guarded, err_payload = self._apply_search_guards(arguments, user_text=user_text, lang=lang)
+                if err_payload is not None:
+                    return err_payload
+                updates = {k: v for k, v in (guarded or {}).items() if v is not None}
+                if "sort_by" in updates:
+                    updates["sort_by"] = SortBy(updates["sort_by"])
+                result = self.engine.search_in_session(self.session_id, **updates)
+                payload, full_offers = _serialize_search_result(result)
+                self.last_search_results = full_offers
+                return payload
+            if name == "select_return_flights":
+                user_sess = self.engine.sessions.get_or_create(self.session_id)
+                outbound = user_sess.select_offer(_parse_selection(arguments.get("selection")))
+                if not user_sess.current_request:
+                    raise ValidationError("No active round-trip search found in this session.")
+                ret_result = self.engine.select_outbound_and_search_return(
+                    user_sess.current_request, outbound
+                )
+                user_sess.selected_outbound = outbound
+                user_sess.last_search_result = ret_result
+                user_sess.selected_offer = None
+                user_sess.last_booking_options = None
+                payload, full_offers = _serialize_search_result(ret_result)
+                self.last_search_results = full_offers
+                return payload
+            if name == "get_booking_options":
+                user_sess = self.engine.sessions.get_or_create(self.session_id)
+                bk = self.engine.get_session_booking_options(
+                    self.session_id, _parse_selection(arguments.get("selection"))
+                )
+                offer = user_sess.selected_offer
+                route_label = (
+                    f"{offer.origin_airport} -> {offer.destination_airport}"
+                    if offer
+                    else "Selected Flight"
+                )
+                return self._serialize_booking_result(bk, route_label=route_label)
+            if name == "reset_flight_search":
+                self.engine.sessions.get_or_create(self.session_id).reset()
+                self.last_search_results = []
+                return {"status": "ok", "message": "Flight search session cleared."}
+            if name == "get_live_flight_status":
+                return get_live_flight_status(flight_number=arguments["flight_number"])
+            return {"status": "error", "message": f"Unknown tool: {name}"}
+        except (FlightEngineError, PydanticValidationError, ValueError) as exc:
+            return self._handle_engine_exception(exc)
+        except Exception as exc:
+            return self._handle_engine_exception(exc)
+
+    async def aexecute_tool(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        *,
+        user_text: str | None = None,
+    ) -> dict[str, Any]:
+        if self.mode == "mock":
+            return self._execute_mock_tool(name, arguments)
+        if not is_allowed_live_tool(name):
+            return {"status": "error", "error_code": "disallowed_tool", "message": f"Unknown tool: {name}"}
+        lang = detect_user_language(user_text or "")
+        try:
+            if name == "search_live_flights":
+                guarded, err_payload = self._apply_search_guards(arguments, user_text=user_text, lang=lang)
+                if err_payload is not None:
+                    return err_payload
+                updates = {k: v for k, v in (guarded or {}).items() if v is not None}
+                if "sort_by" in updates:
+                    updates["sort_by"] = SortBy(updates["sort_by"])
+                result = await self.engine.asearch_in_session(self.session_id, **updates)
+                payload, full_offers = _serialize_search_result(result)
+                self.last_search_results = full_offers
+                return payload
+            if name == "select_return_flights":
+                user_sess = self.engine.sessions.get_or_create(self.session_id)
+                outbound = user_sess.select_offer(_parse_selection(arguments.get("selection")))
+                if not user_sess.current_request:
+                    raise ValidationError("No active round-trip search found in this session.")
+                ret_result = await self.engine.aselect_outbound_and_search_return(
+                    user_sess.current_request, outbound
+                )
+                user_sess.selected_outbound = outbound
+                user_sess.last_search_result = ret_result
+                user_sess.selected_offer = None
+                user_sess.last_booking_options = None
+                payload, full_offers = _serialize_search_result(ret_result)
+                self.last_search_results = full_offers
+                return payload
+            if name == "get_booking_options":
+                user_sess = self.engine.sessions.get_or_create(self.session_id)
+                bk = await self.engine.aget_session_booking_options(
+                    self.session_id, _parse_selection(arguments.get("selection"))
+                )
+                offer = user_sess.selected_offer
+                route_label = (
+                    f"{offer.origin_airport} -> {offer.destination_airport}"
+                    if offer
+                    else "Selected Flight"
+                )
+                return self._serialize_booking_result(bk, route_label=route_label)
+            if name == "reset_flight_search":
+                self.engine.sessions.get_or_create(self.session_id).reset()
+                self.last_search_results = []
+                return {"status": "ok", "message": "Flight search session cleared."}
+            if name == "get_live_flight_status":
+                return get_live_flight_status(flight_number=arguments["flight_number"])
+            return {"status": "error", "message": f"Unknown tool: {name}"}
+        except (FlightEngineError, PydanticValidationError, ValueError) as exc:
+            return self._handle_engine_exception(exc)
+        except Exception as exc:
+            return self._handle_engine_exception(exc)
+
+    def _resolve_deterministic_intent(
+        self, user_text: str, lang: str
+    ) -> tuple[str, dict[str, Any]] | None:
+        """Identify unambiguous booking, origin-change, or stop-preference updates on an active session."""
+        if not self.enable_fast_path or self.mode != "live":
+            return None
+        user_sess = self.engine.sessions.get_or_create(self.session_id)
+        sr = user_sess.last_search_result
+        if sr is None or not sr.offers:
+            return None
+
+        # A. Deterministic booking-intent routing (prevents wrong search_live_flights calls).
+        selection = extract_booking_selection(user_text, sr, user_sess.selected_offer)
+        if selection is not None:
+            return ("get_booking_options", {"selection": selection})
+
+        # B. Deterministic compound preference update (atomic multi-field change:
+        #    e.g. "2 adults ke liye under 16000 kar do", "change origin to Mumbai",
+        #    "business class nonstop morning in USD", "connecting flights are fine").
+        compound = extract_compound_updates(user_text)
+        if compound:
+            return ("search_live_flights", compound)
+
+        # C. Deterministic stop-preference update when utterance does not introduce a new route/date.
+        if not has_explicit_date_cue(user_text) and len((user_text or "").strip()) <= 90:
+            stop_pref = extract_stop_preference(user_text)
+            if stop_pref is not None:
+                action, val = stop_pref
+                if action == "clear":
+                    return ("search_live_flights", {"clear_fields": ["max_stops"]})
+                return ("search_live_flights", {"max_stops": val})
+        return None
+
+    def _finish_deterministic_route(
+        self,
+        fn_name: str,
+        result_payload: dict[str, Any],
+        *,
+        user_text: str,
+        lang: str,
+        t0: float,
+    ) -> str:
+        reply = self._deterministic_render_for_tool(fn_name, result_payload, lang=lang)
+        if reply is None:
+            reply = result_payload.get("message") or result_payload.get("clarification_question") or "Request could not be completed."
+        self.messages.append({"role": "user", "content": user_text})
+        self.messages.append({"role": "assistant", "content": reply})
+        ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        self.last_turn_metrics = {
+            "provider": "deterministic_route",
+            "model": None,
+            "fallback_used": False,
+            "fast_path": True,
+            "deterministic_render": True,
+            "language": lang,
+            "tool_calls": 1,
+            "ttft_ms": ms,
+            "total_ms": ms,
+        }
+        return reply
+
+    def _try_fast_path(self, user_text: str, lang: str) -> str | None:
+        if not self.enable_fast_path or self.mode != "live":
+            return None
+        user_sess = self.engine.sessions.get_or_create(self.session_id)
+        return try_fast_followup_reply(
+            user_text,
+            user_sess.last_search_result,
+            lang=lang,
+            voice=(self.response_format == "voice"),
+        )
+
+    def chat(self, user_text: str, client: OpenAI | None = None, max_tool_rounds: int = 5) -> str:
+        """Process one user turn synchronously with fast-path, language control, and provider routing."""
+        t0 = time.perf_counter()
+        lang = detect_user_language(user_text)
+
+        fast_reply = self._try_fast_path(user_text, lang)
+        if fast_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": fast_reply})
+            self.last_turn_metrics = {
+                "provider": "fast_path",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "language": lang,
+                "tool_calls": 0,
+                "total_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                "ttft_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            }
+            return fast_reply
+
+        det_intent = self._resolve_deterministic_intent(user_text, lang)
+        if det_intent is not None:
+            fn_name, fn_args = det_intent
+            payload = self.execute_tool(fn_name, fn_args, user_text=user_text)
+            return self._finish_deterministic_route(
+                fn_name, payload, user_text=user_text, lang=lang, t0=t0
+            )
+
+        checkpoint = len(self.messages)
+        self.messages.append({"role": "user", "content": user_text})
+        tool_count = 0
+        used_provider = "explicit"
+        used_model: str | None = None
+        fallback_used = False
+        seen_tool_calls: set[str] = set()
+
+        try:
+            for _ in range(max_tool_rounds):
+                sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+                req_messages = _build_turn_messages(
+                    self.messages,
+                    lang=lang,
+                    max_tail_messages=self.max_history_messages,
+                    active_state_note=_active_state_summary(sr),
+                )
+                if client is not None:
+                    response = client.chat.completions.create(
+                        model=get_model_name(),
+                        messages=req_messages,
+                        tools=self.active_tools,
+                        tool_choice="auto",
+                        temperature=0.2,
+                    )
+                    used_model = get_model_name()
+                else:
+                    response, ep, fell_back = self.router.complete_sync(
+                        messages=req_messages, tools=self.active_tools, temperature=0.2
+                    )
+                    used_provider = ep.name
+                    used_model = ep.model
+                    fallback_used = fallback_used or fell_back
+
+                message = response.choices[0].message
+                if not message.tool_calls:
+                    reply = self._finalize_reply(message.content or "")
+                    self.messages.append({"role": "assistant", "content": reply})
+                    total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self.last_turn_metrics = {
+                        "provider": used_provider,
+                        "model": used_model,
+                        "fallback_used": fallback_used,
+                        "fast_path": False,
+                        "deterministic_render": False,
+                        "language": lang,
+                        "tool_calls": tool_count,
+                        "input_messages": len(req_messages),
+                        "total_ms": total_ms,
+                        "ttft_ms": total_ms,
+                    }
+                    return reply
+
+                self.messages.append(_clean_assistant_message_dict(message))
+                det_reply: str | None = None
+                for tool_call in message.tool_calls:
+                    tool_count += 1
+                    fn_name = tool_call.function.name
+                    args, parse_err = _parse_tool_arguments(tool_call.function.arguments)
+                    if parse_err is not None:
+                        result: dict[str, Any] = {
+                            "status": "invalid_tool_arguments",
+                            "message": parse_err,
+                        }
+                    else:
+                        sig = f"{fn_name}:{json.dumps(args or {}, sort_keys=True)}"
+                        if sig in seen_tool_calls:
+                            result = {"status": "duplicate_skipped", "message": "Identical tool call already executed this turn."}
+                        else:
+                            seen_tool_calls.add(sig)
+                            result = self.execute_tool(fn_name, args or {}, user_text=user_text)
+                            det_reply = self._deterministic_render_for_tool(fn_name, result, lang=lang)
+                    self.messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": json.dumps(result, ensure_ascii=False),
+                        }
+                    )
+                if det_reply is not None:
+                    self.messages.append({"role": "assistant", "content": det_reply})
+                    total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self.last_turn_metrics = {
+                        "provider": used_provider,
+                        "model": used_model,
+                        "fallback_used": fallback_used,
+                        "fast_path": False,
+                        "deterministic_render": True,
+                        "language": lang,
+                        "tool_calls": tool_count,
+                        "input_messages": len(req_messages),
+                        "total_ms": total_ms,
+                        "ttft_ms": total_ms,
+                    }
+                    return det_reply
+        except Exception:
+            del self.messages[checkpoint:]
+            raise
+
+        fallback = "Sorry, I had trouble completing that request. Could you repeat what you need?"
+        self.messages.append({"role": "assistant", "content": fallback})
+        return fallback
+
+    async def achat(
+        self,
+        user_text: str,
+        client: AsyncOpenAI | None = None,
+        max_tool_rounds: int = 5,
+    ) -> str:
+        """Process one user turn asynchronously with fast-path, language control, and provider routing."""
+        t0 = time.perf_counter()
+        lang = detect_user_language(user_text)
+
+        fast_reply = self._try_fast_path(user_text, lang)
+        if fast_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": fast_reply})
+            total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self.last_turn_metrics = {
+                "provider": "fast_path",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "deterministic_render": True,
+                "language": lang,
+                "tool_calls": 0,
+                "total_ms": total_ms,
+                "ttft_ms": total_ms,
+            }
+            return fast_reply
+
+        det_intent = self._resolve_deterministic_intent(user_text, lang)
+        if det_intent is not None:
+            fn_name, fn_args = det_intent
+            payload = await self.aexecute_tool(fn_name, fn_args, user_text=user_text)
+            return self._finish_deterministic_route(
+                fn_name, payload, user_text=user_text, lang=lang, t0=t0
+            )
+
+        checkpoint = len(self.messages)
+        self.messages.append({"role": "user", "content": user_text})
+        tool_count = 0
+        used_provider = "explicit"
+        used_model: str | None = None
+        fallback_used = False
+        seen_tool_calls: set[str] = set()
+
+        try:
+            for _ in range(max_tool_rounds):
+                sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+                req_messages = _build_turn_messages(
+                    self.messages,
+                    lang=lang,
+                    max_tail_messages=self.max_history_messages,
+                    active_state_note=_active_state_summary(sr),
+                )
+                if client is not None:
+                    response = await client.chat.completions.create(
+                        model=get_model_name(),
+                        messages=req_messages,
+                        tools=self.active_tools,
+                        tool_choice="auto",
+                        temperature=0.2,
+                    )
+                    used_model = get_model_name()
+                else:
+                    response, ep, fell_back = await self.router.complete_async(
+                        messages=req_messages, tools=self.active_tools, temperature=0.2
+                    )
+                    used_provider = ep.name
+                    used_model = ep.model
+                    fallback_used = fallback_used or fell_back
+
+                message = response.choices[0].message
+                if not message.tool_calls:
+                    reply = self._finalize_reply(message.content or "")
+                    self.messages.append({"role": "assistant", "content": reply})
+                    total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self.last_turn_metrics = {
+                        "provider": used_provider,
+                        "model": used_model,
+                        "fallback_used": fallback_used,
+                        "fast_path": False,
+                        "deterministic_render": False,
+                        "language": lang,
+                        "tool_calls": tool_count,
+                        "input_messages": len(req_messages),
+                        "total_ms": total_ms,
+                        "ttft_ms": total_ms,
+                    }
+                    return reply
+
+                self.messages.append(_clean_assistant_message_dict(message))
+                det_reply: str | None = None
+                for tool_call in message.tool_calls:
+                    tool_count += 1
+                    fn_name = tool_call.function.name
+                    args, parse_err = _parse_tool_arguments(tool_call.function.arguments)
+                    if parse_err is not None:
+                        result: dict[str, Any] = {
+                            "status": "invalid_tool_arguments",
+                            "message": parse_err,
+                        }
+                    else:
+                        sig = f"{fn_name}:{json.dumps(args or {}, sort_keys=True)}"
+                        if sig in seen_tool_calls:
+                            result = {"status": "duplicate_skipped", "message": "Identical tool call already executed this turn."}
+                        else:
+                            seen_tool_calls.add(sig)
+                            result = await self.aexecute_tool(fn_name, args or {}, user_text=user_text)
+                            det_reply = self._deterministic_render_for_tool(fn_name, result, lang=lang)
+                    self.messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": json.dumps(result, ensure_ascii=False),
+                        }
+                    )
+                if det_reply is not None:
+                    self.messages.append({"role": "assistant", "content": det_reply})
+                    total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self.last_turn_metrics = {
+                        "provider": used_provider,
+                        "model": used_model,
+                        "fallback_used": fallback_used,
+                        "fast_path": False,
+                        "deterministic_render": True,
+                        "language": lang,
+                        "tool_calls": tool_count,
+                        "input_messages": len(req_messages),
+                        "total_ms": total_ms,
+                        "ttft_ms": total_ms,
+                    }
+                    return det_reply
+        except Exception:
+            del self.messages[checkpoint:]
+            raise
+
+        fallback = "Sorry, I had trouble completing that request. Could you repeat what you need?"
+        self.messages.append({"role": "assistant", "content": fallback})
+        return fallback
+
+    async def achat_stream(
+        self,
+        user_text: str,
+        *,
+        max_tool_rounds: int = 5,
+    ) -> AsyncIterator[str]:
+        """Yield response text chunks as they arrive (with fast-path and tool-call support)."""
+        t0 = time.perf_counter()
+        lang = detect_user_language(user_text)
+
+        fast_reply = self._try_fast_path(user_text, lang)
+        if fast_reply is not None:
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": fast_reply})
+            ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self.last_turn_metrics = {
+                "provider": "fast_path",
+                "model": None,
+                "fallback_used": False,
+                "fast_path": True,
+                "deterministic_render": True,
+                "language": lang,
+                "tool_calls": 0,
+                "ttft_ms": ms,
+                "total_ms": ms,
+            }
+            yield fast_reply
+            return
+
+        det_intent = self._resolve_deterministic_intent(user_text, lang)
+        if det_intent is not None:
+            fn_name, fn_args = det_intent
+            payload = await self.aexecute_tool(fn_name, fn_args, user_text=user_text)
+            yield self._finish_deterministic_route(
+                fn_name, payload, user_text=user_text, lang=lang, t0=t0
+            )
+            return
+
+        checkpoint = len(self.messages)
+        self.messages.append({"role": "user", "content": user_text})
+        tool_count = 0
+        ttft_ms: float | None = None
+        used_provider = ""
+        used_model = ""
+        fallback_used = False
+        seen_tool_calls: set[str] = set()
+
+        try:
+            for _ in range(max_tool_rounds):
+                sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+                req_messages = _build_turn_messages(
+                    self.messages,
+                    lang=lang,
+                    max_tail_messages=self.max_history_messages,
+                    active_state_note=_active_state_summary(sr),
+                )
+                candidates = self.router.candidate_providers()
+                stream_obj = None
+                chosen_ep = None
+                last_err: BaseException | None = None
+
+                for idx, ep in enumerate(candidates):
+                    if not self.router._is_configured(ep):
+                        last_err = RuntimeError(f"{ep.name}: not configured")
+                        continue
+                    try:
+                        client = self.router.get_async_client(ep)
+                        kwargs: dict[str, Any] = {
+                            "model": ep.model,
+                            "messages": req_messages,
+                            "tools": self.active_tools,
+                            "tool_choice": "auto",
+                            "temperature": 0.2,
+                            "stream": True,
+                        }
+                        if ep.extra_body:
+                            kwargs["extra_body"] = ep.extra_body
+                        stream_obj = await client.chat.completions.create(**kwargs)
+                        chosen_ep = ep
+                        fallback_used = fallback_used or (idx > 0)
+                        break
+                    except Exception as exc:
+                        self.router._breaker.record_failure(ep.name)
+                        last_err = exc
+                        if self.router.mode != "auto":
+                            raise
+
+                if stream_obj is None or chosen_ep is None:
+                    raise last_err or RuntimeError("No AI provider available.")
+
+                used_provider = chosen_ep.name
+                used_model = chosen_ep.model
+
+                text_parts: list[str] = []
+                tool_calls_acc: dict[int, dict[str, Any]] = {}
+
+                async for chunk in stream_obj:
+                    choices = getattr(chunk, "choices", None) or []
+                    if not choices:
+                        continue
+                    delta = getattr(choices[0], "delta", None)
+                    if delta is None:
+                        continue
+
+                    delta_content = getattr(delta, "content", None)
+                    if delta_content:
+                        if ttft_ms is None:
+                            ttft_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                        out_chunk = (
+                            format_for_voice(delta_content)
+                            if self.response_format == "voice"
+                            else delta_content
+                        )
+                        text_parts.append(delta_content)
+                        if out_chunk:
+                            yield out_chunk
+
+                    delta_tcs = getattr(delta, "tool_calls", None) or []
+                    for dtc in delta_tcs:
+                        idx_tc = int(getattr(dtc, "index", 0) or 0)
+                        slot = tool_calls_acc.setdefault(
+                            idx_tc,
+                            {"id": "", "type": "function", "function": {"name": "", "arguments": ""}},
+                        )
+                        tc_dict = dtc.model_dump(exclude_none=True) if hasattr(dtc, "model_dump") else {}
+                        if tc_dict.get("id"):
+                            slot["id"] = tc_dict["id"]
+                        if tc_dict.get("type"):
+                            slot["type"] = tc_dict["type"]
+                        # Preserve provider extensions such as Gemini `extra_content.google.thought_signature`!
+                        if "extra_content" in tc_dict:
+                            slot["extra_content"] = tc_dict["extra_content"]
+                        fn_dict = tc_dict.get("function") or {}
+                        if fn_dict.get("name"):
+                            slot["function"]["name"] += fn_dict["name"]
+                        if fn_dict.get("arguments"):
+                            slot["function"]["arguments"] += fn_dict["arguments"]
+
+                self.router._breaker.record_success(chosen_ep.name)
+
+                if not tool_calls_acc:
+                    full_reply = self._finalize_reply("".join(text_parts))
+                    self.messages.append({"role": "assistant", "content": full_reply})
+                    total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self.last_turn_metrics = {
+                        "provider": used_provider,
+                        "model": used_model,
+                        "fallback_used": fallback_used,
+                        "fast_path": False,
+                        "language": lang,
+                        "tool_calls": tool_count,
+                        "input_messages": len(req_messages),
+                        "ttft_ms": ttft_ms if ttft_ms is not None else total_ms,
+                        "total_ms": total_ms,
+                    }
+                    return
+
+                ordered_tcs = [tool_calls_acc[k] for k in sorted(tool_calls_acc.keys())]
+                self.messages.append({"role": "assistant", "tool_calls": ordered_tcs})
+                det_reply: str | None = None
+                for tc in ordered_tcs:
+                    tool_count += 1
+                    fn_name = tc["function"]["name"]
+                    args, parse_err = _parse_tool_arguments(tc["function"]["arguments"])
+                    if parse_err is not None:
+                        result: dict[str, Any] = {
+                            "status": "invalid_tool_arguments",
+                            "message": parse_err,
+                        }
+                    else:
+                        sig = f"{fn_name}:{json.dumps(args or {}, sort_keys=True)}"
+                        if sig in seen_tool_calls:
+                            result = {"status": "duplicate_skipped", "message": "Identical tool call already executed this turn."}
+                        else:
+                            seen_tool_calls.add(sig)
+                            result = await self.aexecute_tool(fn_name, args or {}, user_text=user_text)
+                            det_reply = self._deterministic_render_for_tool(fn_name, result, lang=lang)
+                    self.messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tc["id"],
+                            "content": json.dumps(result, ensure_ascii=False),
+                        }
+                    )
+                if det_reply is not None:
+                    self.messages.append({"role": "assistant", "content": det_reply})
+                    total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                    self.last_turn_metrics = {
+                        "provider": used_provider,
+                        "model": used_model,
+                        "fallback_used": fallback_used,
+                        "fast_path": False,
+                        "deterministic_render": True,
+                        "language": lang,
+                        "tool_calls": tool_count,
+                        "input_messages": len(req_messages),
+                        "ttft_ms": total_ms,
+                        "total_ms": total_ms,
+                    }
+                    yield det_reply
+                    return
+        except Exception:
+            del self.messages[checkpoint:]
+            raise
+
+        fallback = "Sorry, I had trouble completing that request. Could you repeat what you need?"
+        self.messages.append({"role": "assistant", "content": fallback})
+        yield fallback

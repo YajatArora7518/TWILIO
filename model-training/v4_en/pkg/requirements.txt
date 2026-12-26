@@ -1,0 +1,10 @@
+# Pinned compatible QLoRA stack for external GPU runtimes (torch preinstalled on Colab/Kaggle)
+bitsandbytes>=0.45.3,<0.55.0
+transformers>=4.56.0
+peft>=0.15.2
+accelerate>=1.6.0
+safetensors>=0.5.3
+pyyaml>=6.0
+psutil>=6.0
+huggingface_hub>=0.30.0
+sentencepiece>=0.2.0

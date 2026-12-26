@@ -1,0 +1,28 @@
+# Phase F — Pipeline learnability diagnostic (48 contrastive pairs, 24 steps = 4 epochs over 48 rows).
+# NOT evidence of generalization — proves adapter learns contrastive clarify vs search!
+experiment_name: "diag_learnability_48"
+model_id: "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit"
+original_base_model: "Qwen/Qwen3-4B-Instruct-2507"
+datasets:
+  train: "datasets_v4_en/diagnostic_train.jsonl"
+  validation: "datasets_v4_en/diagnostic_unseen.jsonl"
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+training:
+  seed: 5001
+  compute_dtype: "auto"
+  max_seq_len: 3072
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-5
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  warmup_ratio: 0.15
+  max_steps: 24
+  save_steps: 12
+  turn_weights:
+    tool_call: 1.0
+    direct_no_tool: 1.5
+    post_tool_reply: 0.6

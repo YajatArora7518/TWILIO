@@ -1,0 +1,60 @@
+# Checkpoint C2 — Corrective QLoRA Pilot Config (Dataset v2, balanced 66/34 tool vs non-tool)
+model_id: "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit"
+original_base_model: "Qwen/Qwen3-4B-Instruct-2507"
+train_file: "datasets_v2/train/train.jsonl"
+val_file: "datasets_v2/validation/val.jsonl"
+
+quantization:
+  pre_quantized_4bit: true
+  quant_type: "nf4"
+  double_quant: true
+  compute_dtype: "bfloat16"
+
+lora:
+  r: 8
+  lora_alpha: 16
+  lora_dropout: 0.05
+  bias: "none"
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  seed: 2027
+  max_seq_len: 3072
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 4.0e-5
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  weight_decay: 0.01
+  optim: "paged_adamw_8bit"
+  gradient_checkpointing: true
+  assistant_only_loss: true
+
+pilot:
+  max_train_examples: 80
+  max_steps: 10
+  save_steps: 5
+  max_gpu_temp_c: 86
+  min_free_ram_gb: 0.45
+  output_dir: "checkpoints/c2_pilot"
+  adapter_dir: "adapters/c2_pilot"
+  report_path: "reports/c2_pilot_report.json"
+
+full:
+  epochs: 1
+  save_steps: 25
+  eval_steps: 25
+  early_stopping_patience: 3
+  max_gpu_temp_c: 86
+  min_free_ram_gb: 0.45
+  output_dir: "checkpoints/c2_full"
+  adapter_dir: "adapters/c2_full"
+  report_path: "reports/c2_full_report.json"
