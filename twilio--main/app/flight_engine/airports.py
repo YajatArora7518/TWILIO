@@ -65,6 +65,7 @@ METRO_GROUPS: dict[str, tuple[str, str, list[str]]] = {
     "blr": ("Bengaluru", "IN", ["BLR"]),
     "bengaluru": ("Bengaluru", "IN", ["BLR"]),
     "bangalore": ("Bengaluru", "IN", ["BLR"]),
+    "nagpur": ("Nagpur", "IN", ["NAG"]),
     "ccu": ("Kolkata", "IN", ["CCU"]),
     "kolkata": ("Kolkata", "IN", ["CCU"]),
     "calcutta": ("Kolkata", "IN", ["CCU"]),

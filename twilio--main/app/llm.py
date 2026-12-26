@@ -40,6 +40,7 @@ from app.flight_engine.guards import (
     format_deterministic_booking_reply,
     format_deterministic_search_reply,
     format_missing_date_prompt,
+    resolve_relative_date,
     has_booking_intent,
     has_explicit_date_cue,
     is_allowed_live_tool,
@@ -57,6 +58,7 @@ from app.llm_router import (
     VoiceStreamBuffer,
     classify_turn_intent,
     compact_history,
+    detect_pending_clarification,
     detect_user_language,
     format_for_voice,
     format_voice_chunk,
@@ -1504,18 +1506,41 @@ class VoiceSession:
                     selected_offer=us.selected_offer,
                     has_booking_handoff=bool(us.last_booking_options),
                 )
+                last_asst = next(
+                    (
+                        str(m.get("content") or "")
+                        for m in reversed(self.messages[:-1])
+                        if m.get("role") == "assistant" and m.get("content")
+                    ),
+                    "",
+                )
+                pending_slot = detect_pending_clarification(last_asst)
+                has_partial = bool(
+                    us.current_request
+                    and (
+                        us.current_request.origin
+                        or us.current_request.destination
+                        or us.current_request.departure_date
+                    )
+                )
                 intent = classify_turn_intent(
                     user_text,
                     has_active_results=bool(sr and sr.offers),
                     has_selected_offer=us.selected_offer is not None,
                     has_booking_handoff=bool(us.last_booking_options),
+                    last_assistant_text=last_asst,
+                    pending_slot=pending_slot,
+                    has_partial_request=has_partial,
                 )
                 turn_tools = None if intent in INTENTS_WITHOUT_TOOLS else self.active_tools
+                pending_note = f"\nPending clarification slot: {pending_slot}" if pending_slot else ""
+                rel_d = resolve_relative_date(user_text)
+                date_hint = f"\nResolved relative date (kal=tomorrow for flights): {rel_d.isoformat()}" if rel_d else ""
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=f"{state_note}\nDetected intent: {intent}",
+                    active_state_note=f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
                 )
                 if client is not None:
                     ckw: dict[str, Any] = {
@@ -1686,20 +1711,43 @@ class VoiceSession:
                     selected_offer=us.selected_offer,
                     has_booking_handoff=bool(us.last_booking_options),
                 )
+                last_asst = next(
+                    (
+                        str(m.get("content") or "")
+                        for m in reversed(self.messages[:-1])
+                        if m.get("role") == "assistant" and m.get("content")
+                    ),
+                    "",
+                )
+                pending_slot = detect_pending_clarification(last_asst)
+                has_partial = bool(
+                    us.current_request
+                    and (
+                        us.current_request.origin
+                        or us.current_request.destination
+                        or us.current_request.departure_date
+                    )
+                )
                 intent = classify_turn_intent(
                     user_text,
                     has_active_results=bool(sr and sr.offers),
                     has_selected_offer=us.selected_offer is not None,
                     has_booking_handoff=bool(us.last_booking_options),
+                    last_assistant_text=last_asst,
+                    pending_slot=pending_slot,
+                    has_partial_request=has_partial,
                 )
                 # Omit tool definitions for pure greetings/aviation Q&A/goodbyes/cancels ->
                 # 0 unintended tool calls + ~1,200 fewer prompt tokens on local Qwen3!
                 turn_tools = None if (round_idx == 0 and intent in INTENTS_WITHOUT_TOOLS) else self.active_tools
+                pending_note = f"\nPending clarification slot: {pending_slot}" if pending_slot else ""
+                rel_d = resolve_relative_date(user_text)
+                date_hint = f"\nResolved relative date (kal=tomorrow for flights): {rel_d.isoformat()}" if rel_d else ""
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=f"{state_note}\nDetected intent: {intent}",
+                    active_state_note=f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
                 )
                 candidates = self.router.candidate_providers()
                 stream_obj = None

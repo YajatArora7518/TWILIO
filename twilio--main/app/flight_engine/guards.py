@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -106,6 +106,45 @@ _ALLOWED_LIVE_TOOLS = frozenset(
         "get_live_flight_status",
     }
 )
+
+
+_WEEKDAYS = {
+    "monday": 0, "mon": 0, "tuesday": 1, "tue": 1, "wednesday": 2, "wed": 2,
+    "thursday": 3, "thu": 3, "friday": 4, "fri": 4, "saturday": 5, "sat": 5,
+    "sunday": 6, "sun": 6,
+}
+
+
+def resolve_relative_date(text: str, reference_date: date | None = None) -> date | None:
+    """Deterministically resolve common relative English/Hinglish dates with explicit reference date.
+
+    Handles today/aaj, tomorrow/kal, day after tomorrow/parso, and next Monday..Sunday
+    across month, year, and leap-year boundaries.
+    """
+    ref = reference_date or date.today()
+    low = (text or "").strip().lower()
+    if not low:
+        return None
+    if re.search(r"\b(?:day\s+after\s+tomorrow|parso)\b", low):
+        return ref + timedelta(days=2)
+    if re.search(r"\b(?:tomorrow|kal)\b", low):
+        return ref + timedelta(days=1)
+    if re.search(r"\b(?:today|aaj)\b", low):
+        return ref
+    m_next = re.search(r"\bnext\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|wed|thu|fri|sat|sun)\b", low)
+    if m_next:
+        target_wd = _WEEKDAYS[m_next.group(1)]
+        delta = (target_wd - ref.weekday()) % 7
+        if delta == 0:
+            delta = 7
+        return ref + timedelta(days=delta)
+    m_iso = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", low)
+    if m_iso:
+        try:
+            return date.fromisoformat(m_iso.group(1))
+        except ValueError:
+            return None
+    return None
 
 
 def has_explicit_date_cue(text: str) -> bool:
