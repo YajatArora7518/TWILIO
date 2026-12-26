@@ -252,48 +252,72 @@ def _mock_flight_status(flight_iata: str, db_path: Path = DB_PATH) -> dict[str, 
 
 
 def get_live_flight_status(flight_number: str, db_path: Path = DB_PATH) -> dict[str, Any]:
-    """Fetch live flight status from AviationStack, falling back to a realistic mock."""
+    """Fetch live flight status from AviationStack without silently substituting mock data."""
     flight_iata = _normalize_flight_iata(flight_number)
     api_key = os.getenv("AVIATIONSTACK_API_KEY", "").strip()
 
-    if api_key and flight_iata:
-        try:
-            params = urllib.parse.urlencode(
-                {"access_key": api_key, "flight_iata": flight_iata, "limit": 1}
-            )
-            url = f"http://api.aviationstack.com/v1/flights?{params}"
-            with urllib.request.urlopen(url, timeout=5) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
+    if not api_key:
+        return {
+            "flight_number": flight_iata,
+            "status": "unavailable",
+            "source": "unavailable",
+            "error": "Live flight status provider (AVIATIONSTACK_API_KEY) is not configured.",
+        }
 
-            data = payload.get("data") or []
-            if data:
-                item = data[0]
-                dep = item.get("departure") or {}
-                arr = item.get("arrival") or {}
-                delay = dep.get("delay") or 0
-                raw_status = (item.get("flight_status") or "scheduled").lower()
+    if not flight_iata:
+        return {
+            "flight_number": "",
+            "status": "invalid_request",
+            "source": "unavailable",
+            "error": "Flight number is required.",
+        }
 
-                if raw_status == "scheduled" and delay and int(delay) > 0:
-                    status = "delayed"
-                elif raw_status in {"scheduled", "active", "delayed", "landed"}:
-                    status = raw_status
-                else:
-                    status = "scheduled"
+    try:
+        params = urllib.parse.urlencode(
+            {"access_key": api_key, "flight_iata": flight_iata, "limit": 1}
+        )
+        url = f"http://api.aviationstack.com/v1/flights?{params}"
+        with urllib.request.urlopen(url, timeout=5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
 
-                return {
-                    "flight_number": (item.get("flight") or {}).get("iata") or flight_iata,
-                    "status": status,
-                    "departure_airport": dep.get("iata") or dep.get("airport"),
-                    "departure_terminal": dep.get("terminal"),
-                    "departure_gate": dep.get("gate"),
-                    "delay_minutes": int(delay) if delay else 0,
-                    "arrival_airport": arr.get("iata") or arr.get("airport"),
-                    "source": "aviationstack",
-                }
-        except Exception:
-            pass
+        data = payload.get("data") or []
+        if data:
+            item = data[0]
+            dep = item.get("departure") or {}
+            arr = item.get("arrival") or {}
+            delay = dep.get("delay") or 0
+            raw_status = (item.get("flight_status") or "scheduled").lower()
 
-    return _mock_flight_status(flight_iata, db_path=db_path)
+            if raw_status == "scheduled" and delay and int(delay) > 0:
+                status = "delayed"
+            elif raw_status in {"scheduled", "active", "delayed", "landed"}:
+                status = raw_status
+            else:
+                status = "scheduled"
+
+            return {
+                "flight_number": (item.get("flight") or {}).get("iata") or flight_iata,
+                "status": status,
+                "departure_airport": dep.get("iata") or dep.get("airport"),
+                "departure_terminal": dep.get("terminal"),
+                "departure_gate": dep.get("gate"),
+                "delay_minutes": int(delay) if delay else 0,
+                "arrival_airport": arr.get("iata") or arr.get("airport"),
+                "source": "aviationstack",
+            }
+        return {
+            "flight_number": flight_iata,
+            "status": "not_found",
+            "source": "aviationstack",
+            "error": f"No live status found for flight {flight_iata}.",
+        }
+    except Exception as exc:
+        return {
+            "flight_number": flight_iata,
+            "status": "error",
+            "source": "unavailable",
+            "error": f"Unable to reach live flight status provider: {type(exc).__name__}.",
+        }
 
 
 if __name__ == "__main__":

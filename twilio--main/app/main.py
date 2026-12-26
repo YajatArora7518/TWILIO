@@ -8,10 +8,24 @@ import uuid
 from contextlib import asynccontextmanager, closing, suppress
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, ValidationError as PydanticValidationError
 
+from app.flight_engine.exceptions import (
+    AirportResolutionError,
+    AmbiguousLocationError,
+    AuthenticationError,
+    BookingTokenError,
+    FlightEngineError,
+    NetworkError,
+    ProviderError,
+    QuotaExhaustedError,
+    RateLimitError,
+    RequestTimeoutError,
+    ValidationError,
+)
 from app.flight_engine.handoff import (
     DEFAULT_HANDOFF_DB_PATH,
     HANDOFF_SECURITY_HEADERS,
@@ -19,13 +33,15 @@ from app.flight_engine.handoff import (
     render_error_html,
     render_handoff_html,
 )
-from app.flight_engine.security import redact_secrets
+from app.flight_engine.live_board import BOOKING_HANDOFF_DISCLAIMER, LiveFlightBoard
+from app.flight_engine.models import CabinClass, FlightSearchRequest, SortBy, TripType
+from app.flight_engine.security import is_safe_http_url, redact_secrets
 from app.flight_engine.serpapi_monitor import SerpApiMonitor
 from app.flight_engine.service import GlobalFlightSearchEngine
 from app.llm import VoiceSession, get_flight_search_mode
 from app.llm_router import LLMRouter, get_response_format
 from app.seed import DB_PATH
-from app.sms import sms_log
+from app.sms import _send_sms, sms_log
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -33,6 +49,48 @@ flight_engine = GlobalFlightSearchEngine()
 handoff_store = BookingHandoffStore(ttl_seconds=600.0, db_path=DEFAULT_HANDOFF_DB_PATH)
 llm_router = LLMRouter()
 serpapi_monitor = SerpApiMonitor(flight_engine.client, cache_ttl_seconds=60.0)
+live_board = LiveFlightBoard()
+
+
+class DashboardSearchPayload(BaseModel):
+    origin: str = Field(min_length=1, max_length=100)
+    destination: str = Field(min_length=1, max_length=100)
+    departure_date: str = Field(min_length=8, max_length=16)
+    return_date: str | None = None
+    trip_type: str = "one_way"
+    adults: int = Field(default=1, ge=1, le=9)
+    cabin_class: str = "economy"
+    direct_only: bool = False
+    sort_by: str = "best"
+    currency: str = "INR"
+    force_refresh: bool = False
+    session_id: str | None = Field(default=None, max_length=120)
+    request_id: str | None = Field(default=None, max_length=80)
+
+
+class DashboardReturnSearchPayload(BaseModel):
+    outbound_offer_id: str = Field(min_length=1, max_length=120)
+    session_id: str | None = Field(default=None, max_length=120)
+    request_id: str | None = Field(default=None, max_length=80)
+    force_refresh: bool = False
+
+
+class DashboardResetPayload(BaseModel):
+    session_id: str | None = Field(default=None, max_length=120)
+
+
+class DashboardBookingPayload(BaseModel):
+    offer_id: str = Field(min_length=1, max_length=120)
+    session_id: str | None = Field(default=None, max_length=120)
+
+
+class DashboardSmsPayload(BaseModel):
+    phone: str = Field(min_length=6, max_length=24)
+    route: str = Field(min_length=3, max_length=80)
+    provider_name: str = Field(min_length=1, max_length=80)
+    price_label: str = Field(default="", max_length=60)
+    handoff_url: str = Field(min_length=8, max_length=500)
+    consent: bool = False
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
 
@@ -198,19 +256,307 @@ def booking_handoff_page(handoff_id: str):
     )
 
 
+@app.get("/api/airports/suggest")
+def api_airports_suggest(
+    q: str = Query(default="", max_length=80),
+    limit: int = Query(default=10, ge=1, le=20),
+):
+    """Zero-credit local airport/city/IATA autocomplete using the bundled 7,964-airport index."""
+    return {"query": q, "suggestions": flight_engine.airports.suggest(q, limit=limit)}
+
+
 @app.get("/api/flights")
-def api_flights():
-    flights = _read_db(
-        """
-        SELECT
-            flight_id, airline, origin_city, origin_airport,
-            dest_city, dest_airport, date, departure_time,
-            arrival_time, stops, layover_city, price, seats_left
-        FROM flights
-        ORDER BY date ASC, departure_time ASC
-        """
+def api_flights(
+    sort_by: str | None = Query(default=None),
+    direct_only: bool = Query(default=False),
+    session_id: str | None = Query(default=None, max_length=120),
+    include_voice: bool = Query(default=False),
+    voice_since_version: int = Query(default=0, ge=0),
+):
+    """Return session-isolated real SerpApi flight results (0 demo data, 0 search credits)."""
+    parsed_sort: SortBy | None = None
+    if sort_by:
+        try:
+            parsed_sort = SortBy(sort_by.strip().lower())
+        except ValueError:
+            raise HTTPException(status_code=400, detail="sort_by must be one of: best, cheapest, fastest.")
+    return live_board.get_snapshot(
+        session_id=session_id,
+        sort_by=parsed_sort,
+        direct_only=direct_only,
+        include_voice=include_voice,
+        voice_since_version=voice_since_version,
     )
-    return {"count": len(flights), "flights": flights}
+
+
+def _error_response(status_code: int, code: str, message: str, **extra) -> JSONResponse:
+    secrets = (os.getenv("SERPAPI_API_KEY", ""), os.getenv("LLM_API_KEY", ""))
+    body = {
+        "status": "error",
+        "error_code": code,
+        "message": redact_secrets(message, secrets),
+        "flights": [],
+        **extra,
+    }
+    return JSONResponse(status_code=status_code, content=body)
+
+
+@app.post("/api/flights/reset", dependencies=[Depends(_require_admin_access)])
+def api_flights_reset(payload: DashboardResetPayload):
+    """Reset ONLY the target dashboard session state (0 credits; preserves bookings, SMS, cache, and voice calls)."""
+    new_version = live_board.clear(session_id=payload.session_id)
+    return {
+        "status": "empty",
+        "version": new_version,
+        "generation": live_board.current_generation(payload.session_id),
+        "message": "Dashboard search state cleared. Bookings, SMS logs, analytics, and caches preserved.",
+    }
+
+
+@app.post("/api/flights/search", dependencies=[Depends(_require_admin_access)])
+async def api_flights_search(payload: DashboardSearchPayload):
+    """Execute a real Google Flights search via GlobalFlightSearchEngine (never falls back to demo data)."""
+    if get_flight_search_mode() != "live":
+        return _error_response(503, "live_mode_disabled", "FLIGHT_SEARCH_MODE is not set to 'live'.")
+    try:
+        cabin = CabinClass(payload.cabin_class.strip().lower())
+    except ValueError:
+        return _error_response(400, "invalid_cabin", "Invalid cabin_class. Use economy, premium_economy, business, or first.")
+    try:
+        sort_val = SortBy(payload.sort_by.strip().lower())
+    except ValueError:
+        return _error_response(400, "invalid_sort", "Invalid sort_by. Use best, cheapest, or fastest.")
+    try:
+        trip = TripType(payload.trip_type.strip().lower())
+    except ValueError:
+        return _error_response(400, "invalid_trip_type", "trip_type must be 'one_way' or 'round_trip'.")
+
+    # Enforce strict One-Way / Round-Trip separation.
+    if trip == TripType.ONE_WAY:
+        ret_date = None
+    else:
+        ret_date = (payload.return_date or "").strip() or None
+        if not ret_date:
+            return _error_response(400, "missing_return_date", "Return date is required for Round Trip searches.")
+
+    try:
+        req = FlightSearchRequest(
+            origin=payload.origin.strip(),
+            destination=payload.destination.strip(),
+            departure_date=payload.departure_date.strip(),
+            return_date=ret_date,
+            trip_type=trip,
+            adults=payload.adults,
+            cabin_class=cabin,
+            max_stops=0 if payload.direct_only else None,
+            currency=payload.currency.strip().upper(),
+            sort_by=sort_val,
+        )
+    except PydanticValidationError as exc:
+        msg = "; ".join(err.get("msg", "Invalid field") for err in exc.errors()[:3])
+        return _error_response(400, "invalid_request", msg)
+
+    gen_before = live_board.current_generation(payload.session_id)
+    try:
+        result = await flight_engine.asearch(req, force_refresh=payload.force_refresh)
+    except AmbiguousLocationError as exc:
+        return _error_response(
+            409,
+            "ambiguous_location",
+            exc.clarification_question or str(exc),
+            candidates=exc.candidates,
+        )
+    except AirportResolutionError as exc:
+        return _error_response(400, "invalid_airport", str(exc))
+    except ValidationError as exc:
+        return _error_response(400, "invalid_request", str(exc))
+    except AuthenticationError as exc:
+        return _error_response(401, "auth_error", str(exc))
+    except QuotaExhaustedError as exc:
+        return _error_response(429, "quota_exhausted", str(exc))
+    except RateLimitError as exc:
+        return _error_response(429, "rate_limited", str(exc))
+    except RequestTimeoutError as exc:
+        return _error_response(504, "timeout", str(exc))
+    except NetworkError as exc:
+        return _error_response(502, "network_error", str(exc))
+    except ProviderError as exc:
+        return _error_response(502, "provider_error", str(exc))
+
+    accepted, _ = live_board.publish(
+        result,
+        channel="dashboard",
+        session_id=payload.session_id,
+        request_id=payload.request_id,
+        expected_generation=gen_before,
+        is_return_leg=False,
+    )
+    if not accepted:
+        return JSONResponse(
+            status_code=409,
+            content={"status": "superseded", "error_code": "search_reset", "message": "Search was cancelled by a reset.", "flights": []},
+        )
+    return live_board.get_snapshot(
+        session_id=payload.session_id,
+        sort_by=sort_val,
+        direct_only=payload.direct_only,
+    )
+
+
+@app.post("/api/flights/select-return", dependencies=[Depends(_require_admin_access)])
+async def api_flights_select_return(payload: DashboardReturnSearchPayload):
+    """Fetch real returning flight options for a selected round-trip outbound flight using departure_token."""
+    outbound, out_res, _ = live_board.find_offer(payload.outbound_offer_id, session_id=payload.session_id)
+    if outbound is None or out_res is None:
+        return _error_response(404, "outbound_not_found", "Selected outbound flight not found in current session.")
+    if out_res.request.trip_type != TripType.ROUND_TRIP or not out_res.request.return_date:
+        return _error_response(400, "not_round_trip", "Return selection is only valid for Round Trip searches.")
+    if not outbound.departure_token:
+        return _error_response(409, "missing_departure_token", "Provider did not include a departure_token for this outbound flight.")
+
+    gen_before = live_board.current_generation(payload.session_id)
+    try:
+        ret_res = await flight_engine.aselect_outbound_and_search_return(
+            out_res.request,
+            outbound,
+            force_refresh=payload.force_refresh,
+        )
+    except BookingTokenError as exc:
+        return _error_response(410, "departure_token_expired", str(exc))
+    except AuthenticationError as exc:
+        return _error_response(401, "auth_error", str(exc))
+    except QuotaExhaustedError as exc:
+        return _error_response(429, "quota_exhausted", str(exc))
+    except RateLimitError as exc:
+        return _error_response(429, "rate_limited", str(exc))
+    except RequestTimeoutError as exc:
+        return _error_response(504, "timeout", str(exc))
+    except FlightEngineError as exc:
+        return _error_response(502, "provider_error", str(exc))
+
+    accepted, _ = live_board.publish(
+        ret_res,
+        channel="dashboard",
+        session_id=payload.session_id,
+        request_id=payload.request_id,
+        expected_generation=gen_before,
+        is_return_leg=True,
+        selected_outbound=outbound,
+    )
+    if not accepted:
+        return JSONResponse(
+            status_code=409,
+            content={"status": "superseded", "error_code": "search_reset", "message": "Return search was cancelled by a reset.", "flights": []},
+        )
+    return live_board.get_snapshot(session_id=payload.session_id)
+
+
+@app.post("/api/flights/booking-options", dependencies=[Depends(_require_admin_access)])
+async def api_flights_booking_options(payload: DashboardBookingPayload, request: Request):
+    """Fetch verified booking handoff links for an offer returned in the session's live search."""
+    offer, res, sel_out = live_board.find_offer(payload.offer_id, session_id=payload.session_id)
+    if offer is None or res is None:
+        return _error_response(404, "offer_not_found", "Flight offer not found in current live search results. Please run a search first.")
+
+    if res.is_return_leg:
+        live_board.select_return_offer(offer.offer_id, session_id=payload.session_id)
+
+    try:
+        bk = await flight_engine.aget_booking_options(
+            offer,
+            request=res.request,
+            fallback_search_url=res.google_flights_url,
+        )
+    except BookingTokenError as exc:
+        return _error_response(410, "booking_token_expired", str(exc))
+    except AuthenticationError as exc:
+        return _error_response(401, "auth_error", str(exc))
+    except QuotaExhaustedError as exc:
+        return _error_response(429, "quota_exhausted", str(exc))
+    except RateLimitError as exc:
+        return _error_response(429, "rate_limited", str(exc))
+    except RequestTimeoutError as exc:
+        return _error_response(504, "timeout", str(exc))
+    except FlightEngineError as exc:
+        return _error_response(502, "provider_error", str(exc))
+
+    base_url = str(request.base_url).rstrip("/")
+    route_label = (
+        f"{sel_out.origin_airport} <-> {sel_out.destination_airport}"
+        if (res.is_return_leg and sel_out is not None)
+        else f"{offer.origin_airport} -> {offer.destination_airport}"
+    )
+    options_out: list[dict] = []
+    for opt in bk.booking_options:
+        handoff_url = None
+        if opt.booking_request is not None:
+            rec = handoff_store.create(
+                owner_session_id=(payload.session_id or "dashboard"),
+                option=opt,
+                request_spec=opt.booking_request,
+                route_label=route_label,
+                fallback_search_url=bk.fallback_search_url,
+            )
+            handoff_url = f"{base_url}/book/{rec.handoff_id}"
+        options_out.append({
+            "book_with": opt.book_with,
+            "is_airline": opt.is_airline,
+            "price": opt.price,
+            "currency": opt.currency or bk.currency,
+            "baggage_prices": list(opt.baggage_prices),
+            "handoff_url": handoff_url,
+            "handoff_expires_in_seconds": int(handoff_store.ttl_seconds) if handoff_url else None,
+        })
+
+    safe_fallback = bk.fallback_search_url if bk.fallback_search_url and is_safe_http_url(bk.fallback_search_url) else None
+    return {
+        "status": "ok" if (options_out or safe_fallback) else "unavailable",
+        "offer_id": offer.offer_id,
+        "route": route_label,
+        "trip_type": res.request.trip_type.value if res.request.trip_type else "one_way",
+        "is_return_leg": bool(res.is_return_leg),
+        "direct_booking_available": bk.direct_booking_available,
+        "itinerary_verified": bk.itinerary_verified,
+        "price_changed": bk.price_changed,
+        "original_price": bk.original_price,
+        "latest_price": bk.latest_price,
+        "currency": bk.currency,
+        "is_confirmed_booking": False,
+        "disclaimer": BOOKING_HANDOFF_DISCLAIMER,
+        "booking_options": options_out,
+        "fallback_search_url": safe_fallback,
+        "unavailable_reason": bk.unavailable_reason,
+    }
+
+
+@app.post("/api/flights/send-sms", dependencies=[Depends(_require_admin_access)])
+def api_flights_send_sms(payload: DashboardSmsPayload):
+    """Send a verified booking handoff link by SMS ONLY with explicit user consent."""
+    if not payload.consent:
+        return _error_response(400, "consent_required", "Explicit user consent is required before sending SMS.")
+    if not is_safe_http_url(payload.handoff_url):
+        return _error_response(400, "invalid_url", "Invalid booking handoff URL.")
+    body = (
+        f"SkyLine Flight Handoff ({payload.route})\n"
+        f"Partner: {payload.provider_name}"
+        + (f" | {payload.price_label}" if payload.price_label else "")
+        + f"\nLink: {payload.handoff_url}\n"
+        "Note: Handoff link only — NOT a confirmed reservation."
+    )
+    try:
+        res = _send_sms(payload.phone.strip(), body, kind="handoff")
+    except Exception as exc:
+        secrets = (
+            os.getenv("TWILIO_AUTH_TOKEN", ""),
+            os.getenv("TWILIO_ACCOUNT_SID", ""),
+            os.getenv("SERPAPI_API_KEY", ""),
+        )
+        return _error_response(
+            502,
+            "sms_provider_error",
+            redact_secrets(f"SMS provider rejected or failed to send: {type(exc).__name__}.", secrets),
+        )
+    return {"status": "ok", "sent": True, "mode": res.get("mode", "mock"), "disclaimer": BOOKING_HANDOFF_DISCLAIMER}
 
 
 def _mask_phone(phone: str | None) -> str:
@@ -381,6 +727,7 @@ def _build_ws_session(websocket: WebSocket, *, call_sid: str = "", caller: str =
         router=llm_router,
         public_base_url=_derive_public_base_url(websocket),
         response_format=resp_fmt,
+        on_search_result=lambda res, ch: live_board.publish(res, channel=ch),
     )
 
 

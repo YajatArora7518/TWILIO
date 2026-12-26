@@ -708,6 +708,82 @@ class AirportIndex:
             notes=[f"Matched {len(groups)} distinct regions for '{raw}'."],
         )
 
+    def suggest(self, query: str, *, limit: int = 10) -> list[dict[str, Any]]:
+        """Lightweight local autocomplete for city names, airport names, IATA codes & metro groups.
+
+        Consumes ZERO external API credits. Returns international/commercial airports first.
+        """
+        raw = (query or "").strip()
+        if len(raw) < 2:
+            return []
+        cap = max(1, min(20, int(limit)))
+        q_up = raw.upper()
+        q_norm = normalize_text(raw)
+        results: list[dict[str, Any]] = []
+        seen_values: set[str] = set()
+
+        def _add(item: dict[str, Any]) -> None:
+            key = str(item.get("value") or "").upper()
+            if not key or key in seen_values or len(results) >= cap:
+                return
+            seen_values.add(key)
+            results.append(item)
+
+        # 1. Exact IATA code match first.
+        if _IATA_RE.match(q_up) and q_up in self._airports:
+            a = self._airports[q_up]
+            _add({
+                "value": a.iata,
+                "label": f"{a.city} ({a.iata}) — {a.name}",
+                "city": a.city,
+                "country": a.country,
+                "iata": a.iata,
+                "is_metro": False,
+            })
+
+        # 2. Multi-airport metro groups matching prefix/substring.
+        for metro_key, entry in sorted(METRO_GROUPS.items()):
+            city_label, country_code, codes = entry
+            if metro_key.startswith(q_norm) or (len(q_norm) >= 3 and q_norm in metro_key):
+                valid_codes = [c for c in codes if c in self._airports]
+                if len(valid_codes) > 1:
+                    _add({
+                        "value": city_label,
+                        "label": f"{city_label} (All airports: {', '.join(valid_codes[:4])})",
+                        "city": city_label,
+                        "country": country_code,
+                        "iata": valid_codes[0],
+                        "codes": valid_codes,
+                        "is_metro": True,
+                    })
+
+        # 3. Prefix matches on IATA, city, and airport name (commercial airports ranked first).
+        exact_iata_prefix: list[AirportInfo] = []
+        city_prefix: list[AirportInfo] = []
+        name_match: list[AirportInfo] = []
+        for iata, info in self._airports.items():
+            if len(q_up) <= 3 and iata.startswith(q_up) and iata != q_up:
+                exact_iata_prefix.append(info)
+            elif normalize_text(info.city).startswith(q_norm):
+                city_prefix.append(info)
+            elif len(q_norm) >= 3 and (q_norm in normalize_text(info.name) or q_norm in normalize_text(info.city)):
+                name_match.append(info)
+
+        for bucket in (exact_iata_prefix, city_prefix, name_match):
+            for a in self._commercial_first(bucket):
+                _add({
+                    "value": a.iata,
+                    "label": f"{a.city} ({a.iata}) — {a.name}",
+                    "city": a.city,
+                    "country": a.country,
+                    "iata": a.iata,
+                    "is_metro": False,
+                })
+                if len(results) >= cap:
+                    return results
+
+        return results
+
 
 def localize_flight_timestamp(timestamp: str | None, iata: str | None) -> str | None:
     """Convert provider timestamp ('YYYY-MM-DD HH:MM') to tz-aware ISO 8601 using airport TZ."""

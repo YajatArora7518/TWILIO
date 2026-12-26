@@ -15,7 +15,7 @@ import time
 import uuid
 from collections.abc import AsyncIterator
 from datetime import datetime
-from typing import Any
+from typing import Any, Callable
 
 from dotenv import load_dotenv
 from openai import AsyncOpenAI, OpenAI
@@ -549,6 +549,7 @@ class VoiceSession:
         max_history_messages: int = 12,
         enable_fast_path: bool = True,
         enable_deterministic_replies: bool = True,
+        on_search_result: Callable[[FlightSearchResult, str], Any] | None = None,
     ) -> None:
         today = datetime.now().strftime("%Y-%m-%d")
         self.caller_phone = caller_phone
@@ -568,6 +569,7 @@ class VoiceSession:
         self.max_history_messages = max(4, int(max_history_messages))
         self.enable_fast_path = enable_fast_path
         self.enable_deterministic_replies = enable_deterministic_replies
+        self._on_search_result = on_search_result
         self.last_search_results: list[dict[str, Any]] = []
         self.last_turn_metrics: dict[str, Any] = {}
 
@@ -935,6 +937,11 @@ class VoiceSession:
                 if "sort_by" in updates:
                     updates["sort_by"] = SortBy(updates["sort_by"])
                 result = self.engine.search_in_session(self.session_id, **updates)
+                if self._on_search_result is not None:
+                    try:
+                        self._on_search_result(result, "voice")
+                    except Exception:
+                        pass
                 payload, full_offers = _serialize_search_result(result)
                 self.last_search_results = full_offers
                 return payload
@@ -950,6 +957,11 @@ class VoiceSession:
                 user_sess.last_search_result = ret_result
                 user_sess.selected_offer = None
                 user_sess.last_booking_options = None
+                if self._on_search_result is not None:
+                    try:
+                        self._on_search_result(ret_result, "voice")
+                    except Exception:
+                        pass
                 payload, full_offers = _serialize_search_result(ret_result)
                 self.last_search_results = full_offers
                 return payload
@@ -998,6 +1010,11 @@ class VoiceSession:
                 if "sort_by" in updates:
                     updates["sort_by"] = SortBy(updates["sort_by"])
                 result = await self.engine.asearch_in_session(self.session_id, **updates)
+                if self._on_search_result is not None:
+                    try:
+                        self._on_search_result(result, "voice")
+                    except Exception:
+                        pass
                 payload, full_offers = _serialize_search_result(result)
                 self.last_search_results = full_offers
                 return payload
@@ -1013,6 +1030,11 @@ class VoiceSession:
                 user_sess.last_search_result = ret_result
                 user_sess.selected_offer = None
                 user_sess.last_booking_options = None
+                if self._on_search_result is not None:
+                    try:
+                        self._on_search_result(ret_result, "voice")
+                    except Exception:
+                        pass
                 payload, full_offers = _serialize_search_result(ret_result)
                 self.last_search_results = full_offers
                 return payload

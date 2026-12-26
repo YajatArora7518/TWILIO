@@ -516,7 +516,288 @@
       .top-grid { grid-template-columns: 1fr; }
     }
 
+    /* ── Live Flight Search Form & Controls ── */
+    .search-form {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      align-items: end;
+      background: rgba(11, 16, 32, 0.35);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .field input, .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .search-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+      border: none;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .sort-group {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sort-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .meta-strip {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.79rem;
+      color: var(--muted);
+      background: rgba(24, 34, 62, 0.45);
+    }
+
+    .airline-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .airline-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #fff;
+      object-fit: contain;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .booking-drawer {
+      margin: 12px 18px 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .booking-drawer.show { display: block; }
+
+    .booking-opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .booking-opt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .trip-toggle-row {
+      padding: 12px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(11, 16, 32, 0.35);
+    }
+
+    .trip-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .trip-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .trip-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .ac-wrap {
+      position: relative;
+    }
+
+    .ac-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .ac-list.show { display: block; }
+
+    .ac-item {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(38, 51, 86, 0.4);
+    }
+
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover { background: var(--accent-soft); color: var(--accent); }
+
+    .popular-routes {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(18, 26, 48, 0.4);
+    }
+
+    .route-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .route-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .route-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .selected-banner {
+      margin: 12px 18px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--text);
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    .selected-banner.show { display: flex; }
+
+    .sms-consent-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 1100px) {
+      .search-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
     @media (max-width: 640px) {
+      .search-form { grid-template-columns: 1fr; }
       .kv-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -542,12 +823,12 @@
 
     <section class="stats">
       <div class="stat-card">
-        <div class="stat-label">Flights Listed</div>
-        <div id="statFlights" class="stat-value accent">—</div>
+        <div class="stat-label">Live Results Shown</div>
+        <div id="statFlights" class="stat-value accent">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Seats Available</div>
-        <div id="statSeats" class="stat-value">—</div>
+        <div class="stat-label">Results Source</div>
+        <div id="statSource" class="stat-value" style="font-size: 1.15rem;">Idle</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Confirmed Bookings</div>
@@ -680,44 +961,178 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" aria-label="Live Flight Search">
       <div class="panel-header">
-        <div class="panel-title">Available Flights <span id="flightsBadge" class="count-badge">0</span></div>
-        <div class="filters">
-          <input id="flightSearch" type="search" placeholder="Filter city, airport, airline, ID..." />
-          <label class="toggle">
-            <input id="directOnly" type="checkbox" />
-            Direct only
-          </label>
+        <div class="panel-title">
+          Live Flight Search
+          <span id="flightsBadge" class="count-badge">0</span>
+          <span class="source-tag">Google Flights via SerpApi</span>
+        </div>
+        <span id="lfChannelBadge" class="status-pill warn" style="display:none;"></span>
+      </div>
+
+      <div class="trip-toggle-row">
+        <div class="trip-toggle" role="tablist" aria-label="Trip Type">
+          <button type="button" id="tripOneWayBtn" class="trip-btn active" data-trip="one_way" role="tab" aria-selected="true">One Way</button>
+          <button type="button" id="tripRoundBtn" class="trip-btn" data-trip="round_trip" role="tab" aria-selected="false">Round Trip</button>
+        </div>
+        <label class="toggle" title="Optional: mirror active Twilio voice flight searches into this tab">
+          <input id="syncVoiceToggle" type="checkbox" />
+          Sync voice searches
+        </label>
+      </div>
+
+      <form id="liveSearchForm" class="search-form" novalidate>
+        <div class="field ac-wrap">
+          <label for="lfOrigin">Origin</label>
+          <input id="lfOrigin" type="text" placeholder="City, airport, or IATA (e.g. Delhi)" autocomplete="off" required />
+          <div id="acOrigin" class="ac-list" role="listbox"></div>
+        </div>
+        <div class="field ac-wrap">
+          <label for="lfDest">Destination</label>
+          <input id="lfDest" type="text" placeholder="City, airport, or IATA (e.g. Mumbai)" autocomplete="off" required />
+          <div id="acDest" class="ac-list" role="listbox"></div>
+        </div>
+        <div class="field">
+          <label for="lfDepDate">Departure Date</label>
+          <input id="lfDepDate" type="date" required />
+        </div>
+        <div class="field" id="lfRetField" style="display:none;">
+          <label for="lfRetDate">Return Date</label>
+          <input id="lfRetDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="lfAdults">Passengers</label>
+          <input id="lfAdults" type="number" min="1" max="9" value="1" />
+        </div>
+        <div class="field">
+          <label for="lfCabin">Travel Class</label>
+          <select id="lfCabin">
+            <option value="economy">Economy</option>
+            <option value="premium_economy">Premium Economy</option>
+            <option value="business">Business</option>
+            <option value="first">First</option>
+          </select>
+        </div>
+
+        <div class="search-actions">
+          <div class="filters">
+            <label class="toggle">
+              <input id="directOnly" type="checkbox" />
+              Direct flights only
+            </label>
+            <div class="sort-group" role="group" aria-label="Sort flights locally">
+              <span style="font-size:0.75rem;color:var(--muted);">Sort (0 credits):</span>
+              <button type="button" class="sort-btn active" data-sort="best">Best</button>
+              <button type="button" class="sort-btn" data-sort="cheapest">Cheapest</button>
+              <button type="button" class="sort-btn" data-sort="fastest">Fastest</button>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="lfResetBtn" type="button" class="btn-reset">Reset</button>
+            <button id="lfSearchBtn" type="submit" class="btn-primary">Search Live Flights</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="lfPopularRoutes" class="popular-routes">
+        <div style="font-size:0.76rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Popular Route Shortcuts (fills form — 0 credits until you click Search)</div>
+        <div class="route-chips">
+          <button type="button" class="route-chip" data-origin="DEL" data-dest="BOM">Delhi → Mumbai</button>
+          <button type="button" class="route-chip" data-origin="DEL" data-dest="BLR">Delhi → Bengaluru</button>
+          <button type="button" class="route-chip" data-origin="DEL" data-dest="GOI">Delhi → Goa</button>
+          <button type="button" class="route-chip" data-origin="BOM" data-dest="DXB">Mumbai → Dubai</button>
+          <button type="button" class="route-chip" data-origin="DEL" data-dest="BKK">Delhi → Bangkok</button>
+          <button type="button" class="route-chip" data-origin="DEL" data-dest="HKT">Delhi → Phuket</button>
         </div>
       </div>
+
+      <div id="lfSelectedOutbound" class="selected-banner"></div>
+
+      <div id="lfErrorBanner" class="quota-banner" role="alert"></div>
+
+      <div id="lfMetaStrip" class="meta-strip" style="display:none;">
+        <span id="lfMetaText"></span>
+        <a id="lfGfLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">View on Google Flights</a>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Flight</th>
+              <th>Airline &amp; Flight</th>
               <th>Route</th>
-              <th>Date</th>
-              <th>Time</th>
-              <th>Stops</th>
+              <th>Departure / Arrival</th>
+              <th>Duration</th>
+              <th>Stops &amp; Layovers</th>
+              <th>Class</th>
               <th>Price</th>
-              <th>Seats Left</th>
+              <th>Booking</th>
             </tr>
           </thead>
           <tbody id="flightsBody">
-            <tr><td colspan="7" class="empty">Loading flights...</td></tr>
+            <tr><td colspan="8" class="empty">No flights searched yet. Search a route to retrieve live flight results.</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div id="lfBookingDrawer" class="booking-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <strong id="lfBookingTitle">Verified Booking Options</strong>
+          <button type="button" id="lfBookingClose">Close</button>
+        </div>
+        <div id="lfBookingBody" style="font-size:0.83rem;color:var(--muted);margin-top:6px;"></div>
       </div>
     </section>
   </div>
 
   <script>
+    // Ephemeral per-tab session ID generated fresh on EVERY load/refresh (never persisted in storage!).
+    const dashboardSessionId = (window.crypto && crypto.randomUUID)
+      ? `dash_${crypto.randomUUID()}`
+      : `dash_${Date.now()}_${Math.random().toString(16).slice(2)}`;
     let allFlights = [];
+    let liveBoardVersion = 0;
+    let voiceLastVersion = 0;
+    let activeRequestId = 0;
+    let searchAbort = null;
+    let bookingAbort = null;
+    let currentTripType = "one_way";
+    let currentSort = "best";
+    let lastBookingContext = null;
     let isPaused = false;
     let pollTimer = null;
     let serpPollTimer = null;
     let adminToken = sessionStorage.getItem("skyline_admin_token") || "";
+
+    function futureDateISO(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function setTripType(tripType, { clearReturn = true } = {}) {
+      currentTripType = tripType === "round_trip" ? "round_trip" : "one_way";
+      const isRT = currentTripType === "round_trip";
+      document.getElementById("tripOneWayBtn").classList.toggle("active", !isRT);
+      document.getElementById("tripOneWayBtn").setAttribute("aria-selected", String(!isRT));
+      document.getElementById("tripRoundBtn").classList.toggle("active", isRT);
+      document.getElementById("tripRoundBtn").setAttribute("aria-selected", String(isRT));
+      const retField = document.getElementById("lfRetField");
+      const retInput = document.getElementById("lfRetDate");
+      retField.style.display = isRT ? "flex" : "none";
+      retInput.required = isRT;
+      if (!isRT && clearReturn) {
+        retInput.value = "";
+      }
+      const depVal = document.getElementById("lfDepDate").value;
+      if (isRT && depVal) {
+        retInput.min = depVal;
+      }
+    }
 
     function adminHeaders() {
       return adminToken ? { "X-Admin-Token": adminToken } : {};
@@ -947,59 +1362,540 @@
       }).join("");
     }
 
-    function renderFlights() {
-      const query = document.getElementById("flightSearch").value.trim().toLowerCase();
-      const directOnly = document.getElementById("directOnly").checked;
+    function fmtDuration(mins) {
+      if (mins === null || mins === undefined) return "—";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
 
-      const filtered = allFlights.filter((f) => {
-        if (directOnly && f.stops !== 0) return false;
-        if (!query) return true;
-        const haystack = [
-          f.flight_id, f.airline, f.origin_city, f.origin_airport,
-          f.dest_city, f.dest_airport, f.date, f.layover_city || ""
-        ].join(" ").toLowerCase();
-        return haystack.includes(query);
-      });
+    function fmtCabin(c) {
+      if (!c) return "—";
+      return String(c).replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
 
-      document.getElementById("flightsBadge").textContent = filtered.length;
+    function showFlightError(msg, level = "exhausted") {
+      const b = document.getElementById("lfErrorBanner");
+      if (!msg) {
+        b.className = "quota-banner";
+        b.textContent = "";
+        return;
+      }
+      b.className = `quota-banner show ${level}`;
+      b.textContent = msg;
+    }
+
+    function renderLiveBoard(data) {
+      if (!data) return;
+      liveBoardVersion = data.version ?? liveBoardVersion;
+      const flights = data.flights || [];
+      allFlights = flights;
+
+      document.getElementById("flightsBadge").textContent = flights.length;
+      document.getElementById("statFlights").textContent = flights.length;
+
+      const srcEl = document.getElementById("statSource");
+      if (!data.query) {
+        srcEl.textContent = "Idle";
+      } else if (data.cached) {
+        srcEl.textContent = `Cached (${Math.round(data.cache_age_seconds || 0)}s)`;
+      } else if (data.coalesced) {
+        srcEl.textContent = "Coalesced";
+      } else {
+        srcEl.textContent = "Live SerpApi";
+      }
+
+      const chBadge = document.getElementById("lfChannelBadge");
+      if (data.search_channel) {
+        chBadge.style.display = "inline-flex";
+        chBadge.className = data.search_channel === "voice" ? "status-pill ok" : "status-pill warn";
+        chBadge.textContent = data.search_channel === "voice" ? "Voice Search Sync" : "Dashboard Search";
+      } else {
+        chBadge.style.display = "none";
+      }
+
+      const popBox = document.getElementById("lfPopularRoutes");
+      popBox.style.display = data.query ? "none" : "flex";
+
+      const selBanner = document.getElementById("lfSelectedOutbound");
+      if (data.selected_outbound) {
+        const ob = data.selected_outbound;
+        const obFn = (ob.flight_numbers || []).join(", ") || "—";
+        selBanner.className = "selected-banner show";
+        selBanner.innerHTML = `
+          <div>
+            <strong>Selected Outbound:</strong> ${escapeHtml(ob.airline || "")} (${escapeHtml(obFn)}) ·
+            ${escapeHtml(ob.origin_airport)} → ${escapeHtml(ob.destination_airport)} ·
+            ${escapeHtml(ob.departure_time || "")} → ${escapeHtml(ob.arrival_time || "")}
+            <span class="sub" style="display:inline;margin-left:8px;">Now pick your return flight below to see total round-trip fare &amp; booking options.</span>
+          </div>
+          <button type="button" onclick="resetDashboardSearch()">Change Outbound / Reset</button>
+        `;
+      } else {
+        selBanner.className = "selected-banner";
+        selBanner.innerHTML = "";
+      }
+
+      const strip = document.getElementById("lfMetaStrip");
+      const gfLink = document.getElementById("lfGfLink");
+      if (data.query) {
+        strip.style.display = "flex";
+        const q = data.query;
+        const isRT = q.trip_type === "round_trip";
+        const legLabel = isRT ? (data.is_return_leg ? "Return Leg" : "Outbound Leg") : "One Way";
+        const route = `${(q.origin_codes || [q.origin]).join("/")} ${isRT ? "↔" : "→"} ${(q.destination_codes || [q.destination]).join("/")}`;
+        const dateLabel = q.return_date ? `${q.departure_date} ↔ ${q.return_date}` : q.departure_date;
+        const srcTag = data.cached
+          ? `Cached (${Math.round(data.cache_age_seconds || 0)}s old)`
+          : (data.coalesced ? "Coalesced live response" : `Live SerpApi (${data.latency_ms || 0} ms)`);
+        const ts = data.fetched_at ? formatTime(data.fetched_at) : "—";
+        document.getElementById("lfMetaText").textContent =
+          `${legLabel} · ${route} · ${dateLabel} · ${q.adults} pax · ${flights.length} of ${data.total_provider_offers} returned · ${srcTag} · Retrieved ${ts}`;
+        if (data.google_flights_url) {
+          gfLink.href = data.google_flights_url;
+          gfLink.style.display = "inline-flex";
+        } else {
+          gfLink.style.display = "none";
+        }
+        // Synchronize form controls from latest valid response (both dashboard and voice).
+        setTripType(isRT ? "round_trip" : "one_way", { clearReturn: false });
+        document.getElementById("lfOrigin").value = q.origin || "";
+        document.getElementById("lfDest").value = q.destination || "";
+        document.getElementById("lfDepDate").value = q.departure_date || "";
+        document.getElementById("lfRetDate").value = isRT ? (q.return_date || "") : "";
+        document.getElementById("lfAdults").value = q.adults || 1;
+        document.getElementById("lfCabin").value = q.cabin_class || "economy";
+        if (typeof data.voice_version === "number") {
+          voiceLastVersion = data.voice_version;
+        }
+      } else {
+        strip.style.display = "none";
+      }
+
       const body = document.getElementById("flightsBody");
-
-      if (!filtered.length) {
-        body.innerHTML = '<tr><td colspan="7" class="empty">No flights match your filter.</td></tr>';
+      if (!flights.length) {
+        const emptyMsg = data.message || "No flights searched yet. Search a route to retrieve live flight results.";
+        body.innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(emptyMsg)}</td></tr>`;
         return;
       }
 
-      body.innerHTML = filtered.map((f) => {
-        const stopBadge = f.stops === 0
-          ? '<span class="badge badge-direct">Direct</span>'
-          : `<span class="badge badge-stop">${escapeHtml(f.stops)} stop${f.layover_city ? " · " + escapeHtml(f.layover_city) : ""}</span>`;
-        const seatBadge = f.seats_left <= 8
-          ? `<span class="badge badge-low">${escapeHtml(f.seats_left)} left</span>`
-          : `<span class="badge badge-ok">${escapeHtml(f.seats_left)} left</span>`;
+      const isRoundTripOutbound = Boolean(data.query && data.query.trip_type === "round_trip" && !data.is_return_leg);
+
+      body.innerHTML = flights.map((f) => {
+        const logoHtml = f.airline_logo
+          ? `<img class="airline-logo" src="${escapeHtml(f.airline_logo)}" alt="" onerror="this.style.display='none'" />`
+          : "";
+        const fnText = (f.flight_numbers || []).join(", ") || "—";
+        const airlineName = f.airline || (f.airlines || []).join(", ") || "Unknown Airline";
+        const depLabel = escapeHtml(f.departure_time || "—") + (f.departure_timezone ? ` <span style="color:var(--muted);font-size:0.72rem;">${escapeHtml(f.departure_timezone)}</span>` : "");
+        const arrLabel = escapeHtml(f.arrival_time || "—") + (f.arrival_timezone ? ` <span style="color:var(--muted);font-size:0.72rem;">${escapeHtml(f.arrival_timezone)}</span>` : "");
+
+        let stopsHtml = '<span class="badge badge-direct">Direct</span>';
+        if (f.stops > 0) {
+          const layParts = (f.layovers || []).map((lv) => {
+            const d = lv.duration_minutes ? ` (${fmtDuration(lv.duration_minutes)})` : "";
+            return `${escapeHtml(lv.airport)}${d}`;
+          });
+          stopsHtml = `<span class="badge badge-stop">${escapeHtml(f.stops)} stop${f.stops > 1 ? "s" : ""}</span>`;
+          if (layParts.length) {
+            stopsHtml += `<span class="sub">${layParts.join(" · ")}</span>`;
+          }
+        }
+
+        const isRTPrice = Boolean(data.query && data.query.trip_type === "round_trip");
+        const basisNote = `${isRTPrice ? "round-trip " : ""}total${f.passenger_count > 1 ? ` · ${f.passenger_count} pax` : ""}`;
+        const priceHtml = `<strong>${escapeHtml(f.currency || "")} ${fmtNum(f.price)}</strong><span class="sub">${escapeHtml(basisNote)}</span>`;
+
+        // Strict One-Way vs Round-Trip action buttons.
+        let actionHtml = '<span class="sub">No direct link</span>';
+        if (isRoundTripOutbound) {
+          actionHtml = f.has_departure_token
+            ? `<button type="button" class="btn-primary" style="padding:6px 10px;font-size:0.76rem;" onclick="selectOutboundFlight('${escapeHtml(f.offer_id)}')">Select Outbound</button>`
+            : '<span class="sub">Return unavailable</span>';
+        } else {
+          actionHtml = f.has_booking_token
+            ? `<button type="button" onclick="fetchBookingOptions('${escapeHtml(f.offer_id)}')">Booking Options</button>`
+            : '<span class="sub">No direct booking link</span>';
+        }
 
         return `
           <tr>
             <td>
-              <span class="route">${escapeHtml(f.flight_id)}</span>
-              <span class="sub">${escapeHtml(f.airline)}</span>
+              <div class="airline-cell">
+                ${logoHtml}
+                <div>
+                  <span class="route">${escapeHtml(airlineName)}</span>
+                  <span class="sub">${escapeHtml(fnText)}</span>
+                </div>
+              </div>
             </td>
-            <td>
-              <span class="route">${escapeHtml(f.origin_city)} (${escapeHtml(f.origin_airport)}) → ${escapeHtml(f.dest_city)} (${escapeHtml(f.dest_airport)})</span>
-            </td>
-            <td>${escapeHtml(f.date)}</td>
-            <td>${escapeHtml(f.departure_time)}–${escapeHtml(f.arrival_time)}</td>
-            <td>${stopBadge}</td>
-            <td><strong>${escapeHtml(f.price)}</strong></td>
-            <td>${seatBadge}</td>
+            <td><span class="route">${escapeHtml(f.origin_airport)} → ${escapeHtml(f.destination_airport)}</span></td>
+            <td>${depLabel}<span class="sub">→ ${arrLabel}</span></td>
+            <td>${escapeHtml(fmtDuration(f.total_duration_minutes))}</td>
+            <td>${stopsHtml}</td>
+            <td>${escapeHtml(fmtCabin(f.cabin_class))}</td>
+            <td>${priceHtml}</td>
+            <td>${actionHtml}</td>
           </tr>
         `;
       }).join("");
     }
 
+    async function fetchLiveBoard(localOnly = true) {
+      const directOnly = document.getElementById("directOnly").checked;
+      const syncVoice = document.getElementById("syncVoiceToggle").checked;
+      const qs = new URLSearchParams({
+        sort_by: currentSort,
+        direct_only: String(directOnly),
+        session_id: dashboardSessionId,
+        include_voice: String(syncVoice),
+        voice_since_version: String(voiceLastVersion),
+      });
+      const reqId = activeRequestId;
+      const res = await fetch(`/api/flights?${qs.toString()}`);
+      if (!res.ok || reqId !== activeRequestId) return;
+      const data = await res.json();
+      if (reqId !== activeRequestId) return;
+      if (!localOnly || data.version !== liveBoardVersion) {
+        renderLiveBoard(data);
+      }
+    }
+
+    async function resetDashboardSearch() {
+      // Abort any pending HTTP requests and invalidate stale async callbacks immediately.
+      activeRequestId += 1;
+      if (searchAbort) { searchAbort.abort(); searchAbort = null; }
+      if (bookingAbort) { bookingAbort.abort(); bookingAbort = null; }
+
+      setTripType("one_way", { clearReturn: true });
+      document.getElementById("lfOrigin").value = "";
+      document.getElementById("lfDest").value = "";
+      document.getElementById("lfDepDate").value = "";
+      document.getElementById("lfRetDate").value = "";
+      document.getElementById("lfAdults").value = "1";
+      document.getElementById("lfCabin").value = "economy";
+      document.getElementById("directOnly").checked = false;
+      currentSort = "best";
+      document.querySelectorAll(".sort-btn").forEach((b) => b.classList.toggle("active", b.dataset.sort === "best"));
+
+      document.getElementById("lfSearchBtn").disabled = false;
+      document.getElementById("lfSearchBtn").textContent = "Search Live Flights";
+      document.getElementById("lfBookingDrawer").classList.remove("show");
+      document.getElementById("lfBookingBody").innerHTML = "";
+      document.getElementById("acOrigin").classList.remove("show");
+      document.getElementById("acDest").classList.remove("show");
+      lastBookingContext = null;
+      showFlightError("");
+
+      // Clear local UI immediately (0 SerpApi credits).
+      renderLiveBoard({
+        status: "empty",
+        message: "No flights searched yet. Search a route to retrieve live flight results.",
+        version: liveBoardVersion,
+        count: 0,
+        flights: [],
+        query: null,
+        selected_outbound: null,
+      });
+
+      // Clear ONLY this dashboard session on backend (never touches bookings, SMS, cache, or voice calls!).
+      try {
+        const res = await fetch("/api/flights/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...adminHeaders() },
+          body: JSON.stringify({ session_id: dashboardSessionId }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          liveBoardVersion = data.version ?? liveBoardVersion;
+        }
+      } catch (err) {
+        // UI is already cleanly cleared.
+      }
+    }
+
+    async function runLiveSearch(event) {
+      if (event) event.preventDefault();
+      showFlightError("");
+      const origin = document.getElementById("lfOrigin").value.trim();
+      const destination = document.getElementById("lfDest").value.trim();
+      const departure_date = document.getElementById("lfDepDate").value.trim();
+      const return_date = currentTripType === "round_trip" ? (document.getElementById("lfRetDate").value.trim() || null) : null;
+      const adults = Number(document.getElementById("lfAdults").value || 1);
+      const cabin_class = document.getElementById("lfCabin").value;
+      const direct_only = document.getElementById("directOnly").checked;
+
+      if (!origin || !destination || !departure_date) {
+        showFlightError("Please enter origin, destination, and a valid future departure date.", "warning_75");
+        return;
+      }
+      if (currentTripType === "round_trip") {
+        if (!return_date) {
+          showFlightError("Please select a return date for Round Trip searches.", "warning_75");
+          return;
+        }
+        if (return_date < departure_date) {
+          showFlightError("Return date cannot be earlier than departure date.", "warning_75");
+          return;
+        }
+      }
+
+      if (searchAbort) searchAbort.abort();
+      searchAbort = new AbortController();
+      const myReqId = ++activeRequestId;
+      const requestToken = `${dashboardSessionId}_${myReqId}`;
+
+      const btn = document.getElementById("lfSearchBtn");
+      btn.disabled = true;
+      btn.textContent = "Searching Google Flights...";
+      document.getElementById("lfBookingDrawer").classList.remove("show");
+      document.getElementById("lfSelectedOutbound").className = "selected-banner";
+      document.getElementById("flightsBody").innerHTML = '<tr><td colspan="8" class="empty">Searching live Google Flights via SerpApi...</td></tr>';
+
+      try {
+        const res = await fetch("/api/flights/search", {
+          method: "POST",
+          signal: searchAbort.signal,
+          headers: { "Content-Type": "application/json", ...adminHeaders() },
+          body: JSON.stringify({
+            origin,
+            destination,
+            departure_date,
+            return_date,
+            trip_type: currentTripType,
+            adults,
+            cabin_class,
+            direct_only,
+            sort_by: currentSort,
+            currency: "INR",
+            session_id: dashboardSessionId,
+            request_id: requestToken,
+          }),
+        });
+        if (myReqId !== activeRequestId) return;
+        const data = await res.json();
+        if (myReqId !== activeRequestId) return;
+        if (res.status === 409 && data.status === "superseded") return;
+        if (!res.ok) {
+          let msg = data.message || `Search failed (HTTP ${res.status}).`;
+          if (data.error_code === "ambiguous_location" && Array.isArray(data.candidates) && data.candidates.length) {
+            const opts = data.candidates.slice(0, 5).map((c) => `${c.city || c.name || ""} (${c.iata || ""})`).join(", ");
+            msg += ` Options: ${opts}`;
+          }
+          showFlightError(msg, res.status === 409 ? "warning_75" : "exhausted");
+          document.getElementById("flightsBody").innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(msg)}</td></tr>`;
+          return;
+        }
+        renderLiveBoard(data);
+        fetchSerpApi(false);
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (myReqId !== activeRequestId) return;
+        showFlightError("Network error while contacting flight search backend. No demo data was substituted.");
+        document.getElementById("flightsBody").innerHTML = '<tr><td colspan="8" class="empty">Unable to reach search server.</td></tr>';
+      } finally {
+        if (myReqId === activeRequestId) {
+          btn.disabled = false;
+          btn.textContent = "Search Live Flights";
+        }
+      }
+    }
+
+    async function selectOutboundFlight(offerId) {
+      showFlightError("");
+      if (searchAbort) searchAbort.abort();
+      searchAbort = new AbortController();
+      const myReqId = ++activeRequestId;
+      document.getElementById("flightsBody").innerHTML = '<tr><td colspan="8" class="empty">Fetching real returning flight options via departure token...</td></tr>';
+      try {
+        const res = await fetch("/api/flights/select-return", {
+          method: "POST",
+          signal: searchAbort.signal,
+          headers: { "Content-Type": "application/json", ...adminHeaders() },
+          body: JSON.stringify({
+            outbound_offer_id: offerId,
+            session_id: dashboardSessionId,
+            request_id: `${dashboardSessionId}_ret_${myReqId}`,
+          }),
+        });
+        if (myReqId !== activeRequestId) return;
+        const data = await res.json();
+        if (myReqId !== activeRequestId) return;
+        if (!res.ok) {
+          showFlightError(data.message || `Could not fetch return flights (HTTP ${res.status}).`);
+          document.getElementById("flightsBody").innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(data.message || "Unable to fetch return flights.")}</td></tr>`;
+          return;
+        }
+        renderLiveBoard(data);
+        fetchSerpApi(false);
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (myReqId !== activeRequestId) return;
+        showFlightError("Network error fetching return flights. No demo data was substituted.");
+      }
+    }
+
+    async function fetchBookingOptions(offerId) {
+      if (bookingAbort) bookingAbort.abort();
+      bookingAbort = new AbortController();
+      const myReqId = activeRequestId;
+      const drawer = document.getElementById("lfBookingDrawer");
+      const body = document.getElementById("lfBookingBody");
+      drawer.classList.add("show");
+      body.textContent = "Fetching verified booking options from SerpApi...";
+      try {
+        const res = await fetch("/api/flights/booking-options", {
+          method: "POST",
+          signal: bookingAbort.signal,
+          headers: { "Content-Type": "application/json", ...adminHeaders() },
+          body: JSON.stringify({ offer_id: offerId, session_id: dashboardSessionId }),
+        });
+        if (myReqId !== activeRequestId) return;
+        const data = await res.json();
+        if (myReqId !== activeRequestId) return;
+        if (!res.ok) {
+          body.textContent = data.message || `Could not fetch booking options (HTTP ${res.status}).`;
+          return;
+        }
+        const opts = data.booking_options || [];
+        let html = `<div><strong>${escapeHtml(data.route || "")}</strong> · <em>${escapeHtml(data.disclaimer || "")}</em></div>`;
+        if (data.price_changed) {
+          html += `<div style="color:var(--amber);margin-top:6px;">Fare changed: ${escapeHtml(data.currency || "")} ${fmtNum(data.original_price)} → ${fmtNum(data.latest_price)}</div>`;
+        }
+        const firstHandoff = opts.find((o) => o.handoff_url);
+        lastBookingContext = firstHandoff ? {
+          route: data.route || "",
+          provider_name: firstHandoff.book_with,
+          price_label: `${firstHandoff.currency || ""} ${fmtNum(firstHandoff.price)}`,
+          handoff_url: firstHandoff.handoff_url,
+        } : null;
+
+        if (opts.length) {
+          html += '<div class="booking-opt-list">' + opts.map((o) => `
+            <div class="booking-opt">
+              <div>
+                <strong>${escapeHtml(o.book_with)}</strong> ${o.is_airline ? '<span class="badge badge-direct">Airline</span>' : '<span class="badge badge-ok">Partner</span>'}
+                <span class="sub">${escapeHtml(o.currency || "")} ${fmtNum(o.price)} ${o.baggage_prices?.length ? "· " + escapeHtml(o.baggage_prices.join(", ")) : ""}</span>
+              </div>
+              ${o.handoff_url ? `<a class="btn-link" href="${escapeHtml(o.handoff_url)}" target="_blank" rel="noopener noreferrer">Open Verified Handoff</a>` : '<span class="sub">No direct handoff URL</span>'}
+            </div>
+          `).join("") + '</div>';
+        } else if (data.unavailable_reason) {
+          html += `<div style="margin-top:8px;">${escapeHtml(data.unavailable_reason)}</div>`;
+        }
+        if (data.fallback_search_url) {
+          html += `<div style="margin-top:8px;"><a class="btn-link" href="${escapeHtml(data.fallback_search_url)}" target="_blank" rel="noopener noreferrer">Fallback: Search on Google Flights</a></div>`;
+        }
+        if (lastBookingContext) {
+          html += `
+            <div class="sms-consent-box">
+              <strong style="font-size:0.8rem;color:var(--text);">Optional: Send Verified Handoff Link via SMS</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="smsPhoneInput" type="tel" placeholder="+919876543210" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:8px;font-size:0.82rem;" />
+                <label class="toggle"><input id="smsConsentChk" type="checkbox" /> I consent to receive this handoff link via SMS</label>
+                <button type="button" onclick="sendHandoffSms()">Send SMS</button>
+              </div>
+              <div id="smsSendStatus" style="font-size:0.78rem;color:var(--muted);"></div>
+            </div>
+          `;
+        }
+        body.innerHTML = html;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        body.textContent = "Error contacting booking options endpoint.";
+      }
+    }
+
+    async function sendHandoffSms() {
+      if (!lastBookingContext) return;
+      const phone = (document.getElementById("smsPhoneInput")?.value || "").trim();
+      const consent = Boolean(document.getElementById("smsConsentChk")?.checked);
+      const st = document.getElementById("smsSendStatus");
+      if (!consent) {
+        st.style.color = "var(--amber)";
+        st.textContent = "Please check the consent box before sending SMS.";
+        return;
+      }
+      if (!phone) {
+        st.style.color = "var(--amber)";
+        st.textContent = "Please enter a phone number.";
+        return;
+      }
+      st.style.color = "var(--muted)";
+      st.textContent = "Sending...";
+      const res = await fetch("/api/flights/send-sms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...adminHeaders() },
+        body: JSON.stringify({ ...lastBookingContext, phone, consent }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        st.style.color = "var(--red)";
+        st.textContent = data.message || "SMS send failed.";
+        return;
+      }
+      st.style.color = "var(--green)";
+      st.textContent = `SMS sent (${data.mode}). Handoff link only — not a confirmed reservation.`;
+    }
+
+    function wireAutocomplete(inputId, listId) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      let timer = null;
+      input.addEventListener("input", () => {
+        clearTimeout(timer);
+        const q = input.value.trim();
+        if (q.length < 2) {
+          list.classList.remove("show");
+          list.innerHTML = "";
+          return;
+        }
+        timer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/api/airports/suggest?q=${encodeURIComponent(q)}&limit=8`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const items = data.suggestions || [];
+            if (!items.length) {
+              list.classList.remove("show");
+              list.innerHTML = "";
+              return;
+            }
+            list.innerHTML = items.map((it) => `<div class="ac-item" data-val="${escapeHtml(it.value)}">${escapeHtml(it.label)}</div>`).join("");
+            list.classList.add("show");
+            list.querySelectorAll(".ac-item").forEach((el) => {
+              el.addEventListener("mousedown", (e) => {
+                e.preventDefault();
+                input.value = el.dataset.val;
+                list.classList.remove("show");
+              });
+            });
+          } catch (err) {
+            list.classList.remove("show");
+          }
+        }, 180);
+      });
+      input.addEventListener("blur", () => setTimeout(() => list.classList.remove("show"), 150));
+    }
+
+    window.fetchBookingOptions = fetchBookingOptions;
+    window.selectOutboundFlight = selectOutboundFlight;
+    window.resetDashboardSearch = resetDashboardSearch;
+    window.sendHandoffSms = sendHandoffSms;
+
     async function fetchAll() {
       try {
+        const reqId = activeRequestId;
+        const syncVoice = document.getElementById("syncVoiceToggle").checked;
+        const fQs = new URLSearchParams({
+          sort_by: currentSort,
+          direct_only: String(document.getElementById("directOnly").checked),
+          session_id: dashboardSessionId,
+          include_voice: String(syncVoice),
+          voice_since_version: String(voiceLastVersion),
+        });
         const [flightsRes, bookingsRes, smsRes] = await Promise.all([
-          fetch("/api/flights"),
+          fetch(`/api/flights?${fQs.toString()}`),
           fetch("/api/bookings"),
           fetch("/api/sms-log")
         ]);
@@ -1008,15 +1904,13 @@
         const bookingsData = await bookingsRes.json();
         const smsData = await smsRes.json();
 
-        allFlights = flightsData.flights || [];
-        const totalSeats = allFlights.reduce((sum, f) => sum + Number(f.seats_left || 0), 0);
-
-        document.getElementById("statFlights").textContent = allFlights.length;
-        document.getElementById("statSeats").textContent = totalSeats;
+        // Only update board when same generation/version changed (never restores cleared results!).
+        if (reqId === activeRequestId && flightsData.version !== liveBoardVersion) {
+          renderLiveBoard(flightsData);
+        }
 
         renderBookings(bookingsData.bookings || []);
         renderSms(smsData.messages || []);
-        renderFlights();
 
         document.getElementById("updatedAt").textContent = `Updated ${new Date().toLocaleTimeString()}`;
       } catch (err) {
@@ -1051,8 +1945,42 @@
 
     document.getElementById("refreshBtn").addEventListener("click", fetchAll);
     document.getElementById("serpRefreshBtn").addEventListener("click", () => fetchSerpApi(true));
-    document.getElementById("flightSearch").addEventListener("input", renderFlights);
-    document.getElementById("directOnly").addEventListener("change", renderFlights);
+    document.getElementById("liveSearchForm").addEventListener("submit", runLiveSearch);
+    document.getElementById("lfResetBtn").addEventListener("click", resetDashboardSearch);
+    document.getElementById("tripOneWayBtn").addEventListener("click", () => setTripType("one_way"));
+    document.getElementById("tripRoundBtn").addEventListener("click", () => setTripType("round_trip"));
+    document.getElementById("lfDepDate").addEventListener("change", (e) => {
+      const retInput = document.getElementById("lfRetDate");
+      if (e.target.value) {
+        retInput.min = e.target.value;
+        if (retInput.value && retInput.value < e.target.value) retInput.value = "";
+      }
+    });
+    document.getElementById("directOnly").addEventListener("change", () => fetchLiveBoard(false));
+    document.getElementById("lfBookingClose").addEventListener("click", () => {
+      document.getElementById("lfBookingDrawer").classList.remove("show");
+    });
+    document.querySelectorAll(".sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sort-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentSort = btn.dataset.sort;
+        fetchLiveBoard(false); // Zero SerpApi credits — pure local re-rank!
+      });
+    });
+    document.querySelectorAll(".route-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("lfOrigin").value = chip.dataset.origin;
+        document.getElementById("lfDest").value = chip.dataset.dest;
+        const dep = futureDateISO(14);
+        document.getElementById("lfDepDate").value = dep;
+        if (currentTripType === "round_trip") {
+          document.getElementById("lfRetDate").min = dep;
+          document.getElementById("lfRetDate").value = futureDateISO(21);
+        }
+        showFlightError("");
+      });
+    });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && !isPaused) {
         fetchAll();
@@ -1060,6 +1988,11 @@
       }
     });
 
+    // Enforce clean default empty state on every load/refresh (never restore stale results!).
+    document.getElementById("lfDepDate").min = futureDateISO(0);
+    setTripType("one_way", { clearReturn: true });
+    wireAutocomplete("lfOrigin", "acOrigin");
+    wireAutocomplete("lfDest", "acDest");
     fetchAll();
     fetchSerpApi(false);
     startPolling();
