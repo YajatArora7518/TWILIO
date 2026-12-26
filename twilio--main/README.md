@@ -2,7 +2,7 @@
 
 A local-first, conversational worldwide flight discovery assistant powered by **Qwen3 4B (`qwen3:4b-instruct-2507-q4_K_M`)** on Ollama and live **Google Flights via SerpApi**.
 
-> **Release status:** Local Hardened Release — **`PASS`** on branch **`fix/conversation-runtime`** (**`254/254`** automated tests passing; sole local LLM `qwen3:4b-instruct-2507-q4_K_M` verified; live SerpApi Account API, domestic, international, round-trip & booking handoff verified). **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls, live SMS delivery, and manual Chrome visual verification on or after **January 5, 2027**. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
+> **Release status:** Local Hardened Release — **`PASS`** on branch **`fix/conversation-runtime`** (**`276/276`** automated tests passing; **`20/20` search, `20/20` clarification, `20/20` memory, round-trip `ok`, `16/16` extended conversation**; desktop & mobile dashboard visually verified via isolated headless Chrome; clean GitHub clone install verified; sole local LLM `qwen3:4b-instruct-2507-q4_K_M`). **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls & live SMS delivery on or after **January 5, 2027** and completion of the 60-minute stability soak test. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
 
 ## Architecture
 
@@ -45,7 +45,7 @@ test_ws.py / WebSocket /ws
 
 ## Requirements
 
-- Windows with Python virtual environment at `C:\Users\yajat\Downloads\twilio--main\.venv`
+- Windows with Python 3.11+ virtual environment (avoid the `WindowsApps\python.exe` stub when creating a new venv; use the real Python executable)
 - [Ollama](https://ollama.com/) running locally on `127.0.0.1:11434`
 - Installed model: `qwen3:4b-instruct-2507-q4_K_M`
 - `.env` configured with `SERPAPI_API_KEY` (copy from `.env.example`; never commit `.env`)
@@ -92,18 +92,25 @@ TWILIO_VALIDATE_SIGNATURE=true
 RATE_LIMIT_SEARCH_PER_MIN=20
 RATE_LIMIT_SMS_PER_MIN=5
 RATE_LIMIT_REFRESH_PER_MIN=10
+WS_MAX_MSGS_PER_MIN=60
+TRUST_PROXY_HEADERS=false
+TRUSTED_PROXY_IPS=127.0.0.1,::1
+ALLOWED_ORIGINS=
 ```
 
 > **Note:** When `AI_PROVIDER_MODE=local`, `AUTO_PRIMARY_PROVIDER` is ignored and Gemini stays completely inactive (`gemini_active: false`).
 
 ## Verification Summary & Exact Case Reconciliation
 
-- **Automated pytest suite:** **`254 / 254 PASS`** (all mocked transports, `0` live Twilio or SerpApi credits).
-- **Conversational runtime harness (`scripts/run_final_e2e_runtime.py`):** **130 unique test cases** (previously mislabeled as "140-case" in legacy script headings):
-  - **60 live local Qwen3 WebSocket E2E cases:** `20` basic prompts + `20` aviation knowledge prompts (keyword-checked) + `10` interruptions/DTMF + `10` invalid WS frames.
-  - **60 deterministic intent-routing-only cases:** `20` flight search + `20` clarification + `20` multi-turn memory.
-  - **10 unit / mocked exception-classifier cases:** `classify_runtime_error`.
-  - **Separate (not counted in the 130):** `4` voice smoke turns, `5` natural multi-turn switching turns, `2` concurrent sessions, and `4` live SerpApi calls (`DEL→BOM`, `DEL→BKK`, `DEL↔DXB` outbound + return + booking options).
+- **Automated pytest suite:** **`276 / 276 PASS`** (mocked transports, `0` live Twilio or SerpApi credits).
+- **Real application-level behavioral suite (`scripts/eval_60_behavioral_and_extended.py`, live local Qwen3 + mocked SerpApi):**
+  - `SEARCH_20`: **`20/20`** (exact IATA/date/stops/round-trip args verified)
+  - `CLARIF_20`: **`20/20`** (`0` premature search calls, asks clarifying question, no fake fares)
+  - `MEMORY_20`: **`20/20`** (compare, one-way/round-trip select, booking link, compound/pref updates, SMS consent, cancel, goodbye)
+  - Round-trip transition (`DEL↔DXB`): **`ok=True`** (`departure_token` → return → `booking_token`)
+  - Extended 16-turn natural conversation: **`16/16`** (median `722.9 ms`, P95 `1,446.6 ms`, zero stale fares after reset)
+- **Conversational WS runtime harness (`scripts/run_final_e2e_runtime.py`):** **130 unique cases** (`60` live local Qwen3 WS E2E + `60` deterministic routing + `10` exception classifiers), plus separately `4/4` smoke turns, `5` multi-turn switching turns, `2` concurrent sessions, and `4` live SerpApi calls.
+- **Dashboard visual & interactive verification:** Verified via isolated headless Chrome CDP on **desktop (`1440×900`)** and **mobile (`390×844`)** — `0` console errors, `0` network failures, `horizOverflow: false`, inline round-trip validation, London metro autocomplete, and `Reset` verified.
 
 ## Known Limitations
 

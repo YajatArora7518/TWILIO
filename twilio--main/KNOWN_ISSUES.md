@@ -13,11 +13,14 @@ Last updated: **2026-12-26** (branch: `fix/conversation-runtime`)
 | One-Way / Round-Trip separation & return-leg API | **Implemented & Verified** | Live `DEL ↔ DXB` (`13` out / `10` ret / `14` booking options) + mocked pytest |
 | Local airport autocomplete & popular route shortcuts | **Implemented & Verified** | Live `/api/airports/suggest` (`DEL`, `London` metro, 0 credits) |
 | Booking handoff interstitial (`/book/{id}`) | **Implemented & Verified** | SQLite persistence, TTL purge, `is_confirmed_booking: false` disclaimer |
-| Endpoint auth, rate limiting & PII masking | **Implemented & Verified** | `_require_admin_access`, `_SlidingWindowRateLimiter`, `_mask_phone`, `redact_secrets` (`51` new tests) |
-| Twilio `/twiml` webhook signature validation | **Implemented & Verified (Mocked)** | `RequestValidator` + stdlib `parse_qsl` (fixed missing `python-multipart` bug); live webhook pending Jan 5 |
+| Endpoint auth, WS auth, rate limiting & PII masking | **Implemented & Verified** | `ADMIN_API_TOKEN`, single-use `/twiml` WS tickets, CSWSH Origin, trusted proxy XFF, rate limits, PII masking (`68` security tests) |
+| Twilio `/twiml` webhook signature validation | **Implemented & Verified (Mocked)** | `RequestValidator` + stdlib `parse_qsl` + XML escaping; live webhook pending Jan 5 |
 | Twilio credentials (`Account.json`) | **Resolved (Read-Only HTTP 200)** | Previous `HTTP 401` resolved (`status=active`, `type=Trial`, $0 read-only check) |
 | Local Qwen3 (`qwen3:4b-instruct-2507-q4_K_M`) | **Verified Sole Active LLM** | `AI_PROVIDER_MODE=local`, `gemini_active: false`, `ollama list` confirmed (`2.5 GB`) |
-| Automated browser visual screenshots | **Pending / Chrome Debug Disabled** | `DevToolsActivePort` not found (remote debugging off); manual Chrome check pending |
+| 60-case behavioral & 16-turn extended suite | **Implemented & Verified** | `SEARCH 20/20`, `CLARIF 20/20`, `MEMORY 20/20`, round-trip `ok`, `EXTENDED 16/16` (0 SerpApi credits) |
+| Desktop & mobile visual/interactive dashboard | **Verified (Headless Chrome CDP)** | `1440×900` & `390×844`: `0` console/network errors, `horizOverflow: false`, mobile badge & placeholder fixed |
+| Clean GitHub clone install (`fix/conversation-runtime`) | **Verified (Fix Committed)** | `pip install -r requirements.txt` OK, `.env` absent, auto-DB-schema bug fixed (`276/276` pytest) |
+| 60-minute local stability soak test | **Script Ready / Running Separately** | `scripts/stability_60min.py` (`3600s` genuine wall-clock, 0 SerpApi/Twilio credits) |
 | Real Twilio PSTN calls & live SMS delivery | **On Hold (Jan 5, 2027)** | Deferred until Twilio credits become available & user approves |
 | V6-EN fine-tuned QLoRA GPU training | **Prepared, Not Started** | V4/V5/V6 artifacts preserved under `model-training/exports/` |
 

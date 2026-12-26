@@ -46,7 +46,7 @@ from app.flight_engine.serpapi_monitor import SerpApiMonitor
 from app.flight_engine.service import GlobalFlightSearchEngine
 from app.llm import VoiceSession, get_flight_search_mode
 from app.llm_router import LLMRouter, classify_runtime_error, get_response_format
-from app.seed import DB_PATH
+from app.seed import DB_PATH, init_db
 from app.sms import _send_sms, sms_log
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -364,6 +364,7 @@ def _require_admin_access(request: Request) -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    init_db(DB_PATH, seed_demo=False)
     warmup_task: asyncio.Task | None = None
     if llm_router.mode == "local" or (
         llm_router.mode == "auto" and llm_router.primary == "local"
@@ -398,10 +399,16 @@ WELCOME_GREETING = "Hi! Where would you like to fly from, to, and when?"
 def _read_db(query: str, params: tuple = ()) -> list[dict]:
     if not DB_PATH.exists():
         return []
-    with closing(sqlite3.connect(DB_PATH)) as conn:
-        conn.row_factory = sqlite3.Row
-        rows = conn.execute(query, params).fetchall()
-    return [dict(row) for row in rows]
+    try:
+        with closing(sqlite3.connect(DB_PATH)) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(query, params).fetchall()
+        return [dict(row) for row in rows]
+    except sqlite3.OperationalError as exc:
+        if "no such table" in str(exc).lower():
+            init_db(DB_PATH, seed_demo=False)
+            return []
+        raise
 
 
 def _derive_public_base_url(websocket: WebSocket) -> str:
