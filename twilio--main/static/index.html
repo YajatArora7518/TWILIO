@@ -1552,7 +1552,7 @@
         voice_since_version: String(voiceLastVersion),
       });
       const reqId = activeRequestId;
-      const res = await fetch(`/api/flights?${qs.toString()}`);
+      const res = await fetch(`/api/flights?${qs.toString()}`, { headers: adminHeaders() });
       if (!res.ok || reqId !== activeRequestId) return;
       const data = await res.json();
       if (reqId !== activeRequestId) return;
@@ -1677,7 +1677,7 @@
         if (myReqId !== activeRequestId) return;
         if (res.status === 409 && data.status === "superseded") return;
         if (!res.ok) {
-          let msg = data.message || `Search failed (HTTP ${res.status}).`;
+          let msg = data.message || data.detail || `Search failed (HTTP ${res.status}).`;
           if (data.error_code === "ambiguous_location" && Array.isArray(data.candidates) && data.candidates.length) {
             const opts = data.candidates.slice(0, 5).map((c) => `${c.city || c.name || ""} (${c.iata || ""})`).join(", ");
             msg += ` Options: ${opts}`;
@@ -1722,8 +1722,9 @@
         const data = await res.json();
         if (myReqId !== activeRequestId) return;
         if (!res.ok) {
-          showFlightError(data.message || `Could not fetch return flights (HTTP ${res.status}).`);
-          document.getElementById("flightsBody").innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(data.message || "Unable to fetch return flights.")}</td></tr>`;
+          const errMsg = data.message || data.detail || `Could not fetch return flights (HTTP ${res.status}).`;
+          showFlightError(errMsg);
+          document.getElementById("flightsBody").innerHTML = `<tr><td colspan="8" class="empty">${escapeHtml(errMsg)}</td></tr>`;
           return;
         }
         renderLiveBoard(data);
@@ -1754,7 +1755,7 @@
         const data = await res.json();
         if (myReqId !== activeRequestId) return;
         if (!res.ok) {
-          body.textContent = data.message || `Could not fetch booking options (HTTP ${res.status}).`;
+          body.textContent = data.message || data.detail || `Could not fetch booking options (HTTP ${res.status}).`;
           return;
         }
         const opts = data.booking_options || [];
@@ -1895,10 +1896,15 @@
           voice_since_version: String(voiceLastVersion),
         });
         const [flightsRes, bookingsRes, smsRes] = await Promise.all([
-          fetch(`/api/flights?${fQs.toString()}`),
-          fetch("/api/bookings"),
-          fetch("/api/sms-log")
+          fetch(`/api/flights?${fQs.toString()}`, { headers: adminHeaders() }),
+          fetch("/api/bookings", { headers: adminHeaders() }),
+          fetch("/api/sms-log", { headers: adminHeaders() })
         ]);
+
+        if (bookingsRes.status === 401 || smsRes.status === 401 || flightsRes.status === 401) {
+          document.getElementById("updatedAt").textContent = "Admin token required — click Refresh Account";
+          return;
+        }
 
         const flightsData = await flightsRes.json();
         const bookingsData = await bookingsRes.json();

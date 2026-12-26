@@ -4,9 +4,13 @@ import json
 import os
 import re
 import sqlite3
+import threading
+import time
 import uuid
+from collections import deque
 from contextlib import asynccontextmanager, closing, suppress
 from pathlib import Path
+from urllib.parse import parse_qsl
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -93,6 +97,99 @@ class DashboardSmsPayload(BaseModel):
     consent: bool = False
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
+
+
+class _SlidingWindowRateLimiter:
+    """Lightweight thread-safe per-(bucket, client_ip) sliding-window rate limiter."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._hits: dict[tuple[str, str], deque[float]] = {}
+
+    def check(self, bucket: str, client_ip: str, *, limit: int, window_seconds: float = 60.0) -> tuple[bool, int]:
+        now = time.monotonic()
+        cutoff = now - window_seconds
+        key = (bucket, client_ip or "unknown")
+        with self._lock:
+            dq = self._hits.setdefault(key, deque())
+            while dq and dq[0] <= cutoff:
+                dq.popleft()
+            if len(dq) >= limit:
+                retry_after = max(1, int(window_seconds - (now - dq[0])) + 1)
+                return False, retry_after
+            dq.append(now)
+            # Bounded cleanup if many distinct keys accumulate.
+            if len(self._hits) > 1024:
+                stale = [k for k, v in self._hits.items() if not v or v[-1] <= cutoff]
+                for k in stale:
+                    self._hits.pop(k, None)
+            return True, 0
+
+    def reset(self) -> None:
+        with self._lock:
+            self._hits.clear()
+
+
+rate_limiter = _SlidingWindowRateLimiter()
+
+
+def _enforce_rate_limit(request: Request, bucket: str, env_var: str, default_limit: int) -> None:
+    try:
+        limit = max(1, int(os.getenv(env_var, str(default_limit))))
+    except ValueError:
+        limit = default_limit
+    client_ip = (request.client.host if request.client else "unknown").strip().lower()
+    allowed, retry_after = rate_limiter.check(bucket, client_ip, limit=limit, window_seconds=60.0)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Rate limit exceeded ({limit}/min for {bucket}). Please retry in {retry_after}s.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+def _limit_search(request: Request) -> None:
+    _enforce_rate_limit(request, "flight_search", "RATE_LIMIT_SEARCH_PER_MIN", 20)
+
+
+def _limit_sms(request: Request) -> None:
+    _enforce_rate_limit(request, "sms_send", "RATE_LIMIT_SMS_PER_MIN", 5)
+
+
+def _limit_refresh(request: Request) -> None:
+    _enforce_rate_limit(request, "serpapi_refresh", "RATE_LIMIT_REFRESH_PER_MIN", 10)
+
+
+def _validate_twilio_request(request: Request, form_params: dict[str, str]) -> bool:
+    """Validate Twilio X-Twilio-Signature when TWILIO_VALIDATE_SIGNATURE=true.
+
+    In local dev (flag false/unset), allows loopback/TestClient only and blocks remote callers.
+    """
+    validate_flag = os.getenv("TWILIO_VALIDATE_SIGNATURE", "").strip().lower() in {"1", "true", "yes"}
+    if not validate_flag:
+        client_host = (request.client.host if request.client else "").strip().lower()
+        return client_host in _LOOPBACK_HOSTS
+
+    auth_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+    signature = request.headers.get("x-twilio-signature", "").strip()
+    if not auth_token or not signature:
+        return False
+
+    from twilio.request_validator import RequestValidator
+
+    public_base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if public_base and public_base.startswith(("https://", "http://")):
+        url = f"{public_base}{request.url.path}"
+        if request.url.query:
+            url = f"{url}?{request.url.query}"
+    else:
+        proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+        host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+        url = f"{proto}://{host}{request.url.path}"
+        if request.url.query:
+            url = f"{url}?{request.url.query}"
+
+    return bool(RequestValidator(auth_token).validate(url, form_params, signature))
 
 
 def _require_admin_access(request: Request) -> None:
@@ -187,7 +284,7 @@ def health():
     return {"status": "ok", "mode": get_flight_search_mode()}
 
 
-@app.get("/api/engine/status")
+@app.get("/api/engine/status", dependencies=[Depends(_require_admin_access)])
 def api_engine_status():
     """Sanitized status & usage telemetry for the live flight engine and AI router (no secrets)."""
     metrics = flight_engine.get_usage_metrics()
@@ -221,7 +318,7 @@ async def api_serpapi_analytics():
     return serpapi_monitor.get_analytics()
 
 
-@app.post("/api/serpapi/refresh", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/serpapi/refresh", dependencies=[Depends(_require_admin_access), Depends(_limit_refresh)])
 async def api_serpapi_refresh():
     """Force-refresh official SerpApi Account API snapshot (coalesced, zero search credits)."""
     return await serpapi_monitor.refresh()
@@ -265,7 +362,7 @@ def api_airports_suggest(
     return {"query": q, "suggestions": flight_engine.airports.suggest(q, limit=limit)}
 
 
-@app.get("/api/flights")
+@app.get("/api/flights", dependencies=[Depends(_require_admin_access)])
 def api_flights(
     sort_by: str | None = Query(default=None),
     direct_only: bool = Query(default=False),
@@ -313,7 +410,7 @@ def api_flights_reset(payload: DashboardResetPayload):
     }
 
 
-@app.post("/api/flights/search", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/flights/search", dependencies=[Depends(_require_admin_access), Depends(_limit_search)])
 async def api_flights_search(payload: DashboardSearchPayload):
     """Execute a real Google Flights search via GlobalFlightSearchEngine (never falls back to demo data)."""
     if get_flight_search_mode() != "live":
@@ -403,7 +500,7 @@ async def api_flights_search(payload: DashboardSearchPayload):
     )
 
 
-@app.post("/api/flights/select-return", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/flights/select-return", dependencies=[Depends(_require_admin_access), Depends(_limit_search)])
 async def api_flights_select_return(payload: DashboardReturnSearchPayload):
     """Fetch real returning flight options for a selected round-trip outbound flight using departure_token."""
     outbound, out_res, _ = live_board.find_offer(payload.outbound_offer_id, session_id=payload.session_id)
@@ -451,7 +548,7 @@ async def api_flights_select_return(payload: DashboardReturnSearchPayload):
     return live_board.get_snapshot(session_id=payload.session_id)
 
 
-@app.post("/api/flights/booking-options", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/flights/booking-options", dependencies=[Depends(_require_admin_access), Depends(_limit_search)])
 async def api_flights_booking_options(payload: DashboardBookingPayload, request: Request):
     """Fetch verified booking handoff links for an offer returned in the session's live search."""
     offer, res, sel_out = live_board.find_offer(payload.offer_id, session_id=payload.session_id)
@@ -529,7 +626,7 @@ async def api_flights_booking_options(payload: DashboardBookingPayload, request:
     }
 
 
-@app.post("/api/flights/send-sms", dependencies=[Depends(_require_admin_access)])
+@app.post("/api/flights/send-sms", dependencies=[Depends(_require_admin_access), Depends(_limit_sms)])
 def api_flights_send_sms(payload: DashboardSmsPayload):
     """Send a verified booking handoff link by SMS ONLY with explicit user consent."""
     if not payload.consent:
@@ -566,7 +663,7 @@ def _mask_phone(phone: str | None) -> str:
     return f"{text[:3]}{'*' * max(2, len(text) - 7)}{text[-4:]}"
 
 
-@app.get("/api/bookings")
+@app.get("/api/bookings", dependencies=[Depends(_require_admin_access)])
 def api_bookings():
     bookings = _read_db(
         """
@@ -586,14 +683,41 @@ def api_bookings():
     return {"count": len(bookings), "bookings": bookings}
 
 
-@app.get("/api/sms-log")
+@app.get("/api/sms-log", dependencies=[Depends(_require_admin_access)])
 def api_sms_log():
-    messages = list(reversed(sms_log))
-    return {"count": len(messages), "messages": messages}
+    secrets = (
+        os.getenv("SERPAPI_API_KEY", ""),
+        os.getenv("LLM_API_KEY", ""),
+        os.getenv("TWILIO_AUTH_TOKEN", ""),
+        os.getenv("TWILIO_ACCOUNT_SID", ""),
+    )
+    sanitized: list[dict] = []
+    for entry in reversed(sms_log):
+        copy = dict(entry)
+        copy["to"] = _mask_phone(copy.get("to"))
+        if isinstance(copy.get("body"), str):
+            copy["body"] = redact_secrets(copy["body"], secrets)
+        sanitized.append(copy)
+    return {"count": len(sanitized), "messages": sanitized}
 
 
 @app.post("/twiml")
 async def twiml(request: Request):
+    form_params: dict[str, str] = {}
+    content_type = request.headers.get("content-type", "").lower()
+    raw_body = await request.body()
+    if raw_body and "application/x-www-form-urlencoded" in content_type:
+        decoded = raw_body.decode("utf-8", errors="replace")
+        for key, value in parse_qsl(decoded, keep_blank_values=True):
+            form_params[str(key)] = str(value)
+    elif raw_body and "multipart/form-data" in content_type:
+        form = await request.form()
+        form_params = {str(k): str(v) for k, v in form.items()}
+    if not _validate_twilio_request(request, form_params):
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid or missing Twilio webhook signature.",
+        )
     host = request.headers.get("x-forwarded-host") or request.headers.get("host") or "localhost:8000"
     ws_url = f"wss://{host}/ws"
     xml = (
