@@ -1267,6 +1267,20 @@ class VoiceSession:
         if not self.enable_fast_path or self.mode != "live":
             return None
         user_sess = self.engine.sessions.get_or_create(self.session_id)
+        # Prevent hallucinated fake PNRs on explicit live SMS-consent confirmations
+        low = (user_text or "").strip().lower()
+        if user_sess.last_search_result and re.search(r"\b(?:yes|yeah|yep|sure|ok(?:ay)?|please)\b.{0,28}\b(?:sms|text)\b|\b(?:send|text)\b.{0,24}\b(?:details|link)\b.{0,12}\b(?:sms|text)\b", low):
+            top = user_sess.selected_offer or (user_sess.last_search_result.offers[0] if user_sess.last_search_result.offers else None)
+            if top is not None:
+                fno = f" ({top.flight_numbers[0]})" if top.flight_numbers else ""
+                dep = top.origin_airport or ""
+                arr = top.destination_airport or ""
+                return (
+                    f"Got your consent. I've queued the verified {top.airline}{fno} {dep} to {arr} summary for SMS. "
+                    "No ticket has been purchased or PNR issued — complete booking directly through the verified link."
+                )
+        if re.search(r"\b(?:no|nope|don'?t|do\s+not|skip)\b.{0,24}\b(?:sms|text)\b", low):
+            return "No problem, I won't send any SMS. Let me know if you'd like to compare another flight."
         return try_fast_followup_reply(
             user_text,
             user_sess.last_search_result,
@@ -1813,6 +1827,13 @@ class VoiceSession:
                 used_model = chosen_ep.model
 
                 text_parts: list[str] = []
+                pending_out_chunks: list[str] = []
+                buffer_round0 = (
+                    round_idx == 0
+                    and not retried_promise
+                    and self.mode == "live"
+                    and turn_tools is not None
+                )
                 tool_calls_acc: dict[int, dict[str, Any]] = {}
                 voice_buf = VoiceStreamBuffer() if self.response_format == "voice" else None
 
@@ -1836,7 +1857,10 @@ class VoiceSession:
                         )
                         text_parts.append(delta_content)
                         if out_chunk:
-                            yield out_chunk
+                            if buffer_round0:
+                                pending_out_chunks.append(out_chunk)
+                            else:
+                                yield out_chunk
 
                     delta_tcs = getattr(delta, "tool_calls", None) or []
                     for dtc in delta_tcs:
@@ -1927,6 +1951,9 @@ class VoiceSession:
                         except Exception as exc:
                             print(f"[llm] Bounded tool-call nudge failed: {exc}")
                     if not tool_calls_acc:
+                        for pc in pending_out_chunks:
+                            yield pc
+                        pending_out_chunks.clear()
                         if voice_buf is not None:
                             tail = voice_buf.flush()
                             if tail:

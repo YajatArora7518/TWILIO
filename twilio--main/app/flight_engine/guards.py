@@ -121,7 +121,7 @@ def resolve_relative_date(text: str, reference_date: date | None = None) -> date
     Handles today/aaj, tomorrow/kal, day after tomorrow/parso, and next Monday..Sunday
     across month, year, and leap-year boundaries.
     """
-    ref = reference_date or date.today()
+    ref = reference_date or date.fromisoformat(local_today_iso())
     low = (text or "").strip().lower()
     if not low:
         return None

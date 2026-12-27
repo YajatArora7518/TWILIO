@@ -789,6 +789,21 @@ def api_flights_send_sms(payload: DashboardSmsPayload):
         return _error_response(400, "invalid_phone", "Invalid recipient phone number format.")
     if not is_safe_http_url(payload.handoff_url):
         return _error_response(400, "invalid_url", "Invalid booking handoff URL.")
+    parsed_handoff = urlparse(payload.handoff_url.strip())
+    handoff_match = re.fullmatch(r"/book/([A-Za-z0-9_-]{8,128})", parsed_handoff.path or "")
+    if not handoff_match:
+        return _error_response(
+            400,
+            "invalid_handoff_url",
+            "SMS handoff links must reference a verified booking handoff issued by this server.",
+        )
+    handoff_rec, handoff_status = handoff_store.get(handoff_match.group(1))
+    if handoff_status != "ok" or handoff_rec is None:
+        return _error_response(
+            400,
+            "handoff_not_found_or_expired",
+            "Booking handoff link was not issued by this server or has expired. Please fetch fresh booking options.",
+        )
     body = (
         f"SkyLine Flight Handoff ({payload.route})\n"
         f"Partner: {payload.provider_name}"

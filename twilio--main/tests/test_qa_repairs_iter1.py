@@ -78,11 +78,19 @@ def test_sms_api_never_falsely_reports_duplicate_as_sent(monkeypatch) -> None:
     main_mod.rate_limiter.reset()
     reset_sms_dedup()
     client = TestClient(main_mod.app)
+    from app.flight_engine.models import BookingOption, BookingRequestSpec
+    spec = BookingRequestSpec(url="https://partner.example/book", method="GET")
+    rec = main_mod.handoff_store.create(
+        owner_session_id="test_qa_dup",
+        option=BookingOption(book_with="IndiGo", is_airline=True, price=5600, currency="INR", booking_request=spec),
+        request_spec=spec,
+        route_label="DEL -> BOM",
+    )
     payload = {
         "phone": "+15550007777",
         "route": "DEL -> BOM",
         "provider_name": "IndiGo",
-        "handoff_url": "https://example.com/book/demo",
+        "handoff_url": f"http://127.0.0.1:8000/book/{rec.handoff_id}",
         "consent": True,
     }
     r1 = client.post("/api/flights/send-sms", json=payload)

@@ -174,6 +174,15 @@ def test_production_sms_rate_limit_enforced(monkeypatch):
     main_mod.rate_limiter.reset()
     reset_sms_dedup()
     client = TestClient(main_mod.app)
+    from app.flight_engine.models import BookingOption, BookingRequestSpec
+    spec = BookingRequestSpec(url="https://partner.example/book", method="GET")
+    rec = main_mod.handoff_store.create(
+        owner_session_id="test_sms_rl",
+        option=BookingOption(book_with="IndiGo", is_airline=True, price=5600, currency="INR", booking_request=spec),
+        request_spec=spec,
+        route_label="DEL -> BOM",
+    )
+    handoff_url = f"http://localhost:8000/book/{rec.handoff_id}"
     statuses = []
     for i in range(6):
         resp = client.post(
@@ -182,7 +191,7 @@ def test_production_sms_rate_limit_enforced(monkeypatch):
                 "phone": "+15550008888",
                 "route": f"DEL -> BOM #{i}",
                 "provider_name": "IndiGo",
-                "handoff_url": "http://localhost:8000/book/demo",
+                "handoff_url": handoff_url,
                 "consent": True,
             },
         )

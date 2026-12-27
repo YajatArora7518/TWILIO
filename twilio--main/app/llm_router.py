@@ -265,10 +265,14 @@ def _speak_currency_match(match: re.Match[str]) -> str:
 
 
 def normalize_speech_text(text: str) -> str:
-    """Normalize currency amounts, durations, and route symbols for natural TTS speech."""
+    """Normalize currency amounts, durations, markdown links/URLs, and symbols for natural TTS speech."""
     if not text:
         return text
-    out = _CURRENCY_AMOUNT_RE.sub(_speak_currency_match, text)
+    out = _MARKDOWN_LINK_RE.sub(r"\1", text)
+    out = _BARE_URL_RE.sub("", out)
+    out = _HEADER_RE.sub("", out)
+    out = _BULLET_RE.sub("", out)
+    out = _CURRENCY_AMOUNT_RE.sub(_speak_currency_match, out)
     # Compact flight durations: "2h 15m" -> "2 hours and 15 minutes"
     def _hm(m: re.Match[str]) -> str:
         h, mins = int(m.group(1)), int(m.group(2))

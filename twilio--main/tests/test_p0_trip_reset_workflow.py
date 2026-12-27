@@ -245,16 +245,25 @@ def test_sms_handoff_requires_explicit_consent(monkeypatch) -> None:
     monkeypatch.delenv("TWILIO_AUTH_TOKEN", raising=False)
     monkeypatch.delenv("TWILIO_PHONE_NUMBER", raising=False)
     client = TestClient(main_mod.app)
+    from app.flight_engine.models import BookingOption, BookingRequestSpec
+    spec = BookingRequestSpec(url="https://partner.example/book", method="GET")
+    rec = main_mod.handoff_store.create(
+        owner_session_id="test_p0",
+        option=BookingOption(book_with="IndiGo", is_airline=True, price=5600, currency="INR", booking_request=spec),
+        request_spec=spec,
+        route_label="DEL -> BOM",
+    )
+    valid_url = f"http://127.0.0.1:8000/book/{rec.handoff_id}"
     r_no = client.post("/api/flights/send-sms", json={
         "phone": "+919876543210", "route": "DEL -> BOM", "provider_name": "IndiGo",
-        "price_label": "INR 5,600", "handoff_url": "http://127.0.0.1:8000/book/abc123", "consent": False,
+        "price_label": "INR 5,600", "handoff_url": valid_url, "consent": False,
     })
     assert r_no.status_code == 400
     assert r_no.json()["error_code"] == "consent_required"
 
     r_yes = client.post("/api/flights/send-sms", json={
         "phone": "+919876543210", "route": "DEL -> BOM", "provider_name": "IndiGo",
-        "price_label": "INR 5,600", "handoff_url": "http://127.0.0.1:8000/book/abc123", "consent": True,
+        "price_label": "INR 5,600", "handoff_url": valid_url, "consent": True,
     })
     assert r_yes.status_code == 200
     assert r_yes.json()["sent"] is True
