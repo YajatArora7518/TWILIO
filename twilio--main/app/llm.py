@@ -100,20 +100,34 @@ def _choice_token_budgets(user_text: str) -> tuple[int, int]:
 
 
 def _has_repetition_loop(text: str) -> bool:
-    """Detect degenerate repetition loops (same 6+ word phrase repeated 3+ times)."""
+    """Detect degenerate repetition loops without false-positiving on structured option tables.
+
+    Structured 4-option flight comparisons legitimately reuse short phrases (e.g.
+    "total cost = base + fee") once per option across paragraphs. Genuine loops
+    repeat a 6-word phrase 3+ times within a tight 60-word window OR repeat an
+    8-word phrase 4+ times anywhere in the response.
+    """
     cleaned = re.sub(r"\s+", " ", (text or "").strip().lower())
     if len(cleaned) < 60:
         return False
     words = cleaned.split()
     if len(words) < 18:
         return False
-    seen: dict[tuple[str, ...], int] = {}
+    positions: dict[tuple[str, ...], list[int]] = {}
     for i in range(len(words) - 5):
         gram = tuple(words[i : i + 6])
-        cnt = seen.get(gram, 0) + 1
-        if cnt >= 3:
+        hits = positions.setdefault(gram, [])
+        hits.append(i)
+        if len(hits) >= 3 and (hits[-1] - hits[-3]) <= 60:
             return True
-        seen[gram] = cnt
+    if len(words) >= 32:
+        seen8: dict[tuple[str, ...], int] = {}
+        for i in range(len(words) - 7):
+            g8 = tuple(words[i : i + 8])
+            c8 = seen8.get(g8, 0) + 1
+            if c8 >= 4:
+                return True
+            seen8[g8] = c8
     return False
 
 
