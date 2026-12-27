@@ -559,6 +559,92 @@ class AirportIndex:
         if metro_res:
             return metro_res
 
+        # 4b. Compound "City IATA" / "City (IATA)" / "City AirportName" (e.g. "New York JFK", "Paris CDG", "Tokyo Haneda", "Seoul Incheon")
+        _HUB_NICKNAMES = {
+            "haneda": "HND", "narita": "NRT", "incheon": "ICN", "gimpo": "GMP",
+            "heathrow": "LHR", "gatwick": "LGW", "stansted": "STN", "luton": "LTN",
+            "charles de gaulle": "CDG", "roissy": "CDG", "orly": "ORY",
+            "laguardia": "LGA", "newark": "EWR", "jfk": "JFK", "kennedy": "JFK",
+            "ohare": "ORD", "o hare": "ORD", "midway": "MDW", "changi": "SIN",
+            "suvarnabhumi": "BKK", "don mueang": "DMK", "pudong": "PVG", "hongqiao": "SHA",
+            "kastrup": "CPH", "schiphol": "AMS", "barajas": "MAD", "fiumicino": "FCO",
+            "ciampino": "CIA", "malpensa": "MXP", "linate": "LIN", "ataturk": "ISL",
+            "sabiha": "SAW", "ben gurion": "TLV", "chhatrapati shivaji": "BOM",
+            "indira gandhi": "DEL", "kempegowda": "BLR", "mopa": "GOX", "dabolim": "GOI",
+        }
+        tokens = raw.replace("(", " ").replace(")", " ").split()
+        if len(tokens) >= 2:
+            tail = tokens[-1].strip(",.;:").upper()
+            if _IATA_RE.match(tail) and tail in self._airports:
+                info = self._airports[tail]
+                prefix_norm = normalize_text(" ".join(tokens[:-1]))
+                city_norm = normalize_text(info.city or "")
+                name_norm = normalize_text(info.name or "")
+                metro_hits = self._resolve_metro(" ".join(tokens[:-1]), prefix_norm)
+                metro_codes = set(metro_hits.codes) if metro_hits else set()
+                if (
+                    prefix_norm in city_norm
+                    or city_norm in prefix_norm
+                    or prefix_norm in name_norm
+                    or tail in metro_codes
+                ):
+                    return AirportResolutionResult(
+                        status="resolved",
+                        query=raw,
+                        codes=[info.iata],
+                        airports=[info],
+                        city=info.city,
+                        country=info.country,
+                    )
+            # Check well-known global hub nicknames anywhere in the query suffix
+            for nick, code in _HUB_NICKNAMES.items():
+                if re.search(rf"\b{re.escape(nick)}\b", norm) and code in self._airports:
+                    info = self._airports[code]
+                    return AirportResolutionResult(
+                        status="resolved",
+                        query=raw,
+                        codes=[info.iata],
+                        airports=[info],
+                        city=info.city,
+                        country=info.country,
+                    )
+            # Split "City AirportKeyword" (e.g. "Tokyo Haneda", "Seoul Incheon", "London Heathrow")
+            for split_idx in range(1, len(tokens)):
+                prefix = " ".join(tokens[:split_idx])
+                suffix_norm = normalize_text(" ".join(tokens[split_idx:]))
+                if len(suffix_norm) < 3:
+                    continue
+                p_norm = normalize_text(prefix)
+                cand_res = self._resolve_metro(prefix, p_norm)
+                cand_airports = cand_res.airports if cand_res and cand_res.airports else self._by_city.get(p_norm, [])
+                if not cand_airports:
+                    continue
+                matched_ap = [
+                    a for a in self._commercial_first(cand_airports)
+                    if suffix_norm in normalize_text(a.name)
+                ]
+                if len(matched_ap) == 1:
+                    only = matched_ap[0]
+                    return AirportResolutionResult(
+                        status="resolved",
+                        query=raw,
+                        codes=[only.iata],
+                        airports=[only],
+                        city=only.city,
+                        country=only.country,
+                    )
+                if len(matched_ap) > 1:
+                    intl = [a for a in matched_ap if "international" in a.name.lower()]
+                    pick = intl[0] if len(intl) == 1 else matched_ap[0]
+                    return AirportResolutionResult(
+                        status="resolved",
+                        query=raw,
+                        codes=[pick.iata],
+                        airports=[pick],
+                        city=pick.city,
+                        country=pick.country,
+                    )
+
         # 5. Exact city match across all 7,964 global airports
         city_hits = self._commercial_first(self._by_city.get(norm, []))
         if city_hits:
