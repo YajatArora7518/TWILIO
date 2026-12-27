@@ -1,33 +1,60 @@
-"""Deterministic reasoning engines for safe math, finance, calendar/timezone, and itinerary optimization.
+"""Validated, typed, transactional deterministic reasoning engine.
 
-Design guarantees:
-- ZERO `eval()` or dynamic code execution — pure `ast` evaluator with `Decimal`.
-- Exact signed decimal formatting (including values in (-1, 0) like `-0.5`).
-- Unicode arithmetic normalization (`×`, `÷`, `−`, `–`, `^`) BEFORE operator detection.
-- Distinct error classification: `division_by_zero`, `domain_error`, `overflow`, `unsupported`.
-- Validated calendar dates, leap-year/century rules, and UTC offsets (0 <= mm < 60, |offset| <= 14:00).
-- Structural JSON extraction via `json.JSONDecoder.raw_decode()` (arbitrary whitespace/nesting).
-- Safe candidate schema coercion & dynamic rule-based ranking (fastest vs cheapest vs custom stops/baggage).
-- Structured pre-search `TripMemory` that ignores informational questions & hypotheticals, updates
-  stop preferences independently, and keeps `departure_date` and `return_date` strictly separate.
+Architectural invariants:
+- ZERO `eval()` or dynamic code execution — pure `ast` evaluator using `Decimal`.
+- Rejects non-finite values (`NaN`, `Infinity`, `-Infinity`), booleans-as-numbers, negative prices,
+  negative/fractional stops, negative durations, and negative baggage.
+- Currency-aware itinerary comparison: refuses to mix distinct currencies without supplied FX rates.
+- Missing mandatory fields stay `None` — never defaulted to favorable assumptions (`airport_change=None` != `False`).
+- Date arithmetic handles `OverflowError` and validates `1 <= year <= 9999` and `UTC-14:00..+14:00`.
+- `TripMemory` performs transactional copy-validate-commit updates respecting negation, informational
+  intent, hypotheticals, decimal budgets, `adults >= 1`, and `return_date >= departure_date`.
 """
 from __future__ import annotations
 
 import ast
 import json
+import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any
 
 
+def _to_finite_decimal(val: Any) -> Decimal | None:
+    """Parse strictly finite Decimal from int/float/Decimal/numeric string; reject bool/NaN/Inf."""
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, float):
+        return Decimal(str(val)) if math.isfinite(val) else None
+    if isinstance(val, Decimal):
+        return val if val.is_finite() else None
+    if isinstance(val, int):
+        return Decimal(val)
+    if isinstance(val, str):
+        cleaned = val.replace(",", "").strip()
+        if not cleaned or cleaned.lower() in ("nan", "inf", "+inf", "-inf", "infinity", "+infinity", "-infinity"):
+            return None
+        try:
+            d = Decimal(cleaned)
+            return d if d.is_finite() else None
+        except InvalidOperation:
+            return None
+    return None
+
+
 def _d(val: str | int | float | Decimal) -> Decimal:
-    return Decimal(str(val).replace(",", "").strip())
+    res = _to_finite_decimal(val)
+    if res is None:
+        raise ValueError(f"Non-finite or invalid decimal: {val!r}")
+    return res
 
 
 def _fmt_dec(val: Decimal, places: int | None = None) -> str:
     """Format Decimal with explicit sign preservation, including values in (-1, 0)."""
+    if not val.is_finite():
+        return "undefined"
     if val == 0:
         return "0" if places is None else f"{Decimal(0):.{places}f}"
     sign = "-" if val < 0 else ""
@@ -57,13 +84,7 @@ def _normalize_math_expr(expr: str) -> str:
 
 
 def _safe_eval_decimal(expr: str) -> Decimal | str | None:
-    """Safely evaluate a pure arithmetic expression using AST + Decimal (NO eval).
-
-    Returns:
-      - `Decimal` on success
-      - `"division_by_zero"` | `"domain_error"` | `"overflow"` on explicit math errors
-      - `None` on unsupported syntax/operations
-    """
+    """Safely evaluate a pure arithmetic expression using AST + Decimal (NO eval)."""
     cleaned = _normalize_math_expr(expr)
     if not cleaned or not re.fullmatch(r"[\d\s+\-*/().]+", cleaned):
         return None
@@ -78,7 +99,8 @@ def _safe_eval_decimal(expr: str) -> Decimal | str | None:
         if isinstance(node, ast.Expression):
             return _eval(node.body)
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
-            return Decimal(str(node.value))
+            d = _to_finite_decimal(node.value)
+            return d if d is not None else "domain_error"
         if isinstance(node, ast.UnaryOp):
             operand = _eval(node.operand)
             if isinstance(operand, str):
@@ -115,7 +137,6 @@ def _safe_eval_decimal(expr: str) -> Decimal | str | None:
                             return "division_by_zero"
                         return Decimal(1) / (left ** (-exp_i))
                     return left ** exp_i
-                # Fractional / non-integer exponent
                 if left < 0:
                     return "domain_error"
                 if left == 0 and right < 0:
@@ -126,7 +147,7 @@ def _safe_eval_decimal(expr: str) -> Decimal | str | None:
                     return "overflow"
                 except ValueError:
                     return "domain_error"
-                if isinstance(val, complex):
+                if isinstance(val, complex) or not math.isfinite(val):
                     return "domain_error"
                 return Decimal(str(val))
             return "unsupported"
@@ -142,19 +163,21 @@ def _safe_eval_decimal(expr: str) -> Decimal | str | None:
         return "domain_error"
     if res == "unsupported":
         return None
+    if isinstance(res, Decimal) and not res.is_finite():
+        return "overflow"
     return res
 
 
 def try_solve_math(text: str) -> str | None:
-    """Solve deterministic arithmetic, percentage, FX, and group-fare calculations."""
+    """Solve deterministic arithmetic, signed percentage, FX, and group-fare calculations."""
     raw = (text or "").strip()
     low = raw.lower()
     if not raw:
         return None
 
-    # 1. Pure expression prompts ("Calculate ...", "Evaluate ...", "Compute ...", "What is ...?")
-    m_expr = re.match(
-        r"^\s*(?:calculate|evaluate|compute|what\s+is)\s+([\d\s+\-*/^().×⋅÷−–—]+?)\s*[?.!]*\s*$",
+    # 1. Pure expression prompts (strict full match — NO partial extraction from prose)
+    m_expr = re.fullmatch(
+        r"(?:calculate|evaluate|compute|what\s+is)\s+([\d\s+\-*/^().×⋅÷−–—]+?)\s*[?.!]*",
         raw,
         re.I,
     )
@@ -171,33 +194,36 @@ def try_solve_math(text: str) -> str | None:
             if isinstance(res, Decimal):
                 return f"The answer is {_fmt_dec(res)}."
 
-    # 2. Sum/diff of percentages: "Compute 2.5% of 640 + 7.5% of 320."
-    m_pct_pair = re.search(
-        r"(\d+(?:\.\d+)?)\s*%\s+of\s+([\d,]+(?:\.\d+)?)\s*([+\-−–])\s*(\d+(?:\.\d+)?)\s*%\s+of\s+([\d,]+(?:\.\d+)?)",
+    # 2. Signed sum/diff of percentages (strict full-clause match)
+    m_pct_pair = re.fullmatch(
+        r"(?:calculate|evaluate|compute|what\s+is)?\s*"
+        r"([+\-−–]?\d+(?:\.\d+)?)\s*%\s+of\s+([+\-−–]?[\d,]+(?:\.\d+)?)\s*([+\-−–])\s*"
+        r"([+\-−–]?\d+(?:\.\d+)?)\s*%\s+of\s+([+\-−–]?[\d,]+(?:\.\d+)?)\s*[?.!]*",
         low,
     )
     if m_pct_pair:
-        p1, v1, op, p2, v2 = m_pct_pair.groups()
+        p1, v1, op, p2, v2 = [_normalize_math_expr(g) for g in m_pct_pair.groups()]
         t1 = (_d(p1) / Decimal(100)) * _d(v1)
         t2 = (_d(p2) / Decimal(100)) * _d(v2)
         ans = t1 + t2 if op == "+" else t1 - t2
         return f"The answer is {_fmt_dec(ans)}."
 
-    # 3. Sequential % increase/decrease forward
-    m_seq_fwd = re.search(
-        r"(?:calculate|compute|evaluate)?\s*([\d,]+(?:\.\d+)?)\s+(increased|decreased)\s+by\s+(\d+(?:\.\d+)?)\s*%\s*,?\s*then\s+(increased|decreased)\s+by\s+(\d+(?:\.\d+)?)\s*%",
+    # 3. Signed sequential % increase/decrease forward (strict full-clause match)
+    m_seq_fwd = re.fullmatch(
+        r"(?:calculate|compute|evaluate)?\s*([+\-−–]?[\d,]+(?:\.\d+)?)\s+(increased|decreased)\s+by\s+(\d+(?:\.\d+)?)\s*%\s*,?\s*then\s+(increased|decreased)\s+by\s+(\d+(?:\.\d+)?)\s*%[?.!]*",
         low,
     )
-    if m_seq_fwd and "original" not in low:
+    if m_seq_fwd:
         base, d1, p1, d2, p2 = m_seq_fwd.groups()
+        base_d = _d(_normalize_math_expr(base))
         f1 = Decimal(1) + (_d(p1) / 100 if d1 == "increased" else -_d(p1) / 100)
         f2 = Decimal(1) + (_d(p2) / 100 if d2 == "increased" else -_d(p2) / 100)
-        ans = _d(base) * f1 * f2
+        ans = base_d * f1 * f2
         return f"The result is {_fmt_dec(ans)}."
 
-    # 4. Reverse sequential % problem
+    # 4. Reverse sequential % problem (supports signed final values)
     m_seq_rev = re.search(
-        r"(?:a\s+number\s+)(increased|decreased)\s+by\s+(\d+(?:\.\d+)?)\s*%\s*,?\s*then\s+(increased|decreased)\s+by\s+(\d+(?:\.\d+)?)\s*%\s+(?:becomes|is|equals)\s+([\d,]+(?:\.\d+)?)",
+        r"(?:a\s+number\s+)(increased|decreased)\s+by\s+(\d+(?:\.\d+)?)\s*%\s*,?\s*then\s+(increased|decreased)\s+by\s+(\d+(?:\.\d+)?)\s*%\s+(?:becomes|is|equals)\s+([+\-−–]?[\d,]+(?:\.\d+)?)",
         low,
     )
     if m_seq_rev:
@@ -207,7 +233,7 @@ def try_solve_math(text: str) -> str | None:
         denom = f1 * f2
         if denom == 0:
             return "Division by zero is undefined."
-        ans = _d(final_v) / denom
+        ans = _d(_normalize_math_expr(final_v)) / denom
         return f"The original number is {_fmt_dec(ans)}."
 
     # 5. Sequential discounts + tax
@@ -262,7 +288,7 @@ def try_solve_math(text: str) -> str | None:
         winner = "Option A" if tot_a < tot_b else ("Option B" if tot_b < tot_a else "Tie")
         return f"Option A total: INR {_fmt_dec(tot_a, 2)}. Option B total: INR {_fmt_dec(tot_b, 2)}. Lower total cost: {winner}."
 
-    # 8. Simple adult + tax + USD baggage + budget (no children/discount)
+    # 8. Simple adult + tax + USD baggage + budget
     m_simp = re.search(
         r"(\d+)\s+adults?\s+at\s+(?:inr|rs\.?|₹)\s*([\d,]+(?:\.\d+)?)\s+each\s*\+\s*(\d+(?:\.\d+)?)\s*%\s*tax\s*\+\s*usd\s*([\d,]+(?:\.\d+)?)\s+baggage.*?"
         r"1\s*usd\s*=\s*(?:inr|rs\.?|₹)\s*([\d,]+(?:\.\d+)?).*?"
@@ -306,7 +332,7 @@ def _parse_utc_tz_safe(sign: str, hh: str, mm: str) -> tuple[timezone | None, st
 
 
 def try_solve_temporal(text: str) -> str | None:
-    """Solve deterministic UTC-offset flights, leap-year rules, weekday math, and date deltas."""
+    """Solve deterministic UTC-offset flights, leap-year rules, weekday math, and overflow-safe date deltas."""
     raw = (text or "").strip()
     low = raw.lower()
     if not raw:
@@ -340,14 +366,19 @@ def try_solve_temporal(text: str) -> str | None:
         h, mi = [int(x) for x in dep_time_s.split(":")]
         if h >= 24 or mi >= 60:
             return f"Invalid departure time '{dep_time_s}' (hours must be 00..23, minutes 00..59)."
-        dep_dt = datetime(dep_d.year, dep_d.month, dep_d.day, h, mi, tzinfo=orig_tz)
-        arr_dt = (dep_dt + timedelta(hours=int(dh_), minutes=int(dm_))).astimezone(dest_tz)
+        try:
+            dep_dt = datetime(dep_d.year, dep_d.month, dep_d.day, h, mi, tzinfo=orig_tz)
+            arr_dt = (dep_dt + timedelta(hours=int(dh_), minutes=int(dm_))).astimezone(dest_tz)
+        except OverflowError:
+            return "The resulting arrival date is outside the supported calendar range (year 0001..9999)."
         return f"Local arrival time: {arr_dt.strftime('%Y-%m-%d %H:%M')}."
 
     # 2. Leap year / century check
     m_leap = re.search(r"\bis\s+(?:the\s+year\s+)?(\d{4})\s+a\s+leap\s+year\b", low)
     if m_leap:
         yr = int(m_leap.group(1))
+        if yr < 1 or yr > 9999:
+            return f"Year {yr} is outside the supported calendar range (0001..9999)."
         if yr % 400 == 0:
             return f"Yes, {yr} is a leap year because it is divisible by 400."
         if yr % 100 == 0:
@@ -356,7 +387,7 @@ def try_solve_temporal(text: str) -> str | None:
             return f"Yes, {yr} is a leap year because it is divisible by 4 and not a century year."
         return f"No, {yr} is not a leap year."
 
-    # 3. Date + N days / day after tomorrow
+    # 3. Date + N days / day after tomorrow (overflow-safe)
     m_plus = re.search(r"today\s+is\s+(\d{4}-\d{2}-\d{2}).*?(day\s+after\s+tomorrow|(\d+)\s+days?\s+(?:later|from\s+today))", low)
     if m_plus:
         d_s = m_plus.group(1)
@@ -364,7 +395,12 @@ def try_solve_temporal(text: str) -> str | None:
         if err or base_d is None:
             return err or "Invalid date."
         n = 2 if "day after tomorrow" in m_plus.group(2) else int(m_plus.group(3))
-        tgt = base_d + timedelta(days=n)
+        if n > 3_650_000:
+            return "The date offset exceeds the supported calendar range (year 0001..9999)."
+        try:
+            tgt = base_d + timedelta(days=n)
+        except OverflowError:
+            return "The resulting date is outside the supported calendar range (year 0001..9999)."
         return f"{n} day(s) after {d_s} is {tgt.isoformat()} ({tgt.strftime('%B %d, %Y').replace(' 0', ' ')})."
 
     # 4. Days between two ISO dates
@@ -390,6 +426,20 @@ def try_solve_temporal(text: str) -> str | None:
     return None
 
 
+@dataclass(frozen=True)
+class ItineraryCandidate:
+    """Strictly typed candidate; missing fields remain `None` (never favorable defaults)."""
+
+    id: str
+    price: Decimal
+    currency: str | None
+    stops: int | None
+    duration_min: Decimal | None
+    bag_kg: Decimal | None
+    bag: bool | None
+    airport_change: bool | None
+
+
 def _extract_json_array(text: str) -> list[dict[str, Any]] | None:
     """Structurally extract the first JSON array of objects using JSONDecoder (whitespace-safe)."""
     decoder = json.JSONDecoder()
@@ -407,61 +457,109 @@ def _extract_json_array(text: str) -> list[dict[str, Any]] | None:
         idx = pos + 1
 
 
-def _to_float(val: Any) -> float | None:
-    if val is None or isinstance(val, bool):
+def _parse_nonneg_int(val: Any) -> int | None:
+    d = _to_finite_decimal(val)
+    if d is None or d < 0 or d != d.to_integral_value():
         return None
-    if isinstance(val, (int, float)):
-        return float(val)
-    if isinstance(val, str):
-        cleaned = val.replace(",", "").strip()
-        try:
-            return float(cleaned)
-        except ValueError:
-            return None
-    return None
+    return int(d)
 
 
-def _to_int(val: Any) -> int | None:
-    fv = _to_float(val)
-    return int(fv) if fv is not None else None
-
-
-def _normalize_candidate(raw: dict[str, Any]) -> dict[str, Any] | None:
-    """Coerce and validate a JSON itinerary candidate into a typed dict."""
+def _normalize_candidate(raw: dict[str, Any]) -> ItineraryCandidate | None:
+    """Validate and coerce candidate; reject negative, fractional stops, NaN/Inf, or malformed rows."""
     cid = raw.get("id") or raw.get("code")
-    price = _to_float(raw.get("price_inr") if "price_inr" in raw else raw.get("price"))
-    stops = _to_int(raw.get("stops"))
-    dur = _to_float(raw.get("duration_min") if "duration_min" in raw else raw.get("dur"))
-    bag_kg = _to_float(raw.get("bag_kg"))
-    bag_bool = raw.get("bag") if isinstance(raw.get("bag"), bool) else None
-    ap_chg = raw.get("airport_change")
-    if isinstance(ap_chg, str):
-        ap_chg = ap_chg.strip().lower() in ("true", "1", "yes")
-    elif not isinstance(ap_chg, bool):
-        ap_chg = False
-    if cid is None or price is None or price < 0:
+    if not isinstance(cid, (str, int)) or isinstance(cid, bool) or not str(cid).strip():
         return None
-    return {
-        "id": str(cid),
-        "price": price,
-        "stops": stops if stops is not None else 99,
-        "duration_min": dur if dur is not None else float("inf"),
-        "bag_kg": bag_kg if bag_kg is not None else 0.0,
-        "bag": bag_bool,
-        "airport_change": bool(ap_chg),
-    }
+    price = _to_finite_decimal(raw.get("price_inr") if "price_inr" in raw else raw.get("price"))
+    if price is None or price < 0:
+        return None
+    # Explicit currency (do NOT invent one if absent on mixed-currency sets)
+    cur_raw = raw.get("currency")
+    cur = str(cur_raw).strip().upper() if isinstance(cur_raw, str) and cur_raw.strip() else ("INR" if "price_inr" in raw else None)
+
+    stops_raw = raw.get("stops")
+    stops: int | None = None
+    if stops_raw is not None:
+        stops = _parse_nonneg_int(stops_raw)
+        if stops is None:
+            return None  # Reject negative or fractional stops (e.g. -1 or 1.5)
+
+    dur_raw = raw.get("duration_min") if "duration_min" in raw else raw.get("dur")
+    dur: Decimal | None = None
+    if dur_raw is not None:
+        dur = _to_finite_decimal(dur_raw)
+        if dur is None or dur < 0:
+            return None
+
+    bag_kg_raw = raw.get("bag_kg")
+    bag_kg: Decimal | None = None
+    if bag_kg_raw is not None:
+        bag_kg = _to_finite_decimal(bag_kg_raw)
+        if bag_kg is None or bag_kg < 0:
+            return None
+
+    bag_bool = raw.get("bag") if isinstance(raw.get("bag"), bool) else None
+
+    ap_raw = raw.get("airport_change")
+    ap_chg: bool | None = None
+    if isinstance(ap_raw, bool):
+        ap_chg = ap_raw
+    elif isinstance(ap_raw, str) and ap_raw.strip().lower() in ("true", "false"):
+        ap_chg = ap_raw.strip().lower() == "true"
+
+    return ItineraryCandidate(
+        id=str(cid).strip(),
+        price=price,
+        currency=cur,
+        stops=stops,
+        duration_min=dur,
+        bag_kg=bag_kg,
+        bag=bag_bool,
+        airport_change=ap_chg,
+    )
 
 
-def _priority_key(rule_text: str, c: dict[str, Any]) -> tuple[float, float]:
+def _priority_key(rule_text: str, c: ItineraryCandidate) -> tuple[Decimal, Decimal]:
     """Derive ranking sort key from actual rule text instead of hardcoded cheapest."""
     rt = (rule_text or "").lower()
+    dur_val = c.duration_min if c.duration_min is not None else Decimal("Infinity")
     if any(w in rt for w in ("fastest", "shortest duration", "shortest", "least time", "minimum duration")):
-        return (c["duration_min"], c["price"])
-    return (c["price"], c["duration_min"])
+        return (dur_val, c.price)
+    return (c.price, dur_val)
+
+
+def _satisfies_rule_constraints(
+    c: ItineraryCandidate,
+    *,
+    budget: Decimal | None,
+    max_stops: int | None,
+    no_airport_change: bool,
+    min_bag_kg: Decimal | None,
+    require_bag_bool: bool,
+    max_duration_lt: Decimal | None = None,
+) -> bool:
+    """Evaluate all constraints strictly — missing mandatory fields NEVER pass favorably."""
+    if budget is not None and c.price > budget:
+        return False
+    if max_stops is not None:
+        if c.stops is None or c.stops > max_stops:
+            return False
+    if no_airport_change:
+        if c.airport_change is None or c.airport_change is True:
+            return False
+    if min_bag_kg is not None:
+        if c.bag_kg is None or c.bag_kg < min_bag_kg:
+            return False
+    if require_bag_bool:
+        if c.bag is not True:
+            return False
+    if max_duration_lt is not None:
+        if c.duration_min is None or c.duration_min >= max_duration_lt:
+            return False
+    return True
 
 
 def try_solve_itinerary_json(text: str) -> str | None:
-    """Deterministically solve structured JSON itinerary logic/optimization/priority puzzles."""
+    """Deterministically solve structured JSON itinerary optimization puzzles with full validation."""
     raw = (text or "").strip()
     if "[" not in raw or "{" not in raw:
         return None
@@ -470,11 +568,17 @@ def try_solve_itinerary_json(text: str) -> str | None:
         return None
     candidates = [nc for r in raw_candidates if (nc := _normalize_candidate(r)) is not None]
     if not candidates:
-        return "No valid itinerary candidates could be parsed (malformed price or ID fields)."
+        return "No valid itinerary candidates could be parsed (negative, fractional, non-finite, or malformed fields)."
+
+    # Currency-aware check: never compare mixed currencies without explicit conversion rates
+    distinct_currencies = {c.currency for c in candidates if c.currency is not None}
+    if len(distinct_currencies) > 1:
+        cur_list = ", ".join(sorted(distinct_currencies))
+        return f"Cannot compare itineraries across multiple currencies ({cur_list}) without verified exchange rates."
 
     low = raw.lower()
     m_bud = re.search(r"(?:budget(?:\s+cap)?(?:\s+is)?|price\s*<=)\s*(?:inr|rs\.?|usd|eur|gbp|₹)?\s*([\d,]+(?:\.\d+)?)", low)
-    budget = float(m_bud.group(1).replace(",", "")) if m_bud else None
+    budget = _to_finite_decimal(m_bud.group(1)) if m_bud else None
 
     m_stops = re.search(r"stops?\s*<=\s*(\d+)", low)
     max_stops = int(m_stops.group(1)) if m_stops else None
@@ -485,46 +589,68 @@ def try_solve_itinerary_json(text: str) -> str | None:
         r1_text = m_r1.group(1) if m_r1 else low
         m_r2 = re.search(r"rule\s*2\s*:\s*(.*?)(?:rule\s*3\s*:|$)", low, flags=re.S)
         r2_text = m_r2.group(1) if m_r2 else ""
-        r1_stops = max_stops if max_stops is not None else (1 if "stops" in r1_text else None)
-        no_ap_chg = "no airport" in r1_text or "airport_change" in r1_text
+
+        r1_stops_m = re.search(r"stops?\s*<=\s*(\d+)", r1_text)
+        r1_stops = int(r1_stops_m.group(1)) if r1_stops_m else (1 if "stops" in r1_text else max_stops)
+        r1_no_ap = "no airport" in r1_text or "without airport change" in r1_text
         r1 = [
             c for c in candidates
-            if (not no_ap_chg or not c["airport_change"])
-            and (budget is None or c["price"] <= budget)
-            and (r1_stops is None or c["stops"] <= r1_stops)
+            if _satisfies_rule_constraints(
+                c,
+                budget=budget if "budget" in r1_text or "price" in r1_text else None,
+                max_stops=r1_stops,
+                no_airport_change=r1_no_ap,
+                min_bag_kg=None,
+                require_bag_bool=False,
+            )
         ]
         if r1:
             win = min(r1, key=lambda x: _priority_key(r1_text, x))
-            return f"{win['id']} wins under Rule 1 (price {win['price']:g}, duration {win['duration_min']:g} min, stops {win['stops']})."
+            return f"{win.id} wins under Rule 1 (price {_fmt_dec(win.price)}, duration {_fmt_dec(win.duration_min) if win.duration_min is not None else 'unknown'} min, stops {win.stops})."
         if r2_text:
-            m_lim = re.search(r"(?:strictly\s+)?under\s+(\d+)\s+minutes", r2_text)
-            max_fb_min = float(m_lim.group(1)) if m_lim else float("inf")
-            r2 = [c for c in candidates if c["duration_min"] < max_fb_min]
+            m_lim = re.search(r"(?:strictly\s+)?under\s+(\d+(?:\.\d+)?)\s+minutes", r2_text)
+            r2_dur_lt = _to_finite_decimal(m_lim.group(1)) if m_lim else None
+            r2_stops_m = re.search(r"stops?\s*<=\s*(\d+)", r2_text)
+            r2_stops = int(r2_stops_m.group(1)) if r2_stops_m else None
+            r2_no_ap = "no airport" in r2_text or "without airport change" in r2_text
+            r2_bud = budget if ("budget" in r2_text or "price" in r2_text) else None
+            r2 = [
+                c for c in candidates
+                if _satisfies_rule_constraints(
+                    c,
+                    budget=r2_bud,
+                    max_stops=r2_stops,
+                    no_airport_change=r2_no_ap,
+                    min_bag_kg=None,
+                    require_bag_bool=False,
+                    max_duration_lt=r2_dur_lt,
+                )
+            ]
             if r2:
                 win = min(r2, key=lambda x: _priority_key(r2_text or "fastest", x))
-                return f"{win['id']} wins under Rule 2 (duration {win['duration_min']:g} min, price {win['price']:g})."
+                return f"{win.id} wins under Rule 2 (duration {_fmt_dec(win.duration_min) if win.duration_min is not None else 'unknown'} min, price {_fmt_dec(win.price)})."
         return "NO VALID ITINERARY satisfies Rule 1 or Rule 2."
 
-    # Mandatory constraints + baggage/stops + preference order (Cat 4 / Cat 17)
+    # Mandatory constraints + baggage/stops + preference order
     if any(k in low for k in ("bag_kg", "baggage included", "checked baggage", "stops <=", "stops<=")):
         m_bag = re.search(r"checked\s+baggage\s*>=\s*(\d+(?:\.\d+)?)\s*kg", low)
-        min_bag = float(m_bag.group(1)) if m_bag else None
+        min_bag = _to_finite_decimal(m_bag.group(1)) if m_bag else None
         need_bag_bool = "baggage included = true" in low
-        feasible = []
-        for c in candidates:
-            if budget is not None and c["price"] > budget:
-                continue
-            if max_stops is not None and c["stops"] > max_stops:
-                continue
-            if min_bag is not None and c["bag_kg"] < min_bag:
-                continue
-            if need_bag_bool and not c["bag"]:
-                continue
-            feasible.append(c)
+        feasible = [
+            c for c in candidates
+            if _satisfies_rule_constraints(
+                c,
+                budget=budget,
+                max_stops=max_stops,
+                no_airport_change=("no airport change" in low),
+                min_bag_kg=min_bag,
+                require_bag_bool=need_bag_bool,
+            )
+        ]
         if not feasible:
             return "NONE — no feasible itinerary satisfies all mandatory constraints."
         win = min(feasible, key=lambda x: _priority_key(low, x))
-        return f"The winning itinerary is {win['id']} (price {win['price']:g}, stops {win['stops']})."
+        return f"The winning itinerary is {win.id} (price {_fmt_dec(win.price)}, stops {win.stops})."
 
     return None
 
@@ -534,11 +660,15 @@ _INFORMATIONAL_Q_RE = re.compile(
     r"meaning\s+of|difference\s+between|how\s+does|why\s+(?:do|does|is|are))\b",
     re.I,
 )
+_NEGATED_MUTATION_RE = re.compile(
+    r"\b(?:don'?t|do\s+not|never|not|avoid|skip)\s+(?:want|make|change|switch|set|update|pick|use|fly|book)\b",
+    re.I,
+)
 
 
 @dataclass
 class TripMemory:
-    """Structured pre-search trip state that survives conversation history trimming."""
+    """Transactional structured pre-search trip state surviving conversation history trimming."""
 
     origin: str | None = None
     destination: str | None = None
@@ -547,12 +677,13 @@ class TripMemory:
     adults: int | None = None
     cabin_class: str | None = None
     max_stops: int | None = None
-    max_budget: int | None = None
+    max_budget: Decimal | None = None
     currency: str = "INR"
     baggage_required: bool = False
     confirmed_notes: list[str] = field(default_factory=list)
     last_tz_arrival: str | None = None
     last_pricing_summary: str | None = None
+    last_validation_error: str | None = None
 
     def clear(self) -> None:
         self.origin = None
@@ -568,6 +699,7 @@ class TripMemory:
         self.confirmed_notes.clear()
         self.last_tz_arrival = None
         self.last_pricing_summary = None
+        self.last_validation_error = None
 
     def is_hypothetical(self, text: str) -> bool:
         low = (text or "").lower()
@@ -584,17 +716,33 @@ class TripMemory:
         if not raw:
             return False
         if _INFORMATIONAL_Q_RE.search(raw):
-            # Only treat as mutation if user explicitly says "change/switch/set/make it"
             if not re.search(r"\b(?:change|switch|set|update|make\s+it|book)\b", raw, re.I):
                 return True
         return False
 
-    def update_from_user_text(self, text: str) -> None:
-        """Incrementally capture confirmed preferences & explicit mutations (ignoring hypotheticals & questions)."""
+    def is_negated_mutation(self, text: str) -> bool:
         raw = (text or "").strip()
-        if not raw or self.is_hypothetical(raw) or self.is_informational(raw):
-            return
+        if not raw:
+            return False
+        # Pure negation guard (skip when the sentence also contains an explicit "instead/revert/change to" override)
+        if _NEGATED_MUTATION_RE.search(raw) and not re.search(r"\b(?:instead|revert|but\s+(?:change|make|set|switch))\b", raw, re.I):
+            return True
+        return False
+
+    def update_from_user_text(self, text: str) -> bool:
+        """Transactionally parse, validate, and commit state updates.
+
+        Returns True if committed cleanly, False if ignored or rejected by validation
+        (leaving existing confirmed state completely untouched!).
+        """
+        raw = (text or "").strip()
+        self.last_validation_error = None
+        if not raw or self.is_hypothetical(raw) or self.is_informational(raw) or self.is_negated_mutation(raw):
+            return False
         low = raw.lower()
+
+        # Stage into copy so failed validation NEVER partially mutates state
+        staged = replace(self, confirmed_notes=list(self.confirmed_notes))
 
         # Route on initial confirmation
         m_route = re.search(
@@ -603,70 +751,121 @@ class TripMemory:
             re.I,
         )
         if m_route:
-            self.origin = m_route.group(1).strip()
-            self.destination = m_route.group(2).strip()
+            staged.origin = m_route.group(1).strip()
+            staged.destination = m_route.group(2).strip()
 
         # Explicit single-field route mutations
         m_chg_orig = re.search(r"\bchange\s+(?:my\s+|the\s+)?origin\s+to\s+([A-Za-z .'\-]+?(?:\s*\([A-Z]{3}\))?)(?:[.,]|$)", raw, re.I)
         if m_chg_orig:
-            self.origin = m_chg_orig.group(1).strip()
+            staged.origin = m_chg_orig.group(1).strip()
         m_chg_dest = re.search(r"\bchange\s+(?:my\s+|the\s+)?destination\s+to\s+([A-Za-z .'\-]+?(?:\s*\([A-Z]{3}\))?)(?:[.,]|$)", raw, re.I)
         if m_chg_dest:
-            self.destination = m_chg_dest.group(1).strip()
+            staged.destination = m_chg_dest.group(1).strip()
 
-        # Independent return_date vs departure_date extraction & mutation
-        m_ret = re.search(r"\b(?:return(?:ing)?\s+(?:date\s+)?(?:to|on)?|change\s+(?:the\s+)?return\s+date\s+to)\s*(20\d{2}-\d{2}-\d{2})\b", low)
-        m_dep = re.search(r"\b(?:depart(?:ing|ure)?\s+(?:date\s+)?(?:to|on)?|change\s+(?:the\s+)?departure\s+date\s+to)\s*(20\d{2}-\d{2}-\d{2})\b", low)
+        # Independent return_date vs departure_date validation & mutation
+        m_ret = re.search(r"\b(?:return(?:ing)?\s+(?:date\s+)?(?:to|on)?|change\s+(?:the\s+)?return\s+date\s+to)\s*(\d{4}-\d{2}-\d{2})\b", low)
+        m_dep = re.search(r"\b(?:depart(?:ing|ure)?\s+(?:date\s+)?(?:to|on)?|change\s+(?:the\s+)?departure\s+date\s+to)\s*(\d{4}-\d{2}-\d{2})\b", low)
         if m_ret:
-            self.return_date = m_ret.group(1)
+            rd, err = _parse_iso_date_safe(m_ret.group(1))
+            if err or rd is None:
+                self.last_validation_error = err or "Invalid return date."
+                return False
+            staged.return_date = rd.isoformat()
         if m_dep:
-            self.departure_date = m_dep.group(1)
+            dd, err = _parse_iso_date_safe(m_dep.group(1))
+            if err or dd is None:
+                self.last_validation_error = err or "Invalid departure date."
+                return False
+            staged.departure_date = dd.isoformat()
         if not m_ret and not m_dep:
-            m_date = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", raw)
+            m_date = re.search(r"\b(\d{4}-\d{2}-\d{2})\b", raw)
             if m_date and ("remember" in low or "confirmed" in low or "plan my trip" in low):
-                self.departure_date = m_date.group(1)
+                dd, err = _parse_iso_date_safe(m_date.group(1))
+                if err or dd is None:
+                    self.last_validation_error = err or "Invalid departure date."
+                    return False
+                staged.departure_date = dd.isoformat()
 
-        # Adults
+        # Cross-field date consistency check
+        if staged.departure_date and staged.return_date and staged.return_date < staged.departure_date:
+            self.last_validation_error = (
+                f"Return date ({staged.return_date}) cannot be earlier than departure date ({staged.departure_date})."
+            )
+            return False
+
+        # Adults validation (reject negative/zero)
+        m_bad_ad = re.search(r"(?:^|\s)(-\s*\d+|0)\s+adults?\b", low)
+        if m_bad_ad:
+            self.last_validation_error = "Passenger count must be at least 1 adult."
+            return False
         m_ad = re.search(r"\b(\d+)\s+adults?\b", low)
         if m_ad:
-            self.adults = int(m_ad.group(1))
+            ad_val = int(m_ad.group(1))
+            if ad_val < 1:
+                self.last_validation_error = "Passenger count must be at least 1 adult."
+                return False
+            staged.adults = ad_val
 
         # Cabin class (respect explicit revert)
         m_rev = re.search(r"\brevert\s+(?:cabin\s+)?(?:back\s+)?to\s+(economy|premium\s+economy|business|first)\b", low)
         if m_rev:
-            self.cabin_class = m_rev.group(1)
+            staged.cabin_class = m_rev.group(1)
         elif re.search(r"\bpremium\s+economy\b", low):
-            self.cabin_class = "premium economy"
+            staged.cabin_class = "premium economy"
         elif re.search(r"\bbusiness(?:\s+class)?\b", low):
-            self.cabin_class = "business"
+            staged.cabin_class = "business"
         elif re.search(r"\bfirst\s+class\b", low):
-            self.cabin_class = "first"
+            staged.cabin_class = "first"
         elif re.search(r"\beconomy(?:\s+class)?\b", low):
-            self.cabin_class = "economy"
+            staged.cabin_class = "economy"
 
         # Stops (replace, update, or clear)
         if re.search(r"\b(?:any\s+(?:number\s+of\s+)?stops?|clear\s+stops?|no\s+stop\s+limit|connecting\s+(?:flights?\s+)?(?:are|is)\s+(?:fine|ok|okay))\b", low):
-            self.max_stops = None
+            staged.max_stops = None
         elif re.search(r"\b(?:one|1)\s+stop\s+(?:is\s+)?(?:fine|ok|okay|allowed)|(?:at\s+most|max(?:imum)?)\s+(?:one|1)\s+stop\b", low):
-            self.max_stops = 1
+            staged.max_stops = 1
         elif re.search(r"\b(?:two|2)\s+stops?\s+(?:is|are\s+)?(?:fine|ok|okay|allowed)|(?:at\s+most|max(?:imum)?)\s+(?:two|2)\s+stops?\b", low):
-            self.max_stops = 2
+            staged.max_stops = 2
         elif re.search(r"\bnonstop\s+only|\b0\s+stops?\b|\bno\s+stops?\b", low):
-            self.max_stops = 0
+            staged.max_stops = 0
 
         # Baggage
         if re.search(r"\bchecked\s+bag\s+required|\bbag(?:gage)?\s+required\b", low):
-            self.baggage_required = True
+            staged.baggage_required = True
 
-        # Budget (numeric exact)
-        m_bud = re.search(r"\b(?:budget|max(?:imum)?(?:\s+total)?\s+budget)\s*(?:is|to|of|=)?\s*(inr|rs\.?|usd|eur|gbp|₹)?\s*([\d,]+)\b", low)
-        if m_bud:
-            cur = (m_bud.group(1) or "INR").upper().replace("₹", "INR").replace("RS.", "INR").replace("RS", "INR")
-            self.currency = cur or "INR"
-            self.max_budget = int(m_bud.group(2).replace(",", ""))
+        # Budget (decimal-safe, reject negative, support clearing)
+        if re.search(r"\b(?:clear\s+(?:the\s+)?budget|remove\s+(?:the\s+)?budget|no\s+budget\s+limit)\b", low):
+            staged.max_budget = None
+        else:
+            m_bud = re.search(
+                r"\b(?:budget|max(?:imum)?(?:\s+total)?\s+budget)\s*(?:is|to|of|=)?\s*(inr|rs\.?|usd|eur|gbp|₹)?\s*([+\-−]?[\d,]+(?:\.\d+)?)\b",
+                low,
+            )
+            if m_bud:
+                bud_d = _to_finite_decimal(_normalize_math_expr(m_bud.group(2)))
+                if bud_d is None or bud_d < 0:
+                    self.last_validation_error = "Budget must be a non-negative finite number."
+                    return False
+                cur = (m_bud.group(1) or "INR").upper().replace("₹", "INR").replace("RS.", "INR").replace("RS", "INR")
+                staged.currency = cur or "INR"
+                staged.max_budget = bud_d
+
+        # Atomic commit
+        self.origin = staged.origin
+        self.destination = staged.destination
+        self.departure_date = staged.departure_date
+        self.return_date = staged.return_date
+        self.adults = staged.adults
+        self.cabin_class = staged.cabin_class
+        self.max_stops = staged.max_stops
+        self.max_budget = staged.max_budget
+        self.currency = staged.currency
+        self.baggage_required = staged.baggage_required
+        self.confirmed_notes = staged.confirmed_notes
+        return True
 
     def has_trip_state(self) -> bool:
-        return bool(self.origin or self.destination or self.departure_date or self.return_date or self.max_budget)
+        return bool(self.origin or self.destination or self.departure_date or self.return_date or self.max_budget is not None)
 
     def format_recall(self) -> str | None:
         if not self.has_trip_state():
@@ -691,5 +890,5 @@ class TripMemory:
         if self.baggage_required:
             parts.append("Baggage: checked bag required")
         if self.max_budget is not None:
-            parts.append(f"Budget: {self.currency} {self.max_budget:,}")
+            parts.append(f"Budget: {self.currency} {_fmt_dec(self.max_budget)}")
         return "Confirmed trip state — " + ", ".join(parts) + "."
