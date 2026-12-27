@@ -39,6 +39,7 @@ class ContextBuildReport:
 
     num_ctx: int
     reserved_output_tokens: int
+    template_overhead_tokens: int
     available_input_tokens: int
     system_tokens: int
     state_tokens: int
@@ -55,9 +56,15 @@ class ContextBuildReport:
 class DynamicContextBuilder:
     """Builds budgeted chat message lists without silently truncating critical facts."""
 
-    def __init__(self, num_ctx: int | None = None, reserve_output_tokens: int = 768) -> None:
+    def __init__(
+        self,
+        num_ctx: int | None = None,
+        reserve_output_tokens: int = 1024,
+        template_overhead_tokens: int = 64,
+    ) -> None:
         self.num_ctx = max(1024, num_ctx if num_ctx is not None else get_runtime_num_ctx())
         self.reserve_output_tokens = max(128, min(reserve_output_tokens, self.num_ctx // 2))
+        self.template_overhead_tokens = max(0, min(template_overhead_tokens, 256))
 
     def build(
         self,
@@ -70,8 +77,20 @@ class DynamicContextBuilder:
         tool_result_summary: str = "",
         max_knowledge_tokens: int = 220,
         max_tool_tokens: int = 600,
+        reserve_output_tokens: int | None = None,
+        template_overhead_tokens: int | None = None,
     ) -> tuple[list[dict[str, Any]], ContextBuildReport]:
-        avail = self.num_ctx - self.reserve_output_tokens
+        eff_reserve = (
+            max(128, min(reserve_output_tokens, self.num_ctx // 2))
+            if reserve_output_tokens is not None
+            else self.reserve_output_tokens
+        )
+        eff_tpl = (
+            max(0, min(template_overhead_tokens, 256))
+            if template_overhead_tokens is not None
+            else self.template_overhead_tokens
+        )
+        avail = max(0, self.num_ctx - eff_reserve - eff_tpl)
         warnings: list[str] = []
 
         sys_clean = (system_prompt or "").strip()
@@ -140,7 +159,8 @@ class DynamicContextBuilder:
         total_in = sys_tok + state_tok + know_tok + tool_tok + hist_tok + user_tok
         report = ContextBuildReport(
             num_ctx=self.num_ctx,
-            reserved_output_tokens=self.reserve_output_tokens,
+            reserved_output_tokens=eff_reserve,
+            template_overhead_tokens=eff_tpl,
             available_input_tokens=avail,
             system_tokens=sys_tok,
             state_tokens=state_tok,

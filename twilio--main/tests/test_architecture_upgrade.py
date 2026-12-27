@@ -102,6 +102,11 @@ def test_recovery_manager_and_draft_salvage() -> None:
     assert salvage_unambiguous_choice_draft("Check math: 3*4=12. Final answer: C", ("A", "B", "C", "D")) == "C"
     # Conflicting finals MUST NOT be salvaged
     assert salvage_unambiguous_choice_draft("Final answer: A. Wait Final answer: B.", ("A", "B", "C")) is None
+    # Negated / tentative / loose 'option X' guesses MUST NOT be salvaged
+    assert salvage_unambiguous_choice_draft("It is not Final answer: B", ("A", "B", "C")) is None
+    assert salvage_unambiguous_choice_draft("Maybe Final answer: A", ("A", "B", "C")) is None
+    assert salvage_unambiguous_choice_draft("Let me check option C first.", ("A", "B", "C")) is None
+    assert salvage_unambiguous_choice_draft("I think option B is wrong, checking A.", ("A", "B", "C")) is None
 
     d_salvage = rm.decide(
         RecoveryKind.INVALID_MODEL_OUTPUT,

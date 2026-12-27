@@ -735,6 +735,15 @@ class VoiceSession:
         self.last_search_results: list[dict[str, Any]] = []
         self.last_turn_metrics: dict[str, Any] = {}
         self.reasoning_state = ReasoningState()
+        from app.knowledge import LocalKnowledgeBase
+        from app.context_manager import DynamicContextBuilder
+        from app.memory import StructuredTripMemory
+        from app.recovery import RecoveryManager
+        self.knowledge_base = LocalKnowledgeBase()
+        self.context_builder = DynamicContextBuilder()
+        self.trip_memory = StructuredTripMemory()
+        self.recovery_manager = RecoveryManager(max_attempts=1)
+        self.last_arch_telemetry: dict[str, Any] = {}
 
         mode_label = (
             "LIVE Google Flights via SerpApi"
@@ -1457,6 +1466,7 @@ class VoiceSession:
         if intent == "CANCEL":
             self._clear_flight_state()
             self.reasoning_state.reset()
+            self.trip_memory.reset()
             return "Your flight search has been canceled and cleared. Let me know whenever you'd like to search again!"
         return None
 
@@ -1984,6 +1994,31 @@ class VoiceSession:
                 format_contract = bool(choice_labels or word_limit)
                 init_max_tokens: int | None = None
                 retry_max_tokens: int | None = None
+                knowledge_block = ""
+                if intent in ("GENERAL_CONVERSATION", "FLIGHT_KNOWLEDGE") and not choice_labels:
+                    knowledge_block = self.knowledge_base.format_context_block(user_text, top_k=2, max_chars=520)
+                eff_reserve = 1024 if choice_labels else max(256, (word_limit * 5) if word_limit else 512)
+                _, ctx_report = self.context_builder.build(
+                    system_prompt=req_messages[0]["content"],
+                    user_text=user_text,
+                    history=req_messages[1:-1],
+                    trip_state_summary=self.trip_memory.format_prompt_summary() if intent != "REASONING_QUERY" else "",
+                    knowledge_block=knowledge_block,
+                    reserve_output_tokens=eff_reserve,
+                )
+                if knowledge_block and not ctx_report.over_budget:
+                    req_messages[0]["content"] += "\n\n" + knowledge_block
+                self.last_arch_telemetry = {
+                    "knowledge_injected": bool(knowledge_block),
+                    "context_num_ctx": ctx_report.num_ctx,
+                    "context_reserved_output": ctx_report.reserved_output_tokens,
+                    "context_template_overhead": ctx_report.template_overhead_tokens,
+                    "context_total_input": ctx_report.total_input_tokens,
+                    "context_compacted_turns": ctx_report.compacted_turns,
+                    "context_over_budget": ctx_report.over_budget,
+                    "memory_revision": self.trip_memory.revision,
+                    "recovery_used": False,
+                }
                 if choice_labels:
                     init_max_tokens, retry_max_tokens = _choice_token_budgets(user_text)
                     req_messages[0]["content"] += (

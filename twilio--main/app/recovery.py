@@ -44,30 +44,31 @@ class RecoveryDecision:
 
 
 _EXPLICIT_FINAL_RE = re.compile(r"\bFinal\s+answer\s*:\s*([A-F])\b", re.I)
-_EXPLICIT_OPT_RE = re.compile(r"\b(?:option|answer)\s+(?:is\s+)?([A-F])\b", re.I)
+_NEGATED_NEAR_FINAL_RE = re.compile(
+    r"\b(?:not|never|wrong|incorrect|Wait|maybe|might|guess|suppose|if)\b[^.\n]{0,24}\bFinal\s+answer\s*:\s*[A-F]\b",
+    re.I,
+)
 
 
 def salvage_unambiguous_choice_draft(draft_text: str, valid_labels: Iterable[str]) -> str | None:
-    """Safely salvage a choice letter ONLY when a draft is unambiguous and non-conflicting.
+    """Safely salvage a choice letter ONLY from an explicit, non-conflicting `Final answer: X`.
 
-    Directly prevents Stage B `RC->PI` drops when a retry times out even though
-    the initial draft already computed a single consistent `Final answer: X`.
+    Never salvages loose mentions of 'option B', negated statements, intermediate
+    guesses, or conflicting `Final answer:` markers — honest clarification is
+    strictly preferred over guessing.
     """
     allowed = {lbl.upper() for lbl in valid_labels}
     if not allowed or not draft_text:
         return None
-    clean = draft_text.replace("**", "").replace("`", "")
+    clean = draft_text.replace("**", "").replace("`", "").strip()
+    if _NEGATED_NEAR_FINAL_RE.search(clean):
+        return None
     finals = [m.upper() for m in _EXPLICIT_FINAL_RE.findall(clean)]
     if finals:
         uniq = set(finals)
         if len(uniq) == 1 and next(iter(uniq)) in allowed:
             return next(iter(uniq))
         return None  # Conflicting finals — refuse to guess!
-    opts = [m.upper() for m in _EXPLICIT_OPT_RE.findall(clean)]
-    if opts:
-        uniq = set(opts)
-        if len(uniq) == 1 and next(iter(uniq)) in allowed:
-            return next(iter(uniq))
     return None
 
 
