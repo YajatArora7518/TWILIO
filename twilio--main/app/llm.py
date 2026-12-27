@@ -2227,6 +2227,9 @@ class VoiceSession:
                                     retry_fr = getattr(retry.choices[0], "finish_reason", None)
                                     if not getattr(reply_message, "tool_calls", None):
                                         answer = validated(reply_message.content or "")
+                                        if answer is None and choice_labels:
+                                            from app.recovery import salvage_unambiguous_choice_draft
+                                            answer = salvage_unambiguous_choice_draft(raw_full, choice_labels)
                                         if answer is not None:
                                             format_failure_kind = "none"
                                         elif retry_fr == "length":
@@ -2236,7 +2239,11 @@ class VoiceSession:
                                 except asyncio.CancelledError:
                                     raise
                                 except Exception:
-                                    format_failure_kind = "provider_error"
+                                    if choice_labels:
+                                        from app.recovery import salvage_unambiguous_choice_draft
+                                        answer = salvage_unambiguous_choice_draft(raw_full, choice_labels)
+                                    if answer is None:
+                                        format_failure_kind = "provider_error"
                             reply = answer or ("I couldn't verify one choice." if choice_labels else "I couldn't answer that concisely.")
                             self.messages.append({"role": "assistant", "content": reply})
                             total_ms=round((time.perf_counter()-t0)*1000.0,2)
