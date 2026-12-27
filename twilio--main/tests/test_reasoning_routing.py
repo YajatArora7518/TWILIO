@@ -73,3 +73,23 @@ def test_explicit_hypothetical_does_not_invoke_flight_tool_even_on_model_halluci
     assert "couldn't verify" in session.chat(prompt,client=SimpleNamespace(chat=SimpleNamespace(completions=Sync())))
     assert "couldn't verify" in asyncio.run(session.achat(prompt,client=SimpleNamespace(chat=SimpleNamespace(completions=Async()))))
     assert session.engine.sessions.get_or_create(session.session_id).last_search_result is None
+
+@pytest.mark.parametrize("prompt", [
+    "Who are you?",
+    "Please introduce your role.",
+    "Briefly introduce yourself.",
+    "What can you help me with?",
+    "In one or two English sentences, introduce yourself and say if you can purchase airline tickets.",
+])
+def test_capability_fast_path_is_truthful(prompt):
+    session = VoiceSession(mode="live")
+    reply = session.chat(prompt)
+    assert "flight search assistant" in reply and "can't purchase tickets" in reply
+    assert session.last_turn_metrics["provider"] == "deterministic_capability"
+    assert session.last_turn_metrics["tool_calls"] == 0
+
+
+def test_capability_does_not_swallow_a_second_request():
+    from app.llm import _CAPABILITY_ONLY_RE
+    assert not _CAPABILITY_ONLY_RE.fullmatch("Introduce yourself and find flights to Goa tomorrow.")
+    assert not _CAPABILITY_ONLY_RE.fullmatch("What can you do about my delayed flight?")

@@ -165,6 +165,16 @@ def follow_up():
     return bank,rechecks
 
 
+def capability_followup():
+    prompts=["Please briefly introduce yourself.", "Hello, who are you?", "What do you do?",
+             "In two English sentences, introduce your role.", "Kindly introduce yourself and tell me if you can purchase tickets for me.",
+             "What can you do please?"]
+    expected=r"flight search assistant.*can't purchase tickets"
+    bank=[dict(id=f"CAP-{i:02}",category="capability_fresh",turns=[q],expected=[expected],mode="relay",tool_allowed=False) for i,q in enumerate(prompts,1)]
+    prior=next(c for c in cases() if c["id"]=="R100-094")
+    return bank,[dict(prior,id="RECHECK-R100-094",category="capability_recheck",expected=[expected])]
+
+
 def contradictory_binary_verdict(reply):
     """A response saying both yes and no as sentence-level verdicts cannot pass."""
     markers=re.findall(r"(?:^|[.!?]\s+|\bso,\s+|\btherefore,\s+)(yes|no)\s*[.!,:]",reply.strip(),re.I)
@@ -195,7 +205,9 @@ async def run(args):
         if server.started:break
         await asyncio.sleep(.05)
     assert server.started
-    if args.follow_up:
+    if args.capability_followup:
+        bank,rechecks=capability_followup()
+    elif args.follow_up:
         bank,rechecks=follow_up()
     elif args.cases_file:
         bank=json.loads(args.cases_file.read_text())
@@ -210,6 +222,13 @@ async def run(args):
     historical=json.loads(regpath.read_text()).get("seen_fingerprints",[]) if regpath.exists() else []
     overlaps=[c["id"] for c in bank if fx._fp(c["turns"]) in historical]
     assert not overlaps, overlaps
+    normalize=lambda prompt: re.sub(r"\s+", " ", prompt.strip().lower())
+    prompts=[normalize(t) for c in bank for t in c["turns"]]
+    assert len(prompts)==len(set(prompts)), "Duplicate individual prompt in the new bank"
+    for history_bank in args.history_bank or []:
+        prior=json.loads(history_bank.read_text())
+        prior_prompts={normalize(t) for c in prior for t in c["turns"]}
+        assert not (set(prompts)&prior_prompts), f"Repeated prompt found in {history_bank}"
     (args.output/"fresh_cases.json").write_text(json.dumps(bank,indent=2))
     records=args.output/"repair_results.jsonl"
     done=set()
@@ -258,5 +277,5 @@ async def run(args):
         server.should_exit=True;th.join(timeout=10)
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--only",nargs="*");p.add_argument("--follow-up",action="store_true");p.add_argument("--cases-file",type=Path)
+    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--only",nargs="*");p.add_argument("--follow-up",action="store_true");p.add_argument("--capability-followup",action="store_true");p.add_argument("--cases-file",type=Path);p.add_argument("--history-bank",type=Path,action="append")
     asyncio.run(run(p.parse_args()))

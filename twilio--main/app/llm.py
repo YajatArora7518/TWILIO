@@ -522,6 +522,17 @@ def _build_turn_messages(
     return [sys_msg] + compacted[1:]
 
 
+_CAPABILITY_ONLY_RE = re.compile(
+    r"^\s*(?:(?:hi|hello|hey)[,.! ]+)?"
+    r"(?:(?:please|briefly|kindly)\s+|in\s+(?:one|two|one\s+or\s+two|1|2|1\s*[-–]\s*2)\s+(?:english\s+)?sentences?,?\s+)*"
+    r"(?:introduce\s+(?:yourself|your\s+role)|who\s+are\s+you|what\s+(?:can\s+you\s+(?:do|help\s+me\s+with)|do\s+you\s+do))"
+    r"(?:\s+(?:briefly|please))?"
+    r"(?:\s+and\s+(?:say|tell\s+me|explain)\s+(?:whether|if)\s+you\s+can\s+(?:buy|purchase)\s+"
+    r"(?:an?\s+)?(?:plane\s+|flight\s+|airline\s+)?tickets?(?:\s+(?:yourself|for\s+me))?)?"
+    r"[.!?\s]*$", re.I
+)
+
+
 _PROMISE_SEARCH_RE = re.compile(
     r"\b(?:let\s+me\s+(?:search|check|look\s+up|find|retrieve|fetch)|i'?ll\s+(?:search|look\s+up|check(?:\s+the\s+available)?|retrieve|fetch)|i\s+will\s+(?:search|look\s+up|check|retrieve)|i'?m\s+(?:now\s+)?searching|searching\s+(?:for|available)\s+flights?)\b",
     re.IGNORECASE,
@@ -1321,14 +1332,20 @@ class VoiceSession:
     def _try_reasoning_fast_path(self, user_text: str, t0: float) -> str | None:
         if not self.enable_fast_path:
             return None
-        reply = try_reasoning_reply(user_text, self.reasoning_state)
+        capability = bool(_CAPABILITY_ONLY_RE.fullmatch(user_text))
+        if capability:
+            reply = ("I'm your English-speaking flight search assistant. I can compare matching flights and provide verified booking links where available; I can't purchase tickets or issue PNRs."
+                     if self.mode == "live" else
+                     "I'm your English-speaking flight search assistant in simulated testing mode. I can compare mock flights, but I cannot purchase tickets or issue PNRs.")
+        else:
+            reply = try_reasoning_reply(user_text, self.reasoning_state)
         if reply is None:
             return None
         self.messages.extend([{"role": "user", "content": user_text},
                               {"role": "assistant", "content": reply}])
         ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        self.last_turn_metrics = {"provider": "deterministic_reasoning", "model": None,
-                                  "intent": "REASONING_QUERY", "language": "en",
+        self.last_turn_metrics = {"provider": "deterministic_capability" if capability else "deterministic_reasoning", "model": None,
+                                  "intent": "GENERAL_CONVERSATION" if capability else "REASONING_QUERY", "language": "en",
                                   "fast_path": True, "fallback_used": False,
                                   "tool_calls": 0, "ttft_ms": ms, "total_ms": ms}
         return reply
