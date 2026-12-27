@@ -30,7 +30,7 @@ def test_explicit_arithmetic(question, answer):
     "17-8",
     "2027/01/15",
     "Find flights for 2 passengers on 15 January",
-    "Compute 2 ** 10.",
+    "Compute 2 ** 1000.",
     "What is the square root of 81?",
     "Calculate 2(5+1).",
     "Calculate __import__('os').system('echo bad').",

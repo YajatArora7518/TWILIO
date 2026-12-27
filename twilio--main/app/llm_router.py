@@ -417,7 +417,7 @@ _CANCEL_RE = re.compile(
     r"(?:\s*,?\s*please)?[!.?\s]*$", re.IGNORECASE,
 )
 _SELF_CONTAINED_RE = re.compile(
-    r"\b(?:hypothetical(?:ly)?|fictional|(?:reasoning|logic|logical|math|arithmetic)\s+(?:quiz|puzzle|problem|exercise|question)"
+    r"\b(?:hypothetical(?:ly)?|fictional|(?:made[- ]up|invented|imaginary)\s+(?:flight|airline|scenario|example|problem)|(?:reasoning|logic|logical|math|arithmetic)\s+(?:quiz|puzzle|problem|exercise|question)"
     r"|self[- ]contained|(?:do\s+not|don['’]t|no\s+need\s+to)\s+(?:search|look\s+up|use\s+(?:the\s+)?(?:flight\s+)?tools))\b",
     re.IGNORECASE,
 )
@@ -425,7 +425,8 @@ _SELF_CONTAINED_RE = re.compile(
 
 def is_self_contained_reasoning(text: str) -> bool:
     """Recognize explicit reasoning-only requests, even with an active flight search."""
-    return bool(_SELF_CONTAINED_RE.search(text or ""))
+    from app.reasoning import requested_choice_labels
+    return bool(_SELF_CONTAINED_RE.search(text or "") or requested_choice_labels(text or ""))
 
 
 _KNOWLEDGE_CUE_RE = re.compile(

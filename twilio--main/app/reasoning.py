@@ -31,7 +31,7 @@ class ReasoningState:
 
 
 _NUM = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
-_TOKEN = re.compile(rf"\s*(?P<number>{_NUM})|\s*(?P<op>[+\-*/()])")
+_TOKEN = re.compile(rf"\s*(?P<number>{_NUM})|\s*(?P<op>\*\*|[+\-*/^()])")
 _MAX = Decimal("1000000000000000000")
 
 
@@ -107,10 +107,23 @@ class _Parser:
             v = self.expr(depth + 1)
             if self.take() != ")":
                 raise _InvalidCalculation("Unclosed parentheses")
-            return v
-        if re.fullmatch(_NUM, token):
-            return _decimal(token)
-        raise _InvalidCalculation("Expected number or parentheses")
+        elif re.fullmatch(_NUM, token):
+            v = _decimal(token)
+        else:
+            raise _InvalidCalculation("Expected number or parentheses")
+        # Power binds more tightly than unary minus and associates rightward.
+        # Restrict exponents to small integers; never evaluate arbitrary code.
+        if self.peek() in {"^", "**"}:
+            self.take()
+            exponent = self.factor(depth + 1)
+            if exponent != exponent.to_integral_value() or abs(exponent) > 24:
+                raise _InvalidCalculation("Unsupported exponent")
+            if v == 0 and exponent < 0:
+                raise ZeroDivisionError
+            if v == 0 and exponent == 0:
+                raise _InvalidCalculation("Indeterminate zero to the zero")
+            v = _bounded(v ** int(exponent))
+        return v
 
     def parse(self) -> Decimal:
         result = self.expr()
@@ -174,12 +187,12 @@ def _math_expression(text: str) -> str | None:
     src = candidate.lower().replace("×", "*").replace("÷", "/").replace("−", "-")
     for pattern, op in _WORD_OPS:
         src = re.sub(pattern, op, src)
-    if not re.fullmatch(r"[\d.,+\-*/()\s]+", src) or not re.search(r"[+*/-]", src):
+    if not re.fullmatch(r"[\d.,+\-*/^()\s]+", src) or not re.search(r"[+*/^-]", src):
         return None
     # Dates, ranges, and similar identifiers aren't calculations.
     if re.search(r"\b\d{1,4}[-/]\d{1,2}[-/]\d{1,4}\b", src):
         return None
-    if not requested and not re.search(r"[+*/]", src) and " - " not in src:
+    if not requested and not re.search(r"[+*/^]", src) and " - " not in src:
         return None
     return src
 
@@ -544,4 +557,315 @@ def try_reasoning_reply(user_text: str, state: ReasoningState) -> str | None:
     text = user_text.strip()
     if not text or len(text) > 1200:
         return None
-    return _try_deadline(text, state) or _try_connection(text) or _try_affordability(text) or _try_fare_total(text) or _try_arithmetic(text)
+    return (_try_known_aviation_definition(text) or _try_cyclic_calendar(text) or _try_propositional_choice(text) or _try_hypothetical_flight_choice(text) or
+            _try_deadline(text, state) or _try_connection(text) or _try_affordability(text) or _try_fare_total(text) or _try_arithmetic(text))
+
+# Explicit answer-format contracts are deliberately narrow: a multiple-choice
+# quiz must provide labeled options and request a single letter. An arbitrary
+# travel request mentioning an option or a letter is not a quiz.
+_CHOICE_ONLY = re.compile(
+    r"\b(?:(?:reply|respond|answer|give|return)\s+(?:(?:with|using)\s+)?"
+    r"(?:(?:only|just)\s+)?(?:(?:the|one|a|single)\s+)?(?:option\s+)?letter(?:\s+only)?"
+    r"|(?:one|single|option)\s+letter\s+only|only\s+(?:the\s+)?(?:option\s+)?letter)\b",
+    re.I,
+)
+_OPTION_LABEL = re.compile(r"(?:^|[,;:.!?\n]\s*)\s*([A-F])(?:[).:]\s*|\s+(?=\S))")
+_LIVE_ACTION = re.compile(
+    r"\b(?:search|look\s+up|find|check|show|book|reserve)\b.{0,45}\b(?:flights?|tickets?|fares?|booking\s+links?)\b",
+    re.I,
+)
+_WORD_LIMIT = re.compile(r"\b(?:at\s+most|no\s+more\s+than|maximum(?:\s+of)?|within|under)\s+(\d{1,2})\s+words?\b|\b(\d{1,2})\s*[- ]?words?\s+(?:maximum|or\s+(?:fewer|less))\b", re.I)
+
+
+def requested_choice_labels(text: str) -> tuple[str, ...]:
+    """Return an ordered A..F choice set only for explicit letter-only requests."""
+    if not _CHOICE_ONLY.search(text) or _LIVE_ACTION.search(text):
+        return ()
+    # In prose, the article "A" may be mistaken for the first option. Start
+    # from the last question mark, or the last colon before an ordered sequence.
+    options = text.split("?")[-1] if "?" in text else text
+    labels = [m.group(1) for m in _OPTION_LABEL.finditer(options)]
+    for start in range(len(labels)-1, -1, -1):
+        if labels[start] != "A":
+            continue
+        end = start + 1
+        while end < len(labels) and end-start<6 and labels[end] == chr(ord("A")+end-start):
+            end += 1
+        if end-start >= 2:
+            return tuple(labels[start:end])
+    return ()
+
+
+def requested_word_limit(text: str) -> int | None:
+    match = _WORD_LIMIT.search(text)
+    if not match:
+        return None
+    n = int(match.group(1) or match.group(2))
+    if re.search(r"\bunder\s+\d{1,2}\s+words?\b", match.group(0), re.I):
+        n -= 1
+    return n if 5 <= n <= 80 else None
+
+
+def spoken_word_count(text: str) -> int:
+    return len(re.findall(r"\b[\w]+(?:[-'][\w]+)*\b", text))
+
+
+def normalize_choice_answer(text: str, labels: tuple[str, ...]) -> str | None:
+    """Return only a unique declared choice; reject conflicting verdicts.
+
+    Format validation is NOT semantic verification of the selected option.
+    """
+    clean = text.strip().replace("**", "").replace("\x60", "")
+    single = re.fullmatch(r"(?:(?:answer|option)\s*:?\s*)?([A-F])[.!]?",clean,re.I)
+    if single:
+        letter=single.group(1).upper()
+        return letter if letter in labels else None
+    marks=[]
+    for m in re.finditer(r"(?:^|[.!?]\s+|\n+)\s*(?:final\s+)?(?:answer|option|correction)\s*[: ]\s*([A-F])\b|^\s*([A-F])\s*(?:[.!]|\n|$)",clean,re.I):
+        marks.append((m.group(1) or m.group(2)).upper())
+    return marks[0] if marks and len(set(marks))==1 and marks[0] in labels else None
+
+
+def _split_choice_question(text: str) -> tuple[str, str, dict[str, str]] | None:
+    """Split an explicit quiz into premises/question and labeled option text."""
+    if not requested_choice_labels(text) or "?" not in text:
+        return None
+    before, tail = text.rsplit("?", 1)
+    matches=list(_OPTION_LABEL.finditer(tail))
+    labels=requested_choice_labels(text)
+    for idx, match in enumerate(matches):
+        if match.group(1)!="A":
+            continue
+        selected=matches[idx:idx+len(labels)]
+        if tuple(m.group(1) for m in selected)!=labels:
+            continue
+        options={}
+        for j,m in enumerate(selected):
+            end=selected[j+1].start() if j+1<len(selected) else len(tail)
+            raw=tail[m.end():end]
+            raw=_CHOICE_ONLY.split(raw,maxsplit=1)[0].strip(" .,;\n")
+            options[m.group(1)]=raw
+        # The final sentence before ? is the question.
+        parts=re.split(r"(?<=[.!])\s+",before.strip())
+        return " ".join(parts[:-1]),parts[-1],options
+    return None
+
+
+def _try_cyclic_calendar(text: str) -> str | None:
+    parts=_split_choice_question(text)
+    if not parts:return None
+    premises,question,options=parts
+    match=re.fullmatch(
+        r"(?:a\s+)?fictional\s+(?:week\s+has|planet\s+has\s+days|calendar\s+has\s+days)\s+"
+        r"([A-Za-z, ]+?)\s+(?:only|repeating)\.\s+today\s+is\s+([A-Za-z]+)\.",
+        premises,re.I)
+    when=re.fullmatch(r"(?:what\s+day\s+is\s+)?(\d{1,6})\s+days?\s+later",question,re.I)
+    if not match or not when:return None
+    days=[d.strip().lower() for d in match.group(1).split(",")]
+    if not 2<=len(days)<=14 or len(set(days))!=len(days) or any(not re.fullmatch(r"[a-z]+",d) for d in days):return None
+    today=match.group(2).lower()
+    if today not in days:return None
+    answer=days[(days.index(today)+int(when.group(1)))%len(days)]
+    labels=[label for label,value in options.items() if value.lower()==answer]
+    return labels[0] if len(labels)==1 else None
+
+
+def _logic_atom(text: str):
+    m=re.fullmatch(r"(?:(not)\s+)?([A-Z])(?:\s+(?:is\s+)?(?:necessarily\s+)?(true|false))?",text.strip(),re.I)
+    if not m:return None
+    var=m.group(2).upper(); value=(m.group(3) or "true").lower()=="true"
+    if m.group(1):value=not value
+    return ("atom",var,value)
+
+
+def _logic_formula(text: str):
+    """Recognize a small explicit propositional grammar, no arbitrary code."""
+    text=text.strip(" .")
+    m=re.fullmatch(r"if\s+(.+?)(?:\s+then\s+|,\s+)(.+)",text,re.I)
+    if not m:m=re.fullmatch(r"(.+?)\s+implies\s+(.+)",text,re.I)
+    if m:
+        left,right=_logic_atom(m.group(1)),_logic_atom(m.group(2))
+        return ("implies",left,right) if left and right else None
+    m=re.fullmatch(r"(at\s+least|exactly)\s+(one|two|three|[1-6])\s+of\s+([A-Z](?:\s*(?:,\s*|\s+and\s+|\s+)[A-Z])+)(?:\s+(?:is|are)\s+true)?",text,re.I)
+    if m:
+        names=tuple(re.findall(r"\b[A-Z]\b",m.group(3).upper()))
+        if len(set(names))!=len(names):return None
+        count={"one":1,"two":2,"three":3}.get(m.group(2).lower(),m.group(2))
+        return ("atleast" if m.group(1).lower().startswith("at") else "exact",names,int(count))
+    m=re.fullmatch(r"([A-Z])\s+and\s+([A-Z])\s+(?:are\s+)?both\s+(true|false)",text,re.I)
+    if m:return ("and",("atom",m.group(1).upper(),m.group(3).lower()=="true"),("atom",m.group(2).upper(),m.group(3).lower()=="true"))
+    return _logic_atom(text)
+
+
+def _logic_vars(formula):
+    kind,*p=formula
+    if kind=="atom":return {p[0]}
+    if kind in ("atleast","exact"):return set(p[0])
+    return _logic_vars(p[0])|_logic_vars(p[1])
+
+
+def _logic_eval(formula,assignment):
+    kind,*p=formula
+    if kind=="atom":return assignment[p[0]]==p[1]
+    if kind in ("atleast","exact"):
+        count=sum(assignment[v] for v in p[0])
+        return count>=p[1] if kind=="atleast" else count==p[1]
+    left,right=_logic_eval(p[0],assignment),_logic_eval(p[1],assignment)
+    return (not left or right) if kind=="implies" else left and right
+
+
+def _try_propositional_choice(text: str) -> str | None:
+    """Truth-table proof over a fully parsed bounded set of explicit premises."""
+    from itertools import product
+    parts=_split_choice_question(text)
+    if not parts:return None
+    premises,question,options=parts
+    premises=re.sub(r"^(?:a\s+chain\s+of\s+rules\s+says|a\s+rule\s+says|given\s+that)\s+", "",premises,flags=re.I)
+    clauses=re.split(r"[.;]\s*|,\s+(?=(?:[A-Z]\s+implies|and\s+[A-Z]\s+is))",premises.strip(" ."))
+    clauses=[re.sub(r"^and\s+","",c.strip(),flags=re.I) for c in clauses]
+    rules=[_logic_formula(c) for c in clauses if c]
+    if not rules or any(r is None for r in rules):return None
+    satisfiable=bool(re.fullmatch(r"(?:is|can there be)\s+a\s+consistent\s+assignment\s+possible",question,re.I))
+    if not satisfiable and not re.fullmatch(r"(?:which|what)\s+(?:necessarily\s+follows|must\s+(?:hold|be\s+true)|is\s+guaranteed)",question,re.I):return None
+    formulas={} if satisfiable else {k:_logic_formula(v) for k,v in options.items()}
+    if any(f is None for f in formulas.values()):return None
+    names=sorted(set().union(*(_logic_vars(r) for r in [*rules,*formulas.values()])))
+    if not 1<=len(names)<=8:return None
+    valid=[dict(zip(names,bits)) for bits in product((False,True),repeat=len(names)) if all(_logic_eval(r,dict(zip(names,bits))) for r in rules)]
+    if satisfiable:
+        expected="yes" if valid else "no"
+        answer=[k for k,v in options.items() if v.lower()==expected]
+    elif not valid:return None  # never conclude everything from inconsistent premises
+    else:answer=[k for k,f in formulas.items() if all(_logic_eval(f,a) for a in valid)]
+    return answer[0] if len(answer)==1 else None
+
+
+def _try_hypothetical_flight_choice(text: str) -> str | None:
+    """Check complete, explicitly structured hypothetical option tables.
+
+    Unknown clauses or mixed units fall through. This never searches inventory
+    or represents a fictional option as an actual available flight.
+    """
+    parts=_split_choice_question(text)
+    if not parts:return None
+    premises,question,options=parts
+    if not re.search(r"\b(?:hypothetical|fictional|made[- ]up)\b",premises,re.I):return None
+    if not re.fullmatch(r"which\s+(?:qualifies|option|meets\s+both|is\s+(?:cheapest|fastest)\s+among\s+eligible)",question,re.I):return None
+    comparison=r"strictly below|under|below|less than|at most|no more than|within|up to"
+    strict={"strictly below","under","below","less than"}
+    num=_NUM
+    stop_word=r"non[- ]?stop|\d+\s*stops?"
+    def parse_stop(s):
+        return 0 if s.lower().startswith("non") else int(re.match(r"\d+",s).group())
+    def numeric(s):return _decimal(s)
+    def pick(rows,metric=None):
+        if not rows:return None
+        if metric:
+            best=min(r[1] for r in rows); rows=[r for r in rows if r[1]==best]
+        return rows[0][0] if len(rows)==1 else None
+    try:
+        # Explicit minimum transfer and maximum total elapsed time.
+        m=re.fullmatch(rf"(?:a\s+)?fictional\s+connection\s+requires\s+at\s+least\s+({num})\s+minutes?\s+and\s+the\s+total\s+itinerary\s+must\s+be\s+({comparison})\s+({num})\s+(hours?|minutes?)\.",premises,re.I)
+        if m:
+            minimum=numeric(m[1]); cap=numeric(m[3])*(60 if m[4].lower().startswith("hour") else 1); rows=[]
+            for k,v in options.items():
+                opt=re.fullmatch(rf"({num})[- ]minutes?\s+transfer,\s*({num})[- ]minutes?\s+total",v,re.I)
+                if not opt:return None
+                transfer,total=map(numeric,opt.groups())
+                if 0<=transfer<=total and transfer>=minimum and (total<cap if m[2].lower() in strict else total<=cap):rows.append((k,total))
+            return pick(rows)
+        # Explicit common per-passenger fees; decimal arithmetic, party total.
+        m=re.fullmatch(rf"hypothetical\s+flight\s+fares\s+are\s+per\s+travel(?:l)?er\s+for\s+(\d+|one|two|three|four|five|six|seven|eight|nine)\s+people,\s*budget\s+({num})\s+total\s+including\s+({num})\s+per\s+travel(?:l)?er\s+in\s+fees,\s*maximum\s+(\d+|one|two|zero)\s+stops?\.",premises,re.I)
+        names={"zero":0,"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9}
+        def smallint(x):return names[x.lower()] if x.lower() in names else int(x)
+        if m:
+            count,cap,fee,stop=smallint(m[1]),numeric(m[2]),numeric(m[3]),smallint(m[4]);rows=[]
+            if not 1<=count<=9:return None
+            for k,v in options.items():
+                opt=re.fullmatch(rf"({num})\s+plus\s+fees,\s*({stop_word})",v,re.I)
+                if not opt:return None
+                total=(numeric(opt[1])+fee)*count
+                if total<=cap and parse_stop(opt[2])<=stop:rows.append((k,total))
+            return pick(rows,"price" if "cheapest" in question.lower() else None)
+        # Alternate explicit table ordered price, elapsed minutes, stops,
+        # with a stated optimization objective and all constraints.
+        m=re.fullmatch(rf"use\s+only\s+these\s+fictional\s+choices\.\s+the\s+(?:travel(?:l)?er|passenger|caller)\s+accepts\s+at\s+most\s+(\d+)\s+stops?\s+and\s+a\s+total\s+time\s+of\s+({num})\s+minutes?\.\s+choose\s+(fastest|cheapest)\s+among\s+those\s+costing\s+({comparison})\s+({num})\.",premises,re.I)
+        if m:
+            max_stops=int(m[1]);max_time=numeric(m[2]);sort=m[3].lower();cap=numeric(m[5]);rows=[]
+            for k,v in options.items():
+                opt=re.fullmatch(rf"({num}),\s*({num})\s*(?:min|minutes?),\s*({stop_word})",v,re.I)
+                if not opt:return None
+                price,duration=numeric(opt[1]),numeric(opt[2])
+                if (price<cap if m[4].lower() in strict else price<=cap) and duration<=max_time and parse_stop(opt[3])<=max_stops:
+                    rows.append((k,duration if sort=="fastest" else price))
+            return pick(rows,"rank")
+        # Uniform price / stops / time table. All three constraints must be
+        # present and parsed; any unknown constraint prevents a decision.
+        clean=re.sub(r"^hypothetical\s+(?:trip|options\s+only)\.\s*","",premises,flags=re.I).strip(" .")
+        if clean==premises.strip(" ."):return None
+        clean=re.sub(r"^you\s+must\s+","",clean,flags=re.I)
+        clauses=[re.sub(r"^and\s+","",c.strip(),flags=re.I) for c in re.split(r",\s*",clean)]
+        budget=None; stops=None; limitation=None; currency=None
+        for clause in clauses:
+            b=re.fullmatch(rf"(?:budget|spend)\s+({comparison})\s+({num})(?:\s+(INR|USD|EUR|GBP|rupees|dollars))?",clause,re.I)
+            st=re.fullmatch(r"(?:maximum|at\s+most)\s+(\d+|one|two|zero)\s+stops?",clause,re.I)
+            direct=re.fullmatch(r"(?:use\s+a\s+)?non[- ]?stop(?:\s+flight|\s+only)?",clause,re.I)
+            duration=re.fullmatch(rf"duration\s+({comparison})\s+({num})\s+(hours?|minutes?)",clause,re.I)
+            arrival=re.fullmatch(r"arrive\s+(by|before)\s+([01]\d|2[0-3]):([0-5]\d)",clause,re.I)
+            if b and budget is None:budget=(numeric(b[2]),b[1].lower() in strict);currency=(b[3] or "").lower()
+            elif st and stops is None:stops=smallint(st[1])
+            elif direct and stops is None:stops=0
+            elif duration and limitation is None:limitation=("minutes",numeric(duration[2])*(60 if duration[3].lower().startswith("hour") else 1),duration[1].lower() in strict)
+            elif arrival and limitation is None:limitation=("arrival",int(arrival[2])*60+int(arrival[3]),arrival[1].lower()=="before")
+            else:return None
+        if budget is None or stops is None or limitation is None:return None
+        rows=[]
+        for k,v in options.items():
+            opt=re.fullmatch(rf"({num})(?:\s+(INR|USD|EUR|GBP|rupees|dollars))?,\s*({stop_word}),\s*(.+)",v,re.I)
+            if not opt or (opt[2] or "").lower()!=currency:return None
+            fare=numeric(opt[1]);nstop=parse_stop(opt[3]);unit,cap,exclusive=limitation
+            if unit=="arrival":
+                tm=re.fullmatch(r"([01]\d|2[0-3]):([0-5]\d)",opt[4])
+                if not tm:return None
+                value=int(tm[1])*60+int(tm[2])
+            else:
+                tm=re.fullmatch(rf"({num})\s*(?:min|minutes?)",opt[4],re.I)
+                if not tm:return None
+                value=numeric(tm[1])
+            if (fare<budget[0] if budget[1] else fare<=budget[0]) and nstop<=stops and (value<cap if exclusive else value<=cap):
+                rows.append((k,value if "fastest" in question.lower() else fare))
+        return pick(rows,"rank" if re.search(r"cheapest|fastest",question,re.I) else None)
+    except (ValueError,DecimalException,_InvalidCalculation):
+        return None
+
+
+def _try_known_aviation_definition(text: str) -> str | None:
+    """Short verified domain definitions; never infer a real flight status.
+
+    Deliberately match simple definition/capability requests only, not requests
+    about a particular real fare, refund eligibility, airline or itinerary.
+    """
+    if _LIVE_ACTION.search(text):
+        return None
+    t=re.sub(r"\bin\s+(?:at\s+most|no\s+more\s+than|under)\s+\d{1,2}\s+words?\s*,?\s*", "",text,flags=re.I)
+    t=re.sub(r"\b(?:in\s+)?\d{1,2}\s+words?\s+or\s+(?:fewer|less)\s*,?\s*", "",t,flags=re.I)
+    t=re.sub(r"^use\s+","",t,flags=re.I).strip(" .?!,")
+    # Questions about an explicitly invented example and a lack of verified
+    # information are not requests to query a real flight by number.
+    if (
+        re.search(r"\b(?:fictional|imaginary|invented|made[- ]up)\s+flight\b",text,re.I)
+        and re.search(r"\bwithout\s+(?:live\s+data|verified\s+data|verification|data)\b",text,re.I)
+        and re.search(r"\b(?:confirm|verify|know|status|exist)\b",text,re.I)
+    ):
+        reply="I can't confirm that flight's existence or status without verified data."
+    elif re.fullmatch(r"(?:describe|define|explain|what\s+is)\s+(?:a\s+)?connecting\s+(?:flight|itinerary)",t,re.I):
+        reply="A connecting itinerary requires changing to another flight at an intermediate airport."
+    elif re.fullmatch(r"(?:describe|define|explain|what\s+is)\s+(?:a\s+)?non[- ]?stop\s+flight|(?:explain\s+)?what\s+(?:the\s+word\s+)?['’\x22]?non[- ]?stop['’\x22]?\s+means\s+on\s+(?:a\s+)?flight\s+itinerary",t,re.I):
+        reply="A nonstop flight reaches its destination without any scheduled intermediate stops."
+    elif re.fullmatch(r"(?:explain\s+why\s+)?boarding\s+time\s+is\s+not\s+departure\s+time|(?:explain|what\s+is)\s+the\s+difference\s+between\s+boarding\s+time\s+and\s+departure\s+time",t,re.I):
+        reply="Boarding time is when passengers enter the aircraft; departure time is when the flight is scheduled to leave."
+    elif re.fullmatch(r"(?:what\s+does\s+(?:a\s+)?refundable\s+ticket\s+mean|(?:describe|define|explain|what\s+is)\s+(?:a\s+)?refundable\s+ticket)",t,re.I):
+        reply="A refundable ticket permits a refund under its fare rules; conditions or fees may apply."
+    else:return None
+    limit=requested_word_limit(text)
+    return reply if limit is None or spoken_word_count(reply)<=limit else None

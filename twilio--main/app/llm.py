@@ -72,7 +72,8 @@ from app.llm_router import (
     language_instruction,
     try_fast_followup_reply,
 )
-from app.reasoning import ReasoningState, try_reasoning_reply
+from app.reasoning import (ReasoningState, try_reasoning_reply, requested_choice_labels,
+                           requested_word_limit, spoken_word_count, normalize_choice_answer)
 from app.sms import send_booking_sms, send_options_sms
 
 load_dotenv()
@@ -531,6 +532,54 @@ _CAPABILITY_ONLY_RE = re.compile(
     r"(?:an?\s+)?(?:plane\s+|flight\s+|airline\s+)?tickets?(?:\s+(?:yourself|for\s+me))?)?"
     r"[.!?\s]*$", re.I
 )
+
+
+# Introductions may have an explicit word cap. Treat the bounded capability
+# question as such, never as a request to buy or search for a ticket.
+_CAPABILITY_CAPPED_RE = re.compile(
+    r"^\s*(?:give\s+(?:a|an)\s+\d{1,2}[- ]word\s+maximum\s+introduction\s+including\s+"
+    r"your\s+(?:travel|flight)\s+role\s+and\s+that\s+you\s+do\s+not\s+directly\s+purchase\s+a\s+ticket"
+    r"|introduce\s+yourself\s+in\s+(?:at\s+most|no\s+more\s+than|under)\s+\d{1,2}\s+words?,?\s+"
+    r"including\s+what\s+you\s+help\s+with\s+and\s+whether\s+you\s+can\s+(?:buy|purchase|book)\s+(?:a\s+)?ticket)"
+    r"[.!?\s]*$",re.I,
+)
+
+
+# A complete explicit IATA + ISO date search can bypass model planning,
+# but only if every additional clause is in a supported, bounded grammar.
+# Complex, ambiguous, multi-city, booking and mixed requests still use normal routing.
+_EXPLICIT_IATA_SEARCH_RE = re.compile(
+    r"^\s*(?:please\s+)?(?:search|find|show)\s+(?:me\s+)?flights?\s+from\s+"
+    r"([A-Za-z]{3})\s+to\s+([A-Za-z]{3})\s+on\s+(20\d{2}-\d{2}-\d{2})"
+    r"(?:\s*,\s*(.+?))?[.!?\s]*$",re.I,
+)
+_SIMPLE_SEARCH_FILTER_RE = re.compile(
+    r"(?:(?:strictly\s+under|under|below|less\s+than|at\s+most|within|up\s+to|no\s+more\s+than)\s+"
+    r"\d[\d,]*(?:\.\d+)?\s*(?:rupees|INR|hours?|minutes?|hrs?|mins?)"
+    r"|(?:non[- ]?stop|direct)\s+only|(?:at\s+most|max(?:imum)?)\s+(?:one|two|[012])\s+stops?"
+    r"|(?:arrive|depart|land)\s+(?:before|after|by|at\s+or\s+before|at\s+or\s+after)\s+"
+    r"(?:[01]?\d|2[0-3])(?::[0-5]\d)?\s*(?:am|pm|a\.m\.|p\.m\.)?)",re.I,
+)
+
+
+def _explicit_iata_search(text: str) -> dict[str, str] | None:
+    match=_EXPLICIT_IATA_SEARCH_RE.fullmatch(text)
+    if not match:
+        return None
+    origin,destination,day,tail=match.groups()
+    if origin.upper()==destination.upper():
+        return None
+    if tail:
+        clauses=re.split(r",\s*|\s+and\s+",tail.strip(" .?!"),flags=re.I)
+        if not clauses or not all(_SIMPLE_SEARCH_FILTER_RE.fullmatch(c.strip()) for c in clauses):
+            return None
+        # Guard parsing is the source of truth. Reject an incomplete clause
+        # instead of silently dropping a condition.
+        for clause in clauses:
+            if not any((extract_budget_preference(clause),extract_duration_preference(clause),
+                        extract_stop_preference(clause),extract_flight_time_updates(clause))):
+                return None
+    return {"origin":origin.upper(),"destination":destination.upper(),"departure_date":day}
 
 
 _PROMISE_SEARCH_RE = re.compile(
@@ -1231,6 +1280,10 @@ class VoiceSession:
             return None
         user_sess = self.engine.sessions.get_or_create(self.session_id)
         sr = user_sess.last_search_result
+        if sr is None and not user_sess.partial_criteria:
+            initial = _explicit_iata_search(user_text)
+            if initial is not None:
+                return ("search_live_flights", initial)
         if sr is None or not sr.offers:
             return None
 
@@ -1332,8 +1385,17 @@ class VoiceSession:
     def _try_reasoning_fast_path(self, user_text: str, t0: float) -> str | None:
         if not self.enable_fast_path:
             return None
-        capability = bool(_CAPABILITY_ONLY_RE.fullmatch(user_text))
-        if capability:
+        capped_capability = bool(_CAPABILITY_CAPPED_RE.fullmatch(user_text))
+        capability = bool(_CAPABILITY_ONLY_RE.fullmatch(user_text)) or capped_capability
+        if capped_capability:
+            short = ("I'm a flight search assistant. I compare flights; I can't purchase tickets."
+                     if self.mode == "live" else
+                     "I compare simulated flights; I cannot purchase tickets.")
+            limit = requested_word_limit(user_text)
+            reply = short if limit is None or spoken_word_count(short) <= limit else "I compare flights, not purchase tickets."
+            if limit is not None and spoken_word_count(reply) > limit:
+                reply = "I can't purchase tickets."
+        elif capability:
             reply = ("I'm your English-speaking flight search assistant. I can compare matching flights and provide verified booking links where available; I can't purchase tickets or issue PNRs."
                      if self.mode == "live" else
                      "I'm your English-speaking flight search assistant in simulated testing mode. I can compare mock flights, but I cannot purchase tickets or issue PNRs.")
@@ -1878,6 +1940,21 @@ class VoiceSession:
                     max_tail_messages=self.max_history_messages,
                     active_state_note="Self-contained reasoning only; do not use previous live offers." if intent == "REASONING_QUERY" else f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
                 )
+                choice_labels = requested_choice_labels(user_text) if turn_tools is None else ()
+                word_limit = requested_word_limit(user_text) if turn_tools is None and self.response_format == "voice" else None
+                format_contract = bool(choice_labels or word_limit)
+                if choice_labels:
+                    req_messages[0]["content"] += (
+                        "\nFor this self-contained multiple-choice question, first work out the answer in a brief check. "
+                        "Do not announce an option before solving. Verify the result against the actual option values, "
+                        "then end with one line 'Final answer: X', where X is one of "
+                        + ", ".join(choice_labels) + ". Only that final line will be spoken to the caller."
+                    )
+                elif word_limit:
+                    req_messages[0]["content"] += (
+                        f"\nThis turn has an explicit maximum of {word_limit} spoken words. "
+                        "Answer directly, include all requested facts, and do not add an introduction or filler."
+                    )
                 candidates = self.router.candidate_providers()
                 stream_obj = None
                 chosen_ep = None
@@ -1895,6 +1972,10 @@ class VoiceSession:
                             "temperature": 0.2,
                             "stream": True,
                         }
+                        if choice_labels:
+                            kwargs.update(temperature=0.0, max_tokens=180)
+                        elif word_limit:
+                            kwargs.update(max_tokens=max(32, word_limit * 3))
                         if turn_tools is not None:
                             kwargs["tools"] = turn_tools
                             kwargs["tool_choice"] = "auto"
@@ -1947,7 +2028,7 @@ class VoiceSession:
                         )
                         text_parts.append(delta_content)
                         if out_chunk:
-                            if buffer_round0:
+                            if buffer_round0 or format_contract:
                                 pending_out_chunks.append(out_chunk)
                             else:
                                 yield out_chunk
@@ -2046,6 +2127,45 @@ class VoiceSession:
                         except Exception as exc:
                             print(f"[llm] Bounded tool-call nudge failed: {exc}")
                     if not tool_calls_acc:
+                        if format_contract:
+                            # Never speak a draft which may contain a conflicting
+                            # option, or an over-limit answer. One bounded rewrite.
+                            def validated(text: str) -> str | None:
+                                if choice_labels:
+                                    return normalize_choice_answer(text, choice_labels)
+                                spoken = self._finalize_reply(text)
+                                return spoken if spoken and spoken_word_count(spoken) <= word_limit else None
+                            answer = validated(raw_full)
+                            if answer is None:
+                                try:
+                                    retry = await asyncio.wait_for(
+                                        client.chat.completions.create(
+                                            model=chosen_ep.model,
+                                            messages=req_messages + [
+                                                {"role": "user", "content": (
+                                                    "Recheck the original question and the actual choices. End with a single line Final answer: X; do not announce a choice before solving."
+                                                    if choice_labels else
+                                                    f"Answer the original question in at most {word_limit} words, including the requested facts."
+                                                )}],
+                                            temperature=0.0,
+                                            max_tokens=160 if choice_labels else max(24, word_limit * 3),
+                                            **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
+                                        ), timeout=12.0,
+                                    )
+                                    reply_message = retry.choices[0].message
+                                    if not getattr(reply_message, "tool_calls", None):
+                                        answer = validated(reply_message.content or "")
+                                except Exception:
+                                    pass
+                            reply = answer or ("I couldn't verify one choice." if choice_labels else "I couldn't answer that concisely.")
+                            self.messages.append({"role": "assistant", "content": reply})
+                            total_ms=round((time.perf_counter()-t0)*1000.0,2)
+                            self.last_turn_metrics={"provider":used_provider,"model":used_model,"intent":intent,
+                                "fast_path":False,"fallback_used":fallback_used,"tool_calls":tool_count,
+                                "language":lang,"format_contract":"choice" if choice_labels else "word_limit",
+                                "format_valid":answer is not None,"total_ms":total_ms,"ttft_ms":total_ms}
+                            yield reply
+                            return
                         for pc in pending_out_chunks:
                             yield pc
                         pending_out_chunks.clear()
