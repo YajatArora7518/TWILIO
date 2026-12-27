@@ -1,5 +1,6 @@
 param(
-    [switch]$Quick
+    [ValidateSet("quick", "fresh250", "fresh150", "full")]
+    [string]$Mode = "quick"
 )
 $ErrorActionPreference = "Stop"
 $RepoRoot = Resolve-Path "$PSScriptRoot\.."
@@ -10,9 +11,14 @@ Write-Host "[QA] Running full pytest regression suite..." -ForegroundColor Cyan
 & $Py -m pytest -q
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-if (-not $Quick) {
-    Write-Host "[QA] Running 250-conversation offline English ConversationRelay smoke test..." -ForegroundColor Cyan
-    & $Py -u scripts/eval_250_new_relay_smoke.py
+if ($Mode -eq "fresh250" -or $Mode -eq "full") {
+    Write-Host "[QA] Running V2 adversarial 250-conversation smoke test..." -ForegroundColor Cyan
+    & $Py -u scripts/eval_v2_adversarial_250.py
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
-Write-Host "[QA] All requested checks completed." -ForegroundColor Green
+if ($Mode -eq "fresh150" -or $Mode -eq "full") {
+    Write-Host "[QA] Running V2 fresh 150-conversation smoke test..." -ForegroundColor Cyan
+    & $Py -u scripts/eval_v2_iter4_150.py
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+Write-Host "[QA] Completed mode='$Mode' cleanly." -ForegroundColor Green

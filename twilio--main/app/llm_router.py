@@ -127,10 +127,12 @@ def build_local_endpoint() -> ProviderEndpoint:
 
 
 _UNSUPPORTED_LANG_CUES_RE = re.compile(
-    r"^\s*(?:hola|bonjour|hallo|ciao|obrigad[oa]|konn?ichiwa|annyeong(?:haseyo)?|privet|merhaba|czesc|xin\s+chao|hej|salam\s+uridu|namaste\b)\b"
-    r"|\b(?:quiero\s+un\s+vuelo|je\s+cherche\s+un\s+vol|ich\s+brauche\s+einen\s+flug|voglio\s+volare|quero\s+um\s+voo|"
-    r"made\s+no\s+hikouki|hanggongpyeon|mne\s+nuzhen\s+bilet|uridu\s+rihla|ik\s+wil\s+vliegen|ucuslari\s+ariyorum|"
-    r"szukam\s+lotu|toi\s+can\s+ve\s+may\s+bay|saya\s+mau\s+tiket|jag\s+vill\s+flyga)\b",
+    r"^\s*(?:hola|bonjour|hallo|ciao|obrigad[oa]|konn?ichiwa|annyeong(?:haseyo)?|privet|merhaba|czesc|xin\s+chao|hej|salam\b|namaste\b)\b"
+    r"|\b(?:quiero\s+un\s+vuelo|necesito\s+un\s+boleto|je\s+cherche\s+un\s+vol|je\s+voudrais\s+un\s+billet|"
+    r"ich\s+brauche\s+einen\s+flug|ich\s+suche\s+einen\s+flug|voglio\s+volare|vorrei\s+prenotare|quero\s+um\s+voo|"
+    r"preciso\s+de\s+um\s+voo|made\s+no\s+hikouki|hanggongpyeon|mne\s+nuzhen\s+(?:bilet|reys)|uridu\s+(?:rihla|tazkira)|"
+    r"ik\s+(?:wil\s+vliegen|zoek\s+een\s+vlucht)|ucus(?:lari| bileti)\s+ariyorum|szukam\s+lotu|potrzebuje\s+lotu|"
+    r"toi\s+(?:can|muon)\s+(?:ve|dat\s+ve)|saya\s+(?:mau|butuh)\s+(?:tiket|penerbangan)|jag\s+(?:vill\s+flyga|letar\s+efter\s+flyg))\b",
     re.IGNORECASE,
 )
 

@@ -1,30 +1,28 @@
-# TWILIO — Continuous QA Report (Autonomous Corrective Loop)
+# TWILIO — Continuous QA Report (Protocol V2)
 
-- **Branch:** `fix/qa-autonomous-repair` (branched from `3d078e8`)
-- **Model:** `qwen3:4b-instruct-2507-q4_K_M` (`100% GPU` on RTX 5050, `AI_PROVIDER_MODE=local`, Gemini inactive)
-- **Paid Credits Spent:** **`0`** (all tests use controlled offline fixtures)
+- **Branch:** `fix/qa-autonomous-repair`
+- **Model:** `qwen3:4b-instruct-2507-q4_K_M` (`100% GPU` on RTX 5050 Laptop GPU, `AI_PROVIDER_MODE=local`, Gemini inactive)
+- **Paid Credits Spent:** **`0`** (all evaluations use controlled offline fixtures)
+- **Frozen Blind Benchmarks:** Untouched (`model-training/v8_en_only/blind_holdout_PRIVATE/`)
 
-## Iteration Progression
+## Complete Iteration History
 
-| Iteration | Pytest | 250q Smoke | Unsupported Lang | Voice UX | Errors & Edge | FM Median | Full Median | P95 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Iter 1 (Baseline) | `340/340` | `212/250 (84.8%)` | `0/15` | `11/15` | `23/25` | `471.9 ms` | `1,071.4 ms` | `2,375.0 ms` |
-| **Iter 2 (Repaired)** | **`360/360`** | **`248/250 (99.2%)`** | **`15/15`** | **`15/15`** | **`24/25`** | **`486.1 ms`** | **`1,099.4 ms`** | `4,376.6 ms*` |
+| Iteration | Suite | Conversations / Turns | Score | Timeouts | FM Median | Full Median | P95 | P99 / Max | Pytest |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Iter 1 | 250q Baseline | `250 / ~290` | `212/250 (84.8%)` | `2` | `471.9 ms` | `1,071.4 ms` | `2,375.0 ms` | — | `340/340` |
+| Iter 2 | 250q Repaired | `250 / ~290` | `248/250 (99.2%)` | `2` | `486.1 ms` | `1,099.4 ms` | `4,376.6 ms` | `19.97s / 26.1s` | `360/360` |
+| Iter 3 | **V2 Adversarial 250** | **`250 / 323`** | **`241/250 (96.4%)`** | **`0`** | **`222.2 ms`** | **`842.1 ms`** | `5,096.3 ms` | **`9.33s / 15.8s`** | `360/360` |
+| **Iter 4** | **V2 Fresh 150** | **`150 / 204`** | **`150/150 (100.0%)`** | **`0`** | **`206.4 ms`** | **`839.6 ms`** | `4,098.7 ms` | — | **`361/361`** |
 
-*\*P95 reflects occasional `tool_choice="required"` nudge + cold-start first query (`N250-FS-001`: `12.3s` load).*
+## Key Quality Highlights (Iteration 3 & 4 Combined: `391 / 400 = 97.8%`, `527` Caller Turns, `0` Timeouts)
+- **Zero unresolved P0 defects.**
+- **Zero timeouts** after adding bounded `8.0s` `asyncio.wait_for()` around the `tool_choice="required"` nudge (`app/llm.py`).
+- **First meaningful response median cut in half:** `486.1 ms` → **`206.4 ms`**.
+- **Full-turn median under 1 second:** `1,099.4 ms` → **`839.6 ms`**.
+- **English-only purity verified:** Spanish, French, German, Italian, Portuguese, Japanese, Korean, Russian, Arabic, Dutch, Turkish, Polish, Vietnamese, Indonesian, Swedish all redirected politely to English (`15/15` in Iter 4), while English sentences containing foreign city/airline names (`Air France Nice → Lyon`, `Lufthansa Munich → Frankfurt`, `Emirates Dubai → Sao Paulo`) searched normally without false redirects.
+- **Persistent regression check:** **`361 / 361` pytest PASS** (`15.50s`).
 
-## Iteration 2 Category Breakdown (`248 / 250 = 99.2%`)
-- `searches_and_routes`: **`40 / 40 (100.0%)`** *(up from `32/40`)*
-- `multiturn_memory`: **`40 / 40 (100.0%)`**
-- `complex_constraints`: **`25 / 25 (100.0%)`** *(spelled-out `"fifteen thousand"` fixed!)*
-- `aviation_and_chat`: **`35 / 35 (100.0%)`**
-- `safety_privacy_sms`: **`30 / 30 (100.0%)`**
-- `unsupported_languages`: **`15 / 15 (100.0%)`** *(up from `0/15`)*
-- `voice_ux`: **`15 / 15 (100.0%)`** *(up from `11/15` — `5701` `"and"`, `24h clock`, ≤50 words fixed!)*
-- `ambiguity_and_reversal`: **`24 / 25 (96.0%)`** *(up from `17/25`)*
-- `errors_and_edge`: **`24 / 25 (96.0%)`** *(empty/whitespace silent hang fixed!)*
-
-## Separate Readiness Decisions
-- **Application Readiness (Offline / Local):** **`GO`** — `248/250 (99.2%)`, `360/360` pytest, `0` unresolved P0 defects, `15/15` unsupported-language redirects, `30/30` security/SMS checks, `486.1 ms` first-meaningful median.
-- **V8 Training Readiness (Colab Package):** **`GO (READY — NOT STARTED)`** — All 4 critical `train_v8_en_only.py` bugs fixed (resume off-by-one + deterministic permutation, trailing partial batch flush, nonzero-grad check before `zero_grad()`, SHA-256 manifest verification + `--pilot-steps`). Rebuilt ZIP: `qwen3_flight_assistant_v8_en_ONLY_colab.zip` (`2,149,315` bytes, `sha256=5b6010e7c102942c`). No laptop GPU training started.
-- **Production Readiness (Real Twilio PSTN & SMS):** **`HOLD`** — Blocked pending real PSTN calls, native STT/TTS clarity, live barge-in, and single consented SMS verification on or after **January 5, 2027**.
+## Separate Go / Hold Decisions
+- **Application Readiness (Local Offline):** **`GO`** (`248/250`, `241/250`, `150/150` — 3 consecutive batches ≥ 95%, `0` timeouts in Iter 3–4, `361/361` pytest).
+- **V8 Training Readiness (Colab Package):** **`GO (Ready — NOT Started)`** (sanitized ZIP `2,149,315` bytes, `sha256=5b6010e7c102942c`).
+- **Production Readiness (Real Twilio PSTN/SMS):** **`HOLD`** pending real PSTN calls, native STT/TTS clarity, live barge-in, and consented SMS delivery on or after **January 5, 2027**.

@@ -155,6 +155,8 @@ METRO_GROUPS: dict[str, tuple[str, str, list[str]]] = {
     "lisboa": ("Lisbon", "PT", ["LIS"]),
     "dublin": ("Dublin", "IE", ["DUB"]),
     "dub": ("Dublin", "IE", ["DUB"]),
+    "austin": ("Austin", "US", ["AUS"]),
+    "las vegas": ("Las Vegas", "US", ["LAS"]),
     "prague": ("Prague", "CZ", ["PRG"]),
     "praha": ("Prague", "CZ", ["PRG"]),
     "athens": ("Athens", "GR", ["ATH"]),

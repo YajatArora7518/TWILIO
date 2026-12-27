@@ -1349,11 +1349,12 @@ class VoiceSession:
         try:
             for _ in range(max_tool_rounds):
                 sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+                _, state_note = _active_state_summary(sr)
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=_active_state_summary(sr),
+                    active_state_note=state_note,
                 )
                 if client is not None:
                     response = client.chat.completions.create(
@@ -1895,13 +1896,16 @@ class VoiceSession:
                             },
                         ]
                         try:
-                            nudge_resp = await client.chat.completions.create(
-                                model=chosen_ep.model,
-                                messages=nudge_messages,
-                                tools=turn_tools,
-                                tool_choice="required",
-                                temperature=0.0,
-                                **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
+                            nudge_resp = await asyncio.wait_for(
+                                client.chat.completions.create(
+                                    model=chosen_ep.model,
+                                    messages=nudge_messages,
+                                    tools=turn_tools,
+                                    tool_choice="required",
+                                    temperature=0.0,
+                                    **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
+                                ),
+                                timeout=8.0,
                             )
                             n_msg = nudge_resp.choices[0].message
                             n_tcs = getattr(n_msg, "tool_calls", None) or []
@@ -1928,7 +1932,7 @@ class VoiceSession:
                             if tail:
                                 yield tail
                         # Deterministic country-only destination safeguard (prevents false "no direct flights" claims).
-                        if not raw_full.strip() or re.search(r"\b(?:no\s+direct\s+flights?|can'?t\s+find\s+(?:direct\s+)?flights?|could\s+you\s+please\s+confirm)\b", raw_full, re.IGNORECASE):
+                        if not raw_full.strip() or re.search(r"\b(?:no\s+direct\s+flights?|can'?t\s+find\s+(?:direct\s+)?flights?|don'?t\s+have\s+(?:any\s+)?flights?|could\s+you\s+please\s+confirm)\b", raw_full, re.IGNORECASE):
                             m_ctry = re.search(r"\b(?:to|for|into)\s+([a-z][a-z\s]{2,22}?)(?:\s+on\s+|\s+for\s+|\s+departing|\s+in\s+|\s*[,?.!]|$)", user_text, re.IGNORECASE)
                             if m_ctry:
                                 ckey = re.sub(r"\s+", " ", m_ctry.group(1).strip().lower())

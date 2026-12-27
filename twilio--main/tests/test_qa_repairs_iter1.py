@@ -44,8 +44,19 @@ def test_dublin_and_romania_resolved_cleanly() -> None:
     db = AirportIndex()
     dub = db.resolve("Dublin")
     assert dub.status == "resolved" and "DUB" in dub.codes
+    aus = db.resolve("Austin")
+    assert aus.status == "resolved" and "AUS" in aus.codes
+    las = db.resolve("Las Vegas")
+    assert las.status == "resolved" and "LAS" in las.codes
     assert "romania" in COUNTRY_NAME_TO_CODE
     assert "finland" in COUNTRY_NAME_TO_CODE
+
+
+def test_english_with_foreign_names_not_flagged_unsupported() -> None:
+    assert is_unsupported_language("Search Air France flights from Nice to Lyon") is False
+    assert is_unsupported_language("Find Lufthansa flights from Munich to Frankfurt") is False
+    assert is_unsupported_language("Salam, uridu tazkira ila Jeddah.") is True
+    assert is_unsupported_language("Halo, saya butuh penerbangan ke Bali.") is True
 
 
 def test_spelled_out_budget_extraction() -> None:

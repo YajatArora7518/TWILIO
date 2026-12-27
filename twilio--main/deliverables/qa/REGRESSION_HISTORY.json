@@ -1,4 +1,6 @@
 [
   {"iteration": 1, "commit": "3d078e8", "passed": 340, "failed": 0, "duration_s": 16.50},
-  {"iteration": 2, "commit": "fix/qa-autonomous-repair", "passed": 360, "failed": 0, "duration_s": 11.96}
+  {"iteration": 2, "commit": "f44cb4d", "passed": 360, "failed": 0, "duration_s": 11.96},
+  {"iteration": 3, "commit": "fix/qa-autonomous-repair", "passed": 360, "failed": 0, "duration_s": 15.77},
+  {"iteration": 4, "commit": "fix/qa-autonomous-repair", "passed": 361, "failed": 0, "duration_s": 15.50}
 ]
