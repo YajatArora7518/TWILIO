@@ -80,6 +80,45 @@ load_dotenv()
 
 DEFAULT_PUBLIC_BASE_URL = "http://localhost:8000"
 
+
+def _choice_token_budgets(user_text: str) -> tuple[int, int]:
+    """Return adaptive (initial_max_tokens, retry_max_tokens) for choice reasoning.
+
+    Retry budget is ALWAYS >= initial budget (never shrink after truncation).
+    """
+    raw_len = len((user_text or "").strip())
+    default_init = 512 if raw_len < 160 else 768
+    try:
+        init_b = max(256, int(os.getenv("CHOICE_INITIAL_MAX_TOKENS", str(default_init))))
+    except ValueError:
+        init_b = default_init
+    try:
+        retry_b = max(init_b, int(os.getenv("CHOICE_RETRY_MAX_TOKENS", "1024")))
+    except ValueError:
+        retry_b = max(init_b, 1024)
+    return init_b, retry_b
+
+
+def _has_repetition_loop(text: str) -> bool:
+    """Detect degenerate repetition loops (same 6+ word phrase repeated 3+ times)."""
+    cleaned = re.sub(r"\s+", " ", (text or "").strip().lower())
+    if len(cleaned) < 60:
+        return False
+    words = cleaned.split()
+    if len(words) < 18:
+        return False
+    seen: dict[tuple[str, ...], int] = {}
+    for i in range(len(words) - 5):
+        gram = tuple(words[i : i + 6])
+        cnt = seen.get(gram, 0) + 1
+        if cnt >= 3:
+            return True
+        seen[gram] = cnt
+    return False
+
+
+_CHOICE_FALLBACK_RE = re.compile(r"\bFinal\s+answer\s*:\s*([A-Z])\b", re.I)
+
 # Compact, high-signal prompt (~45% smaller than Phase 2 to reduce TTFT & token cost).
 SYSTEM_PROMPT = """You are an accurate, concise live flight assistant.
 Today: {today}. Mode: {mode_label}.
@@ -1943,7 +1982,10 @@ class VoiceSession:
                 choice_labels = requested_choice_labels(user_text) if turn_tools is None else ()
                 word_limit = requested_word_limit(user_text) if turn_tools is None and self.response_format == "voice" else None
                 format_contract = bool(choice_labels or word_limit)
+                init_max_tokens: int | None = None
+                retry_max_tokens: int | None = None
                 if choice_labels:
+                    init_max_tokens, retry_max_tokens = _choice_token_budgets(user_text)
                     req_messages[0]["content"] += (
                         "\nFor this self-contained multiple-choice question, first work out the answer in a brief check. "
                         "Do not announce an option before solving. Verify the result against the actual option values, "
@@ -1951,6 +1993,8 @@ class VoiceSession:
                         + ", ".join(choice_labels) + ". Only that final line will be spoken to the caller."
                     )
                 elif word_limit:
+                    init_max_tokens = max(128, word_limit * 4)
+                    retry_max_tokens = max(init_max_tokens, word_limit * 5)
                     req_messages[0]["content"] += (
                         f"\nThis turn has an explicit maximum of {word_limit} spoken words. "
                         "Answer directly, include all requested facts, and do not add an introduction or filler."
@@ -1973,9 +2017,9 @@ class VoiceSession:
                             "stream": True,
                         }
                         if choice_labels:
-                            kwargs.update(temperature=0.0, max_tokens=180)
+                            kwargs.update(temperature=0.0, max_tokens=init_max_tokens)
                         elif word_limit:
-                            kwargs.update(max_tokens=max(32, word_limit * 3))
+                            kwargs.update(max_tokens=init_max_tokens)
                         if turn_tools is not None:
                             kwargs["tools"] = turn_tools
                             kwargs["tool_choice"] = "auto"
@@ -2007,11 +2051,15 @@ class VoiceSession:
                 )
                 tool_calls_acc: dict[int, dict[str, Any]] = {}
                 voice_buf = VoiceStreamBuffer() if self.response_format == "voice" else None
+                stream_finish_reason: str | None = None
 
                 async for chunk in stream_obj:
                     choices = getattr(chunk, "choices", None) or []
                     if not choices:
                         continue
+                    fr = getattr(choices[0], "finish_reason", None)
+                    if fr:
+                        stream_finish_reason = str(fr)
                     delta = getattr(choices[0], "delta", None)
                     if delta is None:
                         continue
@@ -2136,34 +2184,58 @@ class VoiceSession:
                                 spoken = self._finalize_reply(text)
                                 return spoken if spoken and spoken_word_count(spoken) <= word_limit else None
                             answer = validated(raw_full)
+                            first_model_token_ms = ttft_ms
+                            format_failure_kind = "none"
+                            retried_format = False
                             if answer is None:
+                                if stream_finish_reason == "length":
+                                    format_failure_kind = "token_exhaustion"
+                                elif _has_repetition_loop(raw_full):
+                                    format_failure_kind = "repetition_loop"
+                                else:
+                                    format_failure_kind = "invalid_format"
+                                retried_format = True
+                                retry_prompt = (
+                                    "Solve concisely without repeating yourself. End with a single line 'Final answer: X' where X is one of "
+                                    + ", ".join(choice_labels) + "."
+                                    if choice_labels else
+                                    f"Answer the original question in at most {word_limit} words, including the requested facts."
+                                )
                                 try:
                                     retry = await asyncio.wait_for(
                                         client.chat.completions.create(
                                             model=chosen_ep.model,
-                                            messages=req_messages + [
-                                                {"role": "user", "content": (
-                                                    "Recheck the original question and the actual choices. End with a single line Final answer: X; do not announce a choice before solving."
-                                                    if choice_labels else
-                                                    f"Answer the original question in at most {word_limit} words, including the requested facts."
-                                                )}],
+                                            messages=req_messages + [{"role": "user", "content": retry_prompt}],
                                             temperature=0.0,
-                                            max_tokens=160 if choice_labels else max(24, word_limit * 3),
+                                            max_tokens=retry_max_tokens,
                                             **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
-                                        ), timeout=12.0,
+                                        ), timeout=25.0,
                                     )
                                     reply_message = retry.choices[0].message
+                                    retry_fr = getattr(retry.choices[0], "finish_reason", None)
                                     if not getattr(reply_message, "tool_calls", None):
                                         answer = validated(reply_message.content or "")
+                                        if answer is not None:
+                                            format_failure_kind = "none"
+                                        elif retry_fr == "length":
+                                            format_failure_kind = "token_exhaustion"
+                                        elif _has_repetition_loop(reply_message.content or ""):
+                                            format_failure_kind = "repetition_loop"
+                                except asyncio.CancelledError:
+                                    raise
                                 except Exception:
-                                    pass
+                                    format_failure_kind = "provider_error"
                             reply = answer or ("I couldn't verify one choice." if choice_labels else "I couldn't answer that concisely.")
                             self.messages.append({"role": "assistant", "content": reply})
                             total_ms=round((time.perf_counter()-t0)*1000.0,2)
                             self.last_turn_metrics={"provider":used_provider,"model":used_model,"intent":intent,
                                 "fast_path":False,"fallback_used":fallback_used,"tool_calls":tool_count,
                                 "language":lang,"format_contract":"choice" if choice_labels else "word_limit",
-                                "format_valid":answer is not None,"total_ms":total_ms,"ttft_ms":total_ms}
+                                "format_valid":answer is not None,"format_failure_kind":format_failure_kind,
+                                "retried_format":retried_format,"finish_reason":stream_finish_reason,
+                                "initial_max_tokens":init_max_tokens,"retry_max_tokens":retry_max_tokens,
+                                "first_model_token_ms":first_model_token_ms,"first_meaningful_ms":total_ms,
+                                "total_ms":total_ms,"ttft_ms":total_ms}
                             yield reply
                             return
                         for pc in pending_out_chunks:
