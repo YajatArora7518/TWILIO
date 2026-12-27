@@ -157,6 +157,12 @@ def detect_user_language(text: str) -> str:
     tokens = re.findall(r"[a-zA-Z]+", cleaned.lower())
     if not tokens:
         return "en"
+    # Math/FX/currency queries containing short abbreviations ("in", "rs", "fx", "se") must stay English.
+    if re.search(r"\b(?:inr|usd|eur|gbp|fx\s+rate|discount|tax|budget|calculate|evaluate|compute)\b", cleaned, re.I):
+        # Require 2+ unmistakable Hindi content words before flagging a math query as Hinglish.
+        hindi_content = _HINGLISH_STRONG - {"se", "ko", "ke", "ki", "ka", "ya", "me", "kar"}
+        if sum(1 for tok in tokens if tok in hindi_content) < 2:
+            return "en"
     hits = sum(1 for tok in tokens if tok in _HINGLISH_STRONG)
     if hits >= 2 or (hits == 1 and len(tokens) <= 5):
         return "hinglish"
