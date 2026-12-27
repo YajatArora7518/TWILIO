@@ -138,11 +138,13 @@ _UNSUPPORTED_LANG_CUES_RE = re.compile(
 
 
 def is_unsupported_language(text: str) -> bool:
-    """Detect non-English greetings/phrases in English-only mode so callers get a polite English redirect."""
+    """Detect non-English utterances (including Devanagari & Romanized Hinglish) for English-only redirect."""
     cleaned = (text or "").strip()
     if not cleaned:
         return False
-    return bool(_UNSUPPORTED_LANG_CUES_RE.search(cleaned))
+    if _UNSUPPORTED_LANG_CUES_RE.search(cleaned):
+        return True
+    return detect_user_language(cleaned) in ("hi", "hinglish")
 
 
 def detect_user_language(text: str) -> str:
@@ -162,11 +164,7 @@ def detect_user_language(text: str) -> str:
 
 
 def language_instruction(lang: str) -> str:
-    if lang == "hi":
-        return "Reply strictly in Hindi (Devanagari script). Keep codes, numbers, and URLs exact."
-    if lang == "hinglish":
-        return "Reply naturally in Hinglish (Roman Hindi/English mix). Keep codes, numbers, and URLs exact."
-    return "Reply strictly in English."
+    return "Reply strictly in English. Keep airport codes, flight numbers, prices, times, and URLs exact."
 
 
 _ONES = (

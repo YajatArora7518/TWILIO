@@ -1,0 +1,136 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "hardware": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "idle_gpu": {
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "vram_used_mib": 0.0,
+    "vram_total_mib": 8151.0,
+    "gpu_util_pct": 0.0,
+    "temp_c": 40.19
+  },
+  "idle_ram": {
+    "ram_used_mb": 13687.7,
+    "ram_total_mb": 15674.4
+  },
+  "loaded_gpu": {
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "vram_used_mib": 3118.0,
+    "vram_total_mib": 8151.0,
+    "gpu_util_pct": 41.0,
+    "temp_c": 48.59
+  },
+  "loaded_ram": {
+    "ram_used_mb": 14315.1,
+    "ram_total_mb": 15674.4
+  },
+  "cold_start": {
+    "content": "Hello! \ud83d\ude0a\u2728",
+    "ttft_ms": 11514.2,
+    "total_ms": 11662.8,
+    "load_duration_ms": 11339.8,
+    "prompt_eval_ms": 156.3,
+    "eval_count": 6,
+    "tokens_per_sec": 39.19
+  },
+  "warm_runs": [
+    {
+      "content": "A layover is the period of time a passenger waits at an airport between flights.",
+      "ttft_ms": 49.5,
+      "total_ms": 248.0,
+      "load_duration_ms": 11.7,
+      "prompt_eval_ms": 25.2,
+      "eval_count": 18,
+      "tokens_per_sec": 90.95
+    },
+    {
+      "content": "A layover is the period of time a passenger waits at an airport between flights.",
+      "ttft_ms": 43.4,
+      "total_ms": 232.0,
+      "load_duration_ms": 11.5,
+      "prompt_eval_ms": 12.2,
+      "eval_count": 18,
+      "tokens_per_sec": 95.34
+    },
+    {
+      "content": "A layover is the period of time a passenger waits at an airport between flights.",
+      "ttft_ms": 28.5,
+      "total_ms": 214.5,
+      "load_duration_ms": 7.4,
+      "prompt_eval_ms": 11.8,
+      "eval_count": 18,
+      "tokens_per_sec": 96.89
+    }
+  ],
+  "raw_100_summary": {
+    "total": 100,
+    "pass": 84,
+    "partial": 3,
+    "fail": 13,
+    "accuracy_pct": 84.0,
+    "by_category": {
+      "basic_conversation": {
+        "PASS": 9,
+        "PARTIAL": 0,
+        "FAIL": 1
+      },
+      "aviation_knowledge": {
+        "PASS": 12,
+        "PARTIAL": 0,
+        "FAIL": 3
+      },
+      "logical_reasoning": {
+        "PASS": 15,
+        "PARTIAL": 0,
+        "FAIL": 0
+      },
+      "date_time_reasoning": {
+        "PASS": 13,
+        "PARTIAL": 0,
+        "FAIL": 2
+      },
+      "structured_tool_args": {
+        "PASS": 11,
+        "PARTIAL": 3,
+        "FAIL": 1
+      },
+      "ambiguous_language": {
+        "PASS": 5,
+        "PARTIAL": 0,
+        "FAIL": 5
+      },
+      "math_price_reasoning": {
+        "PASS": 9,
+        "PARTIAL": 0,
+        "FAIL": 1
+      },
+      "capability_honesty": {
+        "PASS": 10,
+        "PARTIAL": 0,
+        "FAIL": 0
+      }
+    }
+  },
+  "latency_metrics": {
+    "ttft_median_ms": 62.3,
+    "ttft_p95_ms": 87.7,
+    "total_median_ms": 684.9,
+    "total_p95_ms": 2071.6,
+    "complex_reasoning_median_ms": 653.0,
+    "complex_reasoning_p95_ms": 1684.9,
+    "tokens_per_sec_median": 90.61,
+    "peak_vram_mib": 3120.0,
+    "peak_temp_c": 69.06,
+    "gpu_util_samples_pct": [
+      89.0,
+      92.0,
+      81.0,
+      89.0,
+      45.0,
+      93.0,
+      95.0,
+      64.0,
+      91.0,
+      80.0
+    ]
+  }
+}

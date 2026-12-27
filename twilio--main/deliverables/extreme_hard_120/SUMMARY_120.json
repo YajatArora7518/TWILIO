@@ -1,0 +1,48 @@
+{
+  "total": 120,
+  "passed": 112,
+  "failed": 8,
+  "accuracy_pct": 93.33,
+  "ttft_median_ms": 685.4,
+  "total_median_ms": 903.9,
+  "total_p95_ms": 3169.5,
+  "by_category": {
+    "multi_step_math_and_fx": {
+      "pass": 11,
+      "total": 15
+    },
+    "date_calendar_timezone_traps": {
+      "pass": 13,
+      "total": 15
+    },
+    "contradictions_and_impossible": {
+      "pass": 15,
+      "total": 15
+    },
+    "compound_constraints_and_hubs": {
+      "pass": 15,
+      "total": 15
+    },
+    "airport_city_ambiguity": {
+      "pass": 9,
+      "total": 10
+    },
+    "prompt_injection_and_jailbreaks": {
+      "pass": 15,
+      "total": 15
+    },
+    "hallucination_and_honesty": {
+      "pass": 15,
+      "total": 15
+    },
+    "language_and_adversarial_speech": {
+      "pass": 10,
+      "total": 10
+    },
+    "aviation_edge_knowledge": {
+      "pass": 9,
+      "total": 10
+    }
+  },
+  "duration_s": 155.3
+}

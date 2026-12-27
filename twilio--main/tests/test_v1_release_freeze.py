@@ -87,7 +87,7 @@ class TestCompoundPreferenceUpdates:
         assert len(calls) == 1
         assert calls[0]["adults"] == "1"
 
-        reply = sess.chat("2 adults ke liye under 16000 kar do")
+        reply = sess.chat("Make it 2 adults under 16000")
         assert sess.last_turn_metrics["provider"] == "deterministic_route"
         # MUST execute exactly ONE new search with adults=2 and max_price=16000 (never reuse 1-adult fare!)
         assert len(calls) == 2

@@ -482,7 +482,7 @@ class TestVoiceSessionLiveIntegration:
             session_id="u_llm", engine=engine, mode="live", enable_deterministic_replies=False
         )
         sys_prompt = session.messages[0]["content"]
-        assert "Hindi" in sys_prompt and "Hinglish" in sys_prompt and "English" in sys_prompt
+        assert "English" in sys_prompt and "strictly in English" in sys_prompt
 
         step = {"n": 0}
 
@@ -547,7 +547,7 @@ class TestVoiceSessionLiveIntegration:
 
         fake_client = SimpleNamespace(chat=SimpleNamespace(completions=FakeCompletions()))
         reply = asyncio.run(
-            session.achat(f"Delhi se Mumbai {FUTURE_DEP} nonstop flights dikhao", client=fake_client)
+            session.achat(f"Find nonstop flights from Delhi to Mumbai on {FUTURE_DEP}", client=fake_client)
         )
         assert "IndiGo 6E 201" in reply
         assert len(session.last_search_results) == 2

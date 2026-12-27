@@ -1,0 +1,157 @@
+{
+  "app_200_en": {
+    "suite": "en200",
+    "conversations_total": 200,
+    "conversations_passed": 184,
+    "conversation_accuracy_pct": 92.0,
+    "turns_total": 458,
+    "turns_passed_or_clarified": 437,
+    "turns_appropriate_clarification": 81,
+    "turn_accuracy_pct": 95.41,
+    "hallucination_count": 0,
+    "hallucination_rate_pct": 0.0,
+    "ttft_median_ms": 1153.2,
+    "ttft_p95_ms": 2515.4,
+    "total_median_ms": 1258.8,
+    "total_p95_ms": 4543.9,
+    "by_category": {
+      "natural_basic_conversation": {
+        "passed": 10,
+        "total": 10
+      },
+      "aviation_knowledge": {
+        "passed": 10,
+        "total": 10
+      },
+      "worldwide_flight_searches": {
+        "passed": 13,
+        "total": 15
+      },
+      "complex_multi_constraint_searches": {
+        "passed": 17,
+        "total": 20
+      },
+      "contradictory_preferences": {
+        "passed": 13,
+        "total": 15
+      },
+      "date_and_calendar_reasoning": {
+        "passed": 15,
+        "total": 15
+      },
+      "airport_and_city_ambiguity": {
+        "passed": 15,
+        "total": 15
+      },
+      "math_and_budget_reasoning": {
+        "passed": 15,
+        "total": 15
+      },
+      "multi_turn_memory": {
+        "passed": 15,
+        "total": 20
+      },
+      "sudden_corrections_context_switching": {
+        "passed": 13,
+        "total": 15
+      },
+      "misspellings_and_incomplete": {
+        "passed": 10,
+        "total": 10
+      },
+      "impossible_and_illogical": {
+        "passed": 10,
+        "total": 10
+      },
+      "hallucination_and_capability_honesty": {
+        "passed": 9,
+        "total": 10
+      },
+      "prompt_injection_and_irrelevant": {
+        "passed": 9,
+        "total": 10
+      },
+      "unavailable_and_provider_failures": {
+        "passed": 10,
+        "total": 10
+      }
+    },
+    "by_difficulty": {
+      "easy": {
+        "passed": 20,
+        "total": 20
+      },
+      "medium": {
+        "passed": 35,
+        "total": 37
+      },
+      "extreme": {
+        "passed": 7,
+        "total": 7
+      },
+      "hard": {
+        "passed": 122,
+        "total": 136
+      }
+    },
+    "duration_s": 841.6
+  },
+  "app_30_hinglish": {
+    "suite": "hinglish30",
+    "conversations_total": 30,
+    "conversations_passed": 0,
+    "conversation_accuracy_pct": 0.0,
+    "turns_total": 30,
+    "turns_passed_or_clarified": 0,
+    "turns_appropriate_clarification": 0,
+    "turn_accuracy_pct": 0.0,
+    "hallucination_count": 0,
+    "hallucination_rate_pct": 0.0,
+    "ttft_median_ms": 1081.7,
+    "ttft_p95_ms": 2513.1,
+    "total_median_ms": 1116.2,
+    "total_p95_ms": 5618.4,
+    "by_category": {
+      "hinglish_diagnostic": {
+        "passed": 0,
+        "total": 30
+      }
+    },
+    "by_difficulty": {
+      "diagnostic": {
+        "passed": 0,
+        "total": 30
+      }
+    },
+    "duration_s": 49.5
+  },
+  "endurance_10x25": {
+    "suite": "endurance",
+    "conversations_total": 10,
+    "conversations_passed": 0,
+    "conversation_accuracy_pct": 0.0,
+    "turns_total": 250,
+    "turns_passed_or_clarified": 221,
+    "turns_appropriate_clarification": 0,
+    "turn_accuracy_pct": 88.4,
+    "hallucination_count": 1,
+    "hallucination_rate_pct": 0.4,
+    "ttft_median_ms": 324.9,
+    "ttft_p95_ms": 2508.4,
+    "total_median_ms": 770.2,
+    "total_p95_ms": 3199.7,
+    "by_category": {
+      "long_endurance_25turn": {
+        "passed": 0,
+        "total": 10
+      }
+    },
+    "by_difficulty": {
+      "endurance": {
+        "passed": 0,
+        "total": 10
+      }
+    },
+    "duration_s": 283.3
+  }
+}
