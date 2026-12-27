@@ -33,6 +33,9 @@ from app.flight_engine.guards import (
     coerce_search_args,
     extract_booking_selection,
     extract_budget_preference,
+    extract_budget_exclusive,
+    extract_duration_preference,
+    extract_flight_time_updates,
     extract_compound_updates,
     extract_explicit_adults,
     extract_explicit_budget,
@@ -65,9 +68,11 @@ from app.llm_router import (
     format_voice_chunk,
     get_response_format,
     is_unsupported_language,
+    is_self_contained_reasoning,
     language_instruction,
     try_fast_followup_reply,
 )
+from app.reasoning import ReasoningState, try_reasoning_reply
 from app.sms import send_booking_sms, send_options_sms
 
 load_dotenv()
@@ -80,9 +85,11 @@ Today: {today}. Mode: {mode_label}.
 Style: {style_rule}
 
 Rules:
-- Match the user's current language (English, Hindi Devanagari, or Hinglish). Keep airport codes, flight numbers, prices, times, and URLs exact.
-- Convert relative dates ("tomorrow", "kal", "20 January") to future YYYY-MM-DD.
-- NEVER invent prices, airlines, schedules, durations, stops, baggage, or booking URLs. Only cite tool outputs.
+- Reply in English only, not Hindi or Hinglish. Keep airport codes, flight numbers, prices, times, and URLs exact.
+- Convert relative dates ("tomorrow", "20 January") to future YYYY-MM-DD.
+- For real flights, NEVER invent prices, airlines, schedules, durations, stops, baggage, or booking URLs. Only cite tool outputs.
+- For self-contained hypothetical questions or puzzles, use only supplied facts, do not call flight tools, and distinguish hypothetical figures from real offers.
+- Check all conditions before choosing an option, verify arithmetic and units, state missing assumptions rather than guessing. Give a brief checkable explanation when asked. In yes/no questions, make the verdict consistent with the explanation; never give contradictory verdicts.
 - Describe cheapest/fastest/best as matching offers returned by Google Flights, never the entire market.
 - Never claim a ticket is purchased. Never display raw booking tokens as URLs.
 - Always state fare changes (`fare_change_summary`) when present, and clearly separate `fallback_search_url` from verified booking/handoff links.
@@ -117,6 +124,8 @@ LIVE_TOOLS: list[dict[str, Any]] = [
                     "cabin_class": {"type": "string", "enum": ["economy", "premium_economy", "business", "first"]},
                     "max_stops": {"type": "integer", "enum": [0, 1, 2], "description": "0=nonstop, 1<=1 stop, 2<=2 stops."},
                     "max_budget": {"type": "number", "description": "Max total fare in selected currency."},
+                    "max_budget_exclusive": {"type": "boolean", "description": "True only if the user explicitly requires strictly below the budget."},
+                    "max_duration_minutes": {"type": "integer", "minimum": 0, "description": "Maximum elapsed duration in minutes per leg, inclusive."},
                     "currency": {"type": "string", "description": "3-letter ISO currency (default INR)."},
                     "departure_time_from": {"type": "string", "description": "HH:MM (24h)."},
                     "departure_time_to": {"type": "string", "description": "HH:MM (24h)."},
@@ -382,6 +391,8 @@ def _serialize_search_result(result: FlightSearchResult, limit: int = 5) -> tupl
             "cabin_class": result.request.cabin_class.value,
             "max_stops": result.request.max_stops,
             "max_budget": result.request.max_budget,
+            "max_budget_exclusive": result.request.max_budget_exclusive,
+            "max_duration_minutes": result.request.max_duration_minutes,
             "currency": result.request.currency,
             "dep_from": result.request.departure_time_from,
             "dep_to": result.request.departure_time_to,
@@ -570,7 +581,9 @@ def _active_state_summary(
     if req.max_stops is not None:
         parts.append(f"max_stops={req.max_stops}")
     if req.max_budget is not None:
-        parts.append(f"max_budget={req.max_budget}")
+        parts.append(f"max_budget={req.max_budget} (exclusive={req.max_budget_exclusive})")
+    if req.max_duration_minutes is not None:
+        parts.append(f"max_duration_minutes={req.max_duration_minutes}")
     if result.cheapest:
         fno = result.cheapest.flight_numbers[0] if result.cheapest.flight_numbers else ""
         parts.append(f"cheapest={result.cheapest.airline} {fno} {result.cheapest.currency} {result.cheapest.price:,.0f}")
@@ -622,6 +635,7 @@ class VoiceSession:
         self._on_search_result = on_search_result
         self.last_search_results: list[dict[str, Any]] = []
         self.last_turn_metrics: dict[str, Any] = {}
+        self.reasoning_state = ReasoningState()
 
         mode_label = (
             "LIVE Google Flights via SerpApi"
@@ -894,11 +908,16 @@ class VoiceSession:
                     if recovered:
                         args[field_name] = recovered
             # Enforce strict budget preservation: never let the model silently clear, raise, lower, or invent max_budget.
+            args.pop("max_budget_exclusive", None)
+            args.pop("max_duration_minutes", None)
+            if args.get("clear_fields"):
+                args["clear_fields"] = [f for f in args["clear_fields"] if f not in ("max_budget_exclusive", "max_duration_minutes")]
             budget_pref = extract_budget_preference(user_text)
             if budget_pref is not None:
                 b_action, b_val = budget_pref
                 if b_action == "set" and b_val is not None:
                     args["max_budget"] = b_val
+                    args["max_budget_exclusive"] = bool(extract_budget_exclusive(user_text))
                     if args.get("clear_fields"):
                         args["clear_fields"] = [f for f in args["clear_fields"] if f != "max_budget"]
                 elif b_action == "clear":
@@ -911,6 +930,17 @@ class VoiceSession:
                 args.pop("max_budget", None)
                 if args.get("clear_fields"):
                     args["clear_fields"] = [f for f in args["clear_fields"] if f != "max_budget"]
+            duration_pref = extract_duration_preference(user_text)
+            if duration_pref is not None:
+                action, minutes = duration_pref
+                if action == "set":
+                    args["max_duration_minutes"] = minutes
+                elif action == "clear":
+                    args["clear_fields"] = [*(args.get("clear_fields") or []), "max_duration_minutes"]
+            explicit_times = extract_flight_time_updates(user_text)
+            args.update(explicit_times)
+            if explicit_times and args.get("clear_fields"):
+                args["clear_fields"] = [f for f in args["clear_fields"] if f not in explicit_times]
             if "adults" not in args:
                 exp_adults = extract_explicit_adults(user_text)
                 if exp_adults is not None:
@@ -979,7 +1009,7 @@ class VoiceSession:
             return self._execute_mock_tool(name, arguments)
         if not is_allowed_live_tool(name):
             return {"status": "error", "error_code": "disallowed_tool", "message": f"Unknown tool: {name}"}
-        lang = detect_user_language(user_text or "")
+        lang = "en"
         try:
             if name == "search_live_flights":
                 guarded, err_payload = self._apply_search_guards(arguments, user_text=user_text, lang=lang)
@@ -1086,7 +1116,7 @@ class VoiceSession:
             return self._execute_mock_tool(name, arguments)
         if not is_allowed_live_tool(name):
             return {"status": "error", "error_code": "disallowed_tool", "message": f"Unknown tool: {name}"}
-        lang = detect_user_language(user_text or "")
+        lang = "en"
         try:
             if name == "search_live_flights":
                 guarded, err_payload = self._apply_search_guards(arguments, user_text=user_text, lang=lang)
@@ -1186,7 +1216,7 @@ class VoiceSession:
         self, user_text: str, lang: str
     ) -> tuple[str, dict[str, Any]] | None:
         """Identify unambiguous booking, origin-change, or stop-preference updates on an active session."""
-        if not self.enable_fast_path or self.mode != "live":
+        if not self.enable_fast_path or self.mode != "live" or is_self_contained_reasoning(user_text):
             return None
         user_sess = self.engine.sessions.get_or_create(self.session_id)
         sr = user_sess.last_search_result
@@ -1264,7 +1294,7 @@ class VoiceSession:
             self.messages = []
 
     def _try_fast_path(self, user_text: str, lang: str) -> str | None:
-        if not self.enable_fast_path or self.mode != "live":
+        if not self.enable_fast_path or self.mode != "live" or is_self_contained_reasoning(user_text):
             return None
         user_sess = self.engine.sessions.get_or_create(self.session_id)
         # Prevent hallucinated fake PNRs on explicit live SMS-consent confirmations
@@ -1288,13 +1318,27 @@ class VoiceSession:
             voice=(self.response_format == "voice"),
         )
 
-    def _try_cancel_fast_path(self, user_text: str) -> str | None:
-        if self.mode != "live":
+    def _try_reasoning_fast_path(self, user_text: str, t0: float) -> str | None:
+        if not self.enable_fast_path:
             return None
+        reply = try_reasoning_reply(user_text, self.reasoning_state)
+        if reply is None:
+            return None
+        self.messages.extend([{"role": "user", "content": user_text},
+                              {"role": "assistant", "content": reply}])
+        ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        self.last_turn_metrics = {"provider": "deterministic_reasoning", "model": None,
+                                  "intent": "REASONING_QUERY", "language": "en",
+                                  "fast_path": True, "fallback_used": False,
+                                  "tool_calls": 0, "ttft_ms": ms, "total_ms": ms}
+        return reply
+
+    def _try_cancel_fast_path(self, user_text: str) -> str | None:
         sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
         intent = classify_turn_intent(user_text, has_active_results=bool(sr and sr.offers))
         if intent == "CANCEL":
             self._clear_flight_state()
+            self.reasoning_state.reset()
             return "Your flight search has been canceled and cleared. Let me know whenever you'd like to search again!"
         return None
 
@@ -1304,11 +1348,14 @@ class VoiceSession:
         # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
         if is_unsupported_language(user_text):
             msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
-            self.messages.append({"role": "user", "content": user_text})
-            self.messages.append({"role": "assistant", "content": msg})
+            ms = round((time.perf_counter() - t0) * 1000, 2)
+            self.last_turn_metrics = {"provider": "deterministic_route", "model": None,
+                                      "language": "en", "intent": "LANGUAGE_REDIRECT",
+                                      "fast_path": True, "tool_calls": 0,
+                                      "ttft_ms": ms, "total_ms": ms}
             return msg
 
-        lang = detect_user_language(user_text)
+        lang = "en"
 
         cancel_reply = self._try_cancel_fast_path(user_text)
         if cancel_reply is not None:
@@ -1322,11 +1369,15 @@ class VoiceSession:
                 "fast_path": True,
                 "intent": "CANCEL",
                 "language": lang,
-                "tool_calls": 1,
+                "tool_calls": 0,
                 "total_ms": ms,
                 "ttft_ms": ms,
             }
             return cancel_reply
+
+        reasoning_reply = self._try_reasoning_fast_path(user_text, t0)
+        if reasoning_reply is not None:
+            return reasoning_reply
 
         fast_reply = self._try_fast_path(user_text, lang)
         if fast_reply is not None:
@@ -1368,26 +1419,29 @@ class VoiceSession:
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=state_note,
+                    active_state_note="Self-contained reasoning only; do not use previous live offers." if is_self_contained_reasoning(user_text) else state_note,
                 )
+                reasoning_only = is_self_contained_reasoning(user_text)
+                turn_tools = None if reasoning_only else self.active_tools
                 if client is not None:
-                    response = client.chat.completions.create(
-                        model=get_model_name(),
-                        messages=req_messages,
-                        tools=self.active_tools,
-                        tool_choice="auto",
-                        temperature=0.2,
-                    )
+                    kwargs = {"model": get_model_name(), "messages": req_messages, "temperature": 0.2}
+                    if turn_tools is not None:
+                        kwargs.update(tools=turn_tools, tool_choice="auto")
+                    response = client.chat.completions.create(**kwargs)
                     used_model = get_model_name()
                 else:
                     response, ep, fell_back = self.router.complete_sync(
-                        messages=req_messages, tools=self.active_tools, temperature=0.2
+                        messages=req_messages, tools=turn_tools, temperature=0.2
                     )
                     used_provider = ep.name
                     used_model = ep.model
                     fallback_used = fallback_used or fell_back
 
                 message = response.choices[0].message
+                if is_self_contained_reasoning(user_text) and message.tool_calls:
+                    reply = "I can work from the facts you provided, but I couldn't verify a complete answer. Could you rephrase the reasoning question?"
+                    self.messages.append({"role": "assistant", "content": reply})
+                    return reply
                 if not message.tool_calls:
                     reply = self._finalize_reply(message.content or "")
                     self.messages.append({"role": "assistant", "content": reply})
@@ -1470,11 +1524,14 @@ class VoiceSession:
         # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
         if is_unsupported_language(user_text):
             msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
-            self.messages.append({"role": "user", "content": user_text})
-            self.messages.append({"role": "assistant", "content": msg})
+            ms = round((time.perf_counter() - t0) * 1000, 2)
+            self.last_turn_metrics = {"provider": "deterministic_route", "model": None,
+                                      "language": "en", "intent": "LANGUAGE_REDIRECT",
+                                      "fast_path": True, "tool_calls": 0,
+                                      "ttft_ms": ms, "total_ms": ms}
             return msg
 
-        lang = detect_user_language(user_text)
+        lang = "en"
 
         cancel_reply = self._try_cancel_fast_path(user_text)
         if cancel_reply is not None:
@@ -1488,11 +1545,15 @@ class VoiceSession:
                 "fast_path": True,
                 "intent": "CANCEL",
                 "language": lang,
-                "tool_calls": 1,
+                "tool_calls": 0,
                 "total_ms": ms,
                 "ttft_ms": ms,
             }
             return cancel_reply
+
+        reasoning_reply = self._try_reasoning_fast_path(user_text, t0)
+        if reasoning_reply is not None:
+            return reasoning_reply
 
         fast_reply = self._try_fast_path(user_text, lang)
         if fast_reply is not None:
@@ -1566,12 +1627,12 @@ class VoiceSession:
                 turn_tools = None if intent in INTENTS_WITHOUT_TOOLS else self.active_tools
                 pending_note = f"\nPending clarification slot: {pending_slot}" if pending_slot else ""
                 rel_d = resolve_relative_date(user_text)
-                date_hint = f"\nResolved relative date (kal=tomorrow for flights): {rel_d.isoformat()}" if rel_d else ""
+                date_hint = f"\nResolved relative date: {rel_d.isoformat()}" if rel_d else ""
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
+                    active_state_note="Self-contained reasoning only; do not use previous live offers." if intent == "REASONING_QUERY" else f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
                 )
                 if client is not None:
                     ckw: dict[str, Any] = {
@@ -1593,6 +1654,10 @@ class VoiceSession:
                     fallback_used = fallback_used or fell_back
 
                 message = response.choices[0].message
+                if is_self_contained_reasoning(user_text) and message.tool_calls:
+                    reply = "I can work from the facts you provided, but I couldn't verify a complete answer. Could you rephrase the reasoning question?"
+                    self.messages.append({"role": "assistant", "content": reply})
+                    return reply
                 if not message.tool_calls:
                     reply = self._finalize_reply(message.content or "")
                     self.messages.append({"role": "assistant", "content": reply})
@@ -1677,12 +1742,15 @@ class VoiceSession:
         # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
         if is_unsupported_language(user_text):
             msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
-            self.messages.append({"role": "user", "content": user_text})
-            self.messages.append({"role": "assistant", "content": msg})
+            ms = round((time.perf_counter() - t0) * 1000, 2)
+            self.last_turn_metrics = {"provider": "deterministic_route", "model": None,
+                                      "language": "en", "intent": "LANGUAGE_REDIRECT",
+                                      "fast_path": True, "tool_calls": 0,
+                                      "ttft_ms": ms, "total_ms": ms}
             yield msg
             return
 
-        lang = detect_user_language(user_text)
+        lang = "en"
 
         cancel_reply = self._try_cancel_fast_path(user_text)
         if cancel_reply is not None:
@@ -1696,11 +1764,16 @@ class VoiceSession:
                 "fast_path": True,
                 "intent": "CANCEL",
                 "language": lang,
-                "tool_calls": 1,
+                "tool_calls": 0,
                 "total_ms": ms,
                 "ttft_ms": ms,
             }
             yield cancel_reply
+            return
+
+        reasoning_reply = self._try_reasoning_fast_path(user_text, t0)
+        if reasoning_reply is not None:
+            yield reasoning_reply
             return
 
         fast_reply = self._try_fast_path(user_text, lang)
@@ -1778,15 +1851,15 @@ class VoiceSession:
                 )
                 # Omit tool definitions for pure greetings/aviation Q&A/goodbyes/cancels ->
                 # 0 unintended tool calls + ~1,200 fewer prompt tokens on local Qwen3!
-                turn_tools = None if (round_idx == 0 and intent in INTENTS_WITHOUT_TOOLS) else self.active_tools
+                turn_tools = None if (intent == "REASONING_QUERY" or (round_idx == 0 and intent in INTENTS_WITHOUT_TOOLS)) else self.active_tools
                 pending_note = f"\nPending clarification slot: {pending_slot}" if pending_slot else ""
                 rel_d = resolve_relative_date(user_text)
-                date_hint = f"\nResolved relative date (kal=tomorrow for flights): {rel_d.isoformat()}" if rel_d else ""
+                date_hint = f"\nResolved relative date: {rel_d.isoformat()}" if rel_d else ""
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
+                    active_state_note="Self-contained reasoning only; do not use previous live offers." if intent == "REASONING_QUERY" else f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
                 )
                 candidates = self.router.candidate_providers()
                 stream_obj = None
@@ -1884,6 +1957,11 @@ class VoiceSession:
                             slot["function"]["arguments"] += fn_dict["arguments"]
 
                 self.router._breaker.record_success(chosen_ep.name)
+                if intent == "REASONING_QUERY" and tool_calls_acc:
+                    reply = "I couldn't verify a complete answer from the supplied facts. Could you rephrase the reasoning question?"
+                    self.messages.append({"role": "assistant", "content": reply})
+                    yield reply
+                    return
 
                 if not tool_calls_acc:
                     raw_full = "".join(text_parts)
@@ -2054,7 +2132,7 @@ class VoiceSession:
                     }
                     yield det_reply
                     return
-        except asyncio.CancelledError:
+        except (asyncio.CancelledError, GeneratorExit):
             del self.messages[checkpoint:]
             raise
         except Exception:

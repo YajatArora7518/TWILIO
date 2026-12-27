@@ -6,6 +6,8 @@ No numerical calculations are delegated to an LLM.
 from __future__ import annotations
 
 import hashlib
+import math
+import re
 from typing import Any
 
 from app.flight_engine.airports import (
@@ -31,8 +33,11 @@ def _safe_float(value: Any) -> float | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        fval = float(value)
-        return fval if fval > 0 else None
+        try:
+            fval = float(value)
+        except OverflowError:
+            return None
+        return fval if math.isfinite(fval) and fval > 0 else None
     return None
 
 
@@ -50,9 +55,12 @@ def _safe_int(value: Any) -> int | None:
 def _extract_airline_code(flight_number: str | None) -> str | None:
     if not flight_number:
         return None
-    token = flight_number.strip().split(" ", 1)[0].upper()
-    if 2 <= len(token) <= 3 and token.isalnum():
-        return token
+    token = flight_number.strip().upper()
+    # Both "6E 123" and "6E123" are common. Prefer the explicit spaced
+    # spelling, otherwise parse an ICAO 3-letter or IATA 2-character prefix.
+    match = re.fullmatch(r"([A-Z]{3}|[A-Z0-9]{2})[\s-]*(?:\d{1,4}[A-Z]?)", token)
+    if match and any(c.isalpha() for c in match.group(1)):
+        return match.group(1)
     return None
 
 
@@ -103,7 +111,7 @@ def normalize_price_insights(raw: dict[str, Any] | None) -> PriceInsights | None
     lowest = _safe_float(raw.get("lowest_price"))
     level = raw.get("price_level")
     rng_raw = raw.get("typical_price_range") or []
-    typical_range = [float(x) for x in rng_raw if isinstance(x, (int, float))]
+    typical_range = [val for x in rng_raw if (val := _safe_float(x)) is not None]
     if lowest is None and level is None and not typical_range:
         return None
     return PriceInsights(
@@ -126,6 +134,13 @@ def normalize_offer(
     if not isinstance(raw, dict):
         return None
 
+    # The request determines SerpApi's currency. If a provider explicitly
+    # annotates a conflicting currency, never relabel it as the requested one.
+    raw_currency = raw.get("currency")
+    if raw_currency is not None and (
+        not isinstance(raw_currency, str) or raw_currency.strip().upper() != currency.upper()
+    ):
+        return None
     price = _safe_float(raw.get("price"))
     raw_segments = raw.get("flights")
     if price is None or not isinstance(raw_segments, list) or not raw_segments:
@@ -344,7 +359,7 @@ def _airline_matches(offer: FlightOffer, query_airlines: list[str]) -> bool:
     wanted = {a.strip().lower() for a in query_airlines if a.strip()}
     for seg in offer.segments:
         name = (seg.airline or "").lower()
-        code = (seg.airline_code or "").lower()
+        code = (seg.airline_code or _extract_airline_code(seg.flight_number) or "").lower()
         if name in wanted or code in wanted:
             continue
         if any(w in name for w in wanted if len(w) > 2):
@@ -359,7 +374,7 @@ def _airline_excluded(offer: FlightOffer, excluded: list[str]) -> bool:
     blocked = {a.strip().lower() for a in excluded if a.strip()}
     for seg in offer.segments:
         name = (seg.airline or "").lower()
-        code = (seg.airline_code or "").lower()
+        code = (seg.airline_code or _extract_airline_code(seg.flight_number) or "").lower()
         if name in blocked or code in blocked:
             return True
         if any(b in name for b in blocked if len(b) > 2):
@@ -374,7 +389,7 @@ def _time_in_window(
 ) -> bool:
     if not time_from and not time_to:
         return True
-    if not local_hhmm:
+    if not local_hhmm or not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", local_hhmm):
         return False
     val = time_to_minutes(local_hhmm)
     if time_from and val < time_to_minutes(time_from):
@@ -382,6 +397,18 @@ def _time_in_window(
     if time_to and val > time_to_minutes(time_to):
         return False
     return True
+
+
+def _comparable_fare(offer: FlightOffer, request: FlightSearchRequest) -> bool:
+    """Budget is a total itinerary fare, never a different currency or unknown basis."""
+    return (
+        offer.currency.upper() == request.currency.upper()
+        and offer.price_basis == PriceBasis.TOTAL_ITINERARY
+        and offer.passenger_count == request.adults + request.children + request.infants_in_seat
+        and math.isfinite(offer.price)
+        and offer.price > 0
+        and offer.total_duration_minutes > 0
+    )
 
 
 def filter_offers(
@@ -402,10 +429,14 @@ def filter_offers(
     arr_from = request.return_arrival_time_from if is_return_leg else request.arrival_time_from
     arr_to = request.return_arrival_time_to if is_return_leg else request.arrival_time_to
 
+    comparable = [o for o in offers if _comparable_fare(o, request)]
+    if not comparable:
+        return [], "No provider fares with a verified total price in the requested currency."
+
     after_stops = (
-        [o for o in offers if o.stops <= request.max_stops]
+        [o for o in comparable if o.stops <= request.max_stops]
         if request.max_stops is not None
-        else list(offers)
+        else comparable
     )
     if not after_stops:
         if request.max_stops == 0:
@@ -430,15 +461,25 @@ def filter_offers(
     if not after_times:
         return [], "No flights matched the requested departure/arrival time window."
 
-    after_budget = (
-        [o for o in after_times if o.price <= request.max_budget]
-        if request.max_budget is not None
+    after_duration = (
+        [o for o in after_times if o.total_duration_minutes <= request.max_duration_minutes]
+        if request.max_duration_minutes is not None
         else after_times
     )
+    if not after_duration:
+        return [], f"No flights matched the maximum duration of {request.max_duration_minutes} minutes."
+
+    after_budget = after_duration
+    if request.max_budget is not None:
+        after_budget = [
+            o for o in after_duration
+            if (o.price < request.max_budget if request.max_budget_exclusive else o.price <= request.max_budget)
+        ]
     if not after_budget:
-        lowest = min(o.price for o in after_times)
+        lowest = min(o.price for o in after_duration)
+        limit_label = "strictly under" if request.max_budget_exclusive else "at or under"
         return [], (
-            f"Budget too low: no matching flights at or under "
+            f"Budget too low: no matching flights {limit_label} "
             f"{request.currency} {request.max_budget:,.2f}. "
             f"Lowest matching provider fare is {request.currency} {lowest:,.2f}."
         )

@@ -115,6 +115,16 @@ def can_reuse_cached_result(
     ):
         return False
 
+    # A provider may have restricted the return options on the original
+    # round-trip search; loosening those limits needs a fresh provider pool.
+    sent_return_times = sent.get("return_times")
+    if not _time_window_is_subset(
+        new_request.return_departure_time_from, new_request.return_departure_time_to, sent_return_times
+    ) or not _arr_window_is_subset(
+        new_request.return_arrival_time_from, new_request.return_arrival_time_to, sent_return_times
+    ):
+        return False
+
     # Airline filters:
     sent_inc = sent.get("include_airlines")
     if sent_inc:
@@ -188,6 +198,10 @@ class UserFlightSession:
         for field in clear_fields:
             if isinstance(field, str):
                 self.partial_criteria.pop(field.strip(), None)
+        # A new budget amount defaults to inclusive unless the explicit update
+        # includes strictness. Removing the amount also removes its boundary.
+        if "max_budget" in clear_fields or ("max_budget" in updates and "max_budget_exclusive" not in updates):
+            self.partial_criteria.pop("max_budget_exclusive", None)
         for key, value in updates.items():
             if key == "ranking_weights" and isinstance(value, dict):
                 self.partial_criteria[key] = RankingWeights(**value)

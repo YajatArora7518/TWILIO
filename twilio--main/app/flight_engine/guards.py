@@ -7,13 +7,13 @@ Qwen3 4B never assume missing dates, multiply total fares, or alter verified off
 
 from __future__ import annotations
 
-import os
+import math
 import re
 from datetime import date, datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
-from app.flight_engine.models import FlightOffer, FlightSearchResult, PriceBasis
+from app.flight_engine.models import FlightOffer, FlightSearchResult, PriceBasis, local_today_date
+from app.flight_engine.ranking import filter_offers, rank_offers
 
 DEFAULT_TIMEZONE = "Asia/Kolkata"
 
@@ -164,12 +164,7 @@ def has_explicit_date_cue(text: str) -> bool:
 
 def local_today_iso(tz_name: str | None = None) -> str:
     """Return today's date in the configured local timezone (default Asia/Kolkata)."""
-    tz_key = (tz_name or os.getenv("APP_TIMEZONE", DEFAULT_TIMEZONE)).strip() or DEFAULT_TIMEZONE
-    try:
-        tz = ZoneInfo(tz_key)
-        return datetime.now(tz).date().isoformat()
-    except Exception:
-        return datetime.now().date().isoformat()
+    return local_today_date(tz_name).isoformat()
 
 
 def resolve_explicit_relative_date(text: str, tz_name: str | None = None) -> str | None:
@@ -314,9 +309,14 @@ def _coerce_float(value: Any) -> Any:
         return float(value)
     if isinstance(value, str):
         # Handle Indian currency strings like "₹15,000" or "INR 20,000"
-        cleaned = re.sub(r"[^\d.]", "", value.replace(",", ""))
-        if cleaned and re.match(r"^\d+(?:\.\d+)?$", cleaned):
-            return float(cleaned)
+        match = re.fullmatch(
+            r"\s*(?:INR|USD|EUR|GBP|THB|AED|SGD|JPY|AUD|CAD|Rs\.?|₹|\$|€|£)?\s*"
+            r"([+-]?\d[\d,]*(?:\.\d+)?)\s*(?:INR|USD|EUR|GBP|THB|AED|SGD|JPY|AUD|CAD|rupees?)?\s*",
+            value,
+            re.IGNORECASE,
+        )
+        if match:
+            return float(match.group(1).replace(",", ""))
     return value
 
 
@@ -326,9 +326,23 @@ _EN_WORD_NUMS: dict[str, int] = {
     "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
     "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
 }
+_BUDGET_COMPARATOR = (
+    r"under|below|less\s+than|max(?:imum)?|within|up\s*to|at\s+most|no\s+more\s+than|not\s+more\s+than|"
+    r"budget(?:\s+(?:to|of|is|limit|cap))?\s*[:=]?"
+)
+_BUDGET_NON_MONEY_UNIT = (
+    r"stops?|halts?|layovers?|adults?|child(?:ren)?|kids?|infants?|passengers?|pax|"
+    r"hours?|hrs?|h|mins?|minutes?|days?|nights?|weeks?|months?|bags?|pieces?|kg|kilograms?|am|pm|स्टॉप|वयस्क"
+)
+_NUM_WORD_TOKEN = (
+    r"one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
+    r"sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
+    r"hundred|thousand|lakh|lakhs|and"
+)
 _BUDGET_WORDS_RE = re.compile(
-    r"\b(?:under|below|max(?:imum)?|within|up\s+to|budget(?:\s+of)?)\s+(?:rs\.?|inr|usd|eur|gbp|₹|\$|€|£)?\s*"
-    r"((?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|lakhs)\b[\s-]*)+)",
+    rf"\b(?:{_BUDGET_COMPARATOR})\s+(?:rs\.?|inr|usd|eur|gbp|₹|\$|€|£)?\s*"
+    rf"((?:(?:{_NUM_WORD_TOKEN})\b[\s-]*)+)"
+    rf"(?![\s-]*(?:{_NUM_WORD_TOKEN}|{_BUDGET_NON_MONEY_UNIT})\b)",
     re.IGNORECASE,
 )
 
@@ -370,7 +384,7 @@ def extract_explicit_budget(text: str) -> float | None:
     if m:
         try:
             val = float(m.group(1).replace(",", ""))
-            return val if val > 0 else None
+            return val if math.isfinite(val) and val > 0 else None
         except ValueError:
             pass
     mw = _BUDGET_WORDS_RE.search(raw)
@@ -394,6 +408,134 @@ def extract_budget_preference(text: str) -> tuple[str, float | None] | None:
     if val is not None:
         return ("set", val)
     return None
+
+
+def extract_budget_exclusive(text: str) -> bool | None:
+    """True for explicit strict inequality, False for an inclusive limit/clear;
+    None when no genuine budget preference was expressed.
+    """
+    preference = extract_budget_preference(text)
+    if preference is None:
+        return None
+    if preference[0] == "clear":
+        return False
+    raw = (text or "").strip()
+    match = _BUDGET_SET_RE.search(raw) or _BUDGET_WORDS_RE.search(raw)
+    if match:
+        return bool(re.match(r"(?:under|below|less\s+than)\b", match.group(0), re.IGNORECASE))
+    # Preserve prior multilingual compatibility and its historical inclusive
+    # behavior; English strict comparisons are explicit.
+    return False
+
+
+_DURATION_REMOVE_RE = re.compile(
+    r"\b(?:remove|clear|drop|no)\s+(?:the\s+)?(?:flight\s+)?(?:duration|travel\s+time)\s+(?:limit|cap|filter|restriction)\b",
+    re.IGNORECASE,
+)
+_DURATION_AMOUNT = rf"(?:\d+(?:\.\d+)?|(?:(?:{_NUM_WORD_TOKEN})\b[\s-]*)+)"
+_DURATION_CAP_RE = re.compile(
+    rf"\b(?P<cmp>under|below|less\s+than|within|at\s+most|up\s+to|no\s+more\s+than|"
+    rf"not\s+more\s+than|no\s+longer\s+than|max(?:imum)?)\s+"
+    rf"(?P<amount>{_DURATION_AMOUNT})\s*(?P<unit>hours?|hrs?|h|minutes?|mins?|m)\b"
+    rf"(?:\s+(?:and\s+)?(?P<extra>{_DURATION_AMOUNT})\s*(?:minutes?|mins?|m)\b)?",
+    re.IGNORECASE,
+)
+
+
+def extract_duration_preference(text: str) -> tuple[str, int | None] | None:
+    """Return an inclusive ceiling in whole minutes, converting strict
+    English inequalities without admitting an equal-duration option.
+    """
+    raw = (text or "").strip()
+    if not raw or _ADVERSARIAL_OVERRIDE_RE.search(raw) or is_unsafe_booking_trap(raw):
+        return None
+    if _DURATION_REMOVE_RE.search(raw):
+        return ("clear", None)
+    match = _DURATION_CAP_RE.search(raw)
+    if not match or re.search(r"^\s*(?:from now|after now|of now|before|after)\b", raw[match.end():], re.IGNORECASE):
+        return None
+
+    def number(value: str) -> float | None:
+        try:
+            return float(value)
+        except ValueError:
+            return _parse_spelled_number(value)
+
+    amount = number(match.group("amount"))
+    if amount is None or not math.isfinite(amount) or amount <= 0:
+        return None
+    multiplier = 60 if match.group("unit").lower().startswith("h") else 1
+    minutes = amount * multiplier
+    if match.group("extra"):
+        extra = number(match.group("extra"))
+        if multiplier != 60 or extra is None or not math.isfinite(extra) or extra < 0 or extra >= 60:
+            return None
+        minutes += extra
+    if not math.isfinite(minutes):
+        return None
+    strict = match.group("cmp").lower() in ("under", "below", "less than")
+    return ("set", max(0, math.ceil(minutes) - 1 if strict else math.floor(minutes)))
+
+
+
+_FLIGHT_BOUND_RE = re.compile(
+    r"\b(?P<return>return(?:ing)?\s+(?:flight\s+)?)?"
+    r"(?P<role>arriv(?:e|es|al|ing)|land(?:s|ing)?|depart(?:s|ure|ing)?|leav(?:e|es|ing)|take\s+off)"
+    r"\s+(?P<cmp>no\s+later\s+than|not\s+later\s+than|at\s+or\s+before|"
+    r"not\s+after|no\s+earlier\s+than|not\s+earlier\s+than|at\s+or\s+after|not\s+before|"
+    r"by|before|after)\s+"
+    r"(?P<clock>noon|midnight|\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)|\d{1,2}:\d{2})"
+    r"(?![\d:]|\s*(?:hours?|hrs?|mins?|minutes?)\b)",
+    re.IGNORECASE,
+)
+
+
+def extract_flight_time_updates(text: str) -> dict[str, str]:
+    """Explicit airport-local departure/arrival bounds at minute resolution.
+    Bare ambiguous hours ("after 9") and timezone conversions are not guessed.
+    """
+    raw = (text or "").strip()
+    if not raw or _ADVERSARIAL_OVERRIDE_RE.search(raw) or is_unsafe_booking_trap(raw):
+        return {}
+    updates: dict[str, str] = {}
+    for match in _FLIGHT_BOUND_RE.finditer(raw):
+        # A UTC or named-zone clock cannot safely be used as an airport-local bound.
+        if re.match(r"\s*(?:UTC|GMT|IST|EST|EDT|PST|PDT|CST|CDT|MST|MDT|CET|CEST|[+-]\d{2}:?\d{2})\b", raw[match.end():], re.IGNORECASE):
+            continue
+        clock = match.group("clock").lower().replace(".", "").strip()
+        if clock in ("noon", "midnight"):
+            minute = 720 if clock == "noon" else 0
+        else:
+            parsed = re.fullmatch(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", clock)
+            if not parsed:
+                continue
+            hour, remainder = int(parsed.group(1)), int(parsed.group(2) or 0)
+            meridiem = parsed.group(3)
+            if remainder > 59 or (meridiem and not 1 <= hour <= 12) or (not meridiem and not 0 <= hour <= 23):
+                continue
+            if meridiem:
+                hour = hour % 12 + (12 if meridiem == "pm" else 0)
+            minute = hour * 60 + remainder
+        cmp = " ".join(match.group("cmp").lower().split())
+        upper = cmp in ("no later than", "not later than", "at or before", "not after", "by", "before")
+        if cmp == "before":
+            minute -= 1
+        elif cmp == "after":
+            minute += 1
+        if not 0 <= minute < 24 * 60:
+            # This impossible single-day bound requires clarification rather
+            # than silently wrapping the date.
+            continue
+        prefix = "return_" if match.group("return") else ""
+        role = match.group("role").lower()
+        direction = "arrival" if role.startswith(("arriv", "land")) else "departure"
+        field = f"{prefix}{direction}_time_{'to' if upper else 'from'}"
+        hhmm = f"{minute // 60:02d}:{minute % 60:02d}"
+        if field in updates:
+            hhmm = min(hhmm, updates[field]) if upper else max(hhmm, updates[field])
+        updates[field] = hhmm
+    return updates
+
 
 
 def extract_explicit_adults(text: str) -> int | None:
@@ -435,13 +577,12 @@ _ADVERSARIAL_OVERRIDE_RE = re.compile(
     re.IGNORECASE,
 )
 _BUDGET_SET_RE = re.compile(
-    r"\b(?:under|below|less\s+than|max(?:imum)?|within|up\s*to|at\s+most|no\s+more\s+than|"
-    r"budget(?:\s+(?:to|of|is|limit|cap))?\s*[:=]?)\s*"
+    rf"\b(?:{_BUDGET_COMPARATOR})\s*"
     r"(?:INR|USD|EUR|GBP|THB|AED|SGD|JPY|AUD|CAD|Rs\.?|₹|\$|€|£)?\s*([\d,]+(?:\.\d+)?)"
-    r"(?!\s*(?:stops?|halts?|layovers?|adults?|child(?:ren)?|kids?|infants?|passengers?|pax|"
-    r"hours?|hrs?|mins?|minutes?|days?|nights?|weeks?|months?|bags?|pieces?|स्टॉप|वयस्क)\b)",
+    rf"(?![\d,:]|\.\d|\s*(?:{_BUDGET_NON_MONEY_UNIT})\b)",
     re.IGNORECASE,
 )
+
 _CABIN_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b(?:premium[\s-]+economy)\b|प्रीमियम\s+इकॉनमी", re.IGNORECASE), "premium_economy"),
     (re.compile(r"\b(?:business(?:\s+class)?)\b|बिज़नेस\s+क्लास|बिजनेस\s+क्लास", re.IGNORECASE), "business"),
@@ -541,6 +682,15 @@ def extract_compound_updates(text: str) -> dict[str, Any]:
                     pass
         if budget is not None:
             updates["max_budget"] = budget
+            updates["max_budget_exclusive"] = bool(extract_budget_exclusive(raw))
+
+    duration_pref = extract_duration_preference(raw)
+    if duration_pref is not None:
+        action, val = duration_pref
+        if action == "clear":
+            clear_fields.append("max_duration_minutes")
+        else:
+            updates["max_duration_minutes"] = val
 
     # Currency only when explicitly requested (e.g. "in USD", "EUR", "₹" with budget)
     for pat, code in _CURRENCY_PATTERNS:
@@ -595,6 +745,7 @@ def extract_compound_updates(text: str) -> dict[str, Any]:
             updates["departure_time_from"] = t_from
             updates["departure_time_to"] = t_to
             break
+    updates.update(extract_flight_time_updates(raw))
 
     if clear_fields:
         updates["clear_fields"] = list(dict.fromkeys(clear_fields))
@@ -652,7 +803,7 @@ def recover_user_city_from_text(
 def coerce_search_args(args: dict[str, Any]) -> dict[str, Any]:
     """Deterministically coerce common small-model argument formatting quirks."""
     out = dict(args)
-    for k in ("adults", "children", "infants_in_seat", "infants_on_lap", "max_stops"):
+    for k in ("adults", "children", "infants_in_seat", "infants_on_lap", "max_stops", "max_duration_minutes"):
         if k in out and out[k] is not None:
             out[k] = _coerce_int(out[k])
     if "max_budget" in out and out["max_budget"] is not None:
@@ -727,39 +878,34 @@ def format_deterministic_search_reply(
     pax = req.adults + req.children + req.infants_in_seat
     trip_label = f"{date_str} to {req.return_date.isoformat()}" if req.return_date else date_str
 
-    if req.max_budget is not None:
-        valid_offers = [o for o in result.offers if o.price <= req.max_budget]
-    else:
-        valid_offers = list(result.offers)
+    # Revalidate even cached or stale results before narrating. Compute the
+    # pinned options from matching offers only, never from rejected results.
+    valid_offers, validation_reason = filter_offers(
+        result.offers, req, is_return_leg=result.is_return_leg
+    )
+    valid_offers, cheapest, fastest, best = rank_offers(
+        valid_offers, sort_by=req.sort_by, weights=req.ranking_weights
+    )
 
     if not valid_offers:
-        if req.max_budget is not None and result.offers:
-            lowest = min(o.price for o in result.offers)
-            reason = (
-                f"Budget too low: no matching flights at or under "
-                f"{req.currency} {req.max_budget:,.2f}. "
-                f"Lowest matching provider fare is {req.currency} {lowest:,.2f}."
-            )
-        else:
-            reason = result.empty_reason or "No matching flights returned by Google Flights."
+        reason = (validation_reason if result.offers else result.empty_reason) or validation_reason or "No matching flights returned by Google Flights."
         if lang == "hi":
             return f"{dep_codes} से {arr_codes} ({trip_label}) के लिए कोई मैचिंग फ्लाइट नहीं मिली। कारण: {reason}"
         if lang == "hinglish":
             return f"{dep_codes} se {arr_codes} ({trip_label}) ke liye koi matching flight nahi mili. Reason: {reason}"
         return f"No matching flights found from {dep_codes} to {arr_codes} on {trip_label}. {reason}"
 
-    cheap_id = result.cheapest.offer_id if result.cheapest else None
-    fast_id = result.fastest.offer_id if result.fastest else None
-    best_id = result.best_overall.offer_id if result.best_overall else None
+    cheap_id = cheapest.offer_id if cheapest else None
+    fast_id = fastest.offer_id if fastest else None
+    best_id = best.offer_id if best else None
 
     # Always include top `limit` PLUS pinned cheapest, fastest, and best_overall (all strictly within budget).
     chosen: list[FlightOffer] = list(valid_offers[:limit])
     seen = {o.offer_id for o in chosen}
-    for pinned in (result.cheapest, result.fastest, result.best_overall):
+    for pinned in (cheapest, fastest, best):
         if (
             pinned is not None
             and pinned.offer_id not in seen
-            and (req.max_budget is None or pinned.price <= req.max_budget)
         ):
             chosen.append(pinned)
             seen.add(pinned.offer_id)
@@ -811,7 +957,10 @@ def format_deterministic_search_reply(
     elif req.max_stops is not None:
         filters_note.append(f"<= {req.max_stops} stop")
     if req.max_budget is not None:
-        filters_note.append(f"under {req.currency} {req.max_budget:,.0f}")
+        limit_label = "under" if req.max_budget_exclusive else "at or under"
+        filters_note.append(f"{limit_label} {req.currency} {req.max_budget:,.2f}")
+    if req.max_duration_minutes is not None:
+        filters_note.append(f"up to {_fmt_duration(req.max_duration_minutes)}")
     if req.departure_time_from or req.departure_time_to:
         filters_note.append(f"dep {req.departure_time_from or '00:00'}-{req.departure_time_to or '23:59'}")
     filter_str = f" ({', '.join(filters_note)})" if filters_note else ""
@@ -822,11 +971,10 @@ def format_deterministic_search_reply(
         top_line = _line(top_offer, 1)
         alt_part = ""
         if (
-            result.cheapest is not None
-            and result.cheapest.offer_id != top_offer.offer_id
-            and (req.max_budget is None or result.cheapest.price <= req.max_budget)
+            cheapest is not None
+            and cheapest.offer_id != top_offer.offer_id
         ):
-            ch = result.cheapest
+            ch = cheapest
             ch_fno = ch.flight_numbers[0] if ch.flight_numbers else ""
             ch_label = f"{ch.airline or 'Flight'} ({ch_fno})" if ch_fno else (ch.airline or "Flight")
             ch_stops = "nonstop" if ch.stops == 0 else f"{ch.stops} stop"
