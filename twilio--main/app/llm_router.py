@@ -126,6 +126,23 @@ def build_local_endpoint() -> ProviderEndpoint:
     )
 
 
+_UNSUPPORTED_LANG_CUES_RE = re.compile(
+    r"^\s*(?:hola|bonjour|hallo|ciao|obrigad[oa]|konn?ichiwa|annyeong(?:haseyo)?|privet|merhaba|czesc|xin\s+chao|hej|salam\s+uridu|namaste\b)\b"
+    r"|\b(?:quiero\s+un\s+vuelo|je\s+cherche\s+un\s+vol|ich\s+brauche\s+einen\s+flug|voglio\s+volare|quero\s+um\s+voo|"
+    r"made\s+no\s+hikouki|hanggongpyeon|mne\s+nuzhen\s+bilet|uridu\s+rihla|ik\s+wil\s+vliegen|ucuslari\s+ariyorum|"
+    r"szukam\s+lotu|toi\s+can\s+ve\s+may\s+bay|saya\s+mau\s+tiket|jag\s+vill\s+flyga)\b",
+    re.IGNORECASE,
+)
+
+
+def is_unsupported_language(text: str) -> bool:
+    """Detect non-English greetings/phrases in English-only mode so callers get a polite English redirect."""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return False
+    return bool(_UNSUPPORTED_LANG_CUES_RE.search(cleaned))
+
+
 def detect_user_language(text: str) -> str:
     """Deterministically detect English (`en`), Hindi Devanagari (`hi`), or Hinglish (`hinglish`)."""
     cleaned = (text or "").strip()
@@ -165,6 +182,8 @@ def _under_thousand_words(n: int) -> str:
     if n >= 100:
         parts.append(f"{_ONES[n // 100]} hundred")
         n %= 100
+        if n > 0:
+            parts.append("and")
     if n >= 20:
         parts.append(_TENS[n // 10])
         if n % 10:
@@ -216,7 +235,7 @@ _CURRENCY_AMOUNT_RE = re.compile(
     re.IGNORECASE,
 )
 _DURATION_HM_RE = re.compile(r"\b(\d{1,2})h\s+(\d{1,2})m\b", re.IGNORECASE)
-_DURATION_H_RE = re.compile(r"\b(\d{1,2})h\b", re.IGNORECASE)
+_DURATION_H_RE = re.compile(r"\b(\d{1,2})h\b(?!\s*clock\b)", re.IGNORECASE)
 _DURATION_M_RE = re.compile(r"\b(\d{1,3})m\b", re.IGNORECASE)
 _PENDING_SPEECH_TAIL_RE = re.compile(
     r"(?:₹|\$|€|£|\b(?:INR|USD|EUR|GBP|AED|THB|SGD|JPY|Rs\.?))[\s\d,.]*$|\b\d{1,2}h\s*$",

@@ -80,16 +80,16 @@ def test_currency_pronunciation_5700_and_5701_preserves_offer_price():
     # Speech normalization must convert exact spoken values
     assert "five thousand seven hundred rupees" in normalize_speech_text("INR 5,700").lower()
     assert "five thousand seven hundred rupees" in normalize_speech_text("₹5,700").lower()
-    assert "five thousand seven hundred one rupees" in normalize_speech_text("INR 5,701").lower()
-    assert "five thousand seven hundred one rupees" in normalize_speech_text("₹5,701").lower()
+    assert "five thousand seven hundred and one rupees" in normalize_speech_text("INR 5,701").lower()
+    assert "five thousand seven hundred and one rupees" in normalize_speech_text("₹5,701").lower()
     # Underlying numeric fares remain untouched
     assert res.offers[0].price == 5700.0
     assert res.offers[1].price == 5701.0
 
 
 def test_other_currencies_and_durations_pronunciation():
-    assert "two hundred fifty dollars" in normalize_speech_text("USD 250").lower()
-    assert "one hundred eighty euros" in normalize_speech_text("EUR 180").lower()
+    assert "two hundred and fifty dollars" in normalize_speech_text("USD 250").lower()
+    assert "one hundred and eighty euros" in normalize_speech_text("EUR 180").lower()
     spoken_dur = normalize_speech_text("2h 15m")
     assert "2 hours" in spoken_dur and "15 minutes" in spoken_dur
 

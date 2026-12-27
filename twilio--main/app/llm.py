@@ -28,6 +28,7 @@ from app.flight_engine.exceptions import (
     FlightEngineError,
     ValidationError,
 )
+from app.flight_engine.airports import COUNTRY_NAME_TO_CODE
 from app.flight_engine.guards import (
     coerce_search_args,
     extract_booking_selection,
@@ -63,6 +64,7 @@ from app.llm_router import (
     format_for_voice,
     format_voice_chunk,
     get_response_format,
+    is_unsupported_language,
     language_instruction,
     try_fast_followup_reply,
 )
@@ -514,7 +516,7 @@ _PROMISE_SEARCH_RE = re.compile(
     re.IGNORECASE,
 )
 _TRIP_TYPE_CLARIFY_RE = re.compile(
-    r"\bone[\s-]?way\b.{0,30}\bround[\s-]?trip\b|\bround[\s-]?trip\b.{0,30}\bone[\s-]?way\b",
+    r"\bone[\s-]?way\b.{0,30}\bround[\s-]?trip\b|\bround[\s-]?trip\b.{0,30}\bone[\s-]?way\b|\bpreferred\s+cabin\s+class\b|\bconfirm\b.{0,40}\bone[\s-]?way\b",
     re.IGNORECASE | re.DOTALL,
 )
 _MISSING_CORE_FIELD_RE = re.compile(
@@ -1285,6 +1287,13 @@ class VoiceSession:
     def chat(self, user_text: str, client: OpenAI | None = None, max_tool_rounds: int = 5) -> str:
         """Process one user turn synchronously with fast-path, language control, and provider routing."""
         t0 = time.perf_counter()
+        # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
+        if is_unsupported_language(user_text):
+            msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": msg})
+            return msg
+
         lang = detect_user_language(user_text)
 
         cancel_reply = self._try_cancel_fast_path(user_text)
@@ -1443,6 +1452,13 @@ class VoiceSession:
     ) -> str:
         """Process one user turn asynchronously with fast-path, language control, and provider routing."""
         t0 = time.perf_counter()
+        # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
+        if is_unsupported_language(user_text):
+            msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": msg})
+            return msg
+
         lang = detect_user_language(user_text)
 
         cancel_reply = self._try_cancel_fast_path(user_text)
@@ -1643,6 +1659,14 @@ class VoiceSession:
     ) -> AsyncIterator[str]:
         """Yield response text chunks as they arrive (with fast-path and tool-call support)."""
         t0 = time.perf_counter()
+        # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
+        if is_unsupported_language(user_text):
+            msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": msg})
+            yield msg
+            return
+
         lang = detect_user_language(user_text)
 
         cancel_reply = self._try_cancel_fast_path(user_text)
@@ -1903,6 +1927,17 @@ class VoiceSession:
                             tail = voice_buf.flush()
                             if tail:
                                 yield tail
+                        # Deterministic country-only destination safeguard (prevents false "no direct flights" claims).
+                        if not raw_full.strip() or re.search(r"\b(?:no\s+direct\s+flights?|can'?t\s+find\s+(?:direct\s+)?flights?|could\s+you\s+please\s+confirm)\b", raw_full, re.IGNORECASE):
+                            m_ctry = re.search(r"\b(?:to|for|into)\s+([a-z][a-z\s]{2,22}?)(?:\s+on\s+|\s+for\s+|\s+departing|\s+in\s+|\s*[,?.!]|$)", user_text, re.IGNORECASE)
+                            if m_ctry:
+                                ckey = re.sub(r"\s+", " ", m_ctry.group(1).strip().lower())
+                                if ckey in COUNTRY_NAME_TO_CODE:
+                                    cname = COUNTRY_NAME_TO_CODE[ckey][1]
+                                    c_reply = f"Which city or airport in {cname} would you like to fly into?"
+                                    self.messages.append({"role": "assistant", "content": c_reply})
+                                    yield c_reply
+                                    return
                         if not raw_full.strip():
                             # Bounded single empty-response recovery (no loops).
                             recovery = "I didn't catch a clear answer for that. Could you rephrase your question?"

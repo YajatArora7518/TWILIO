@@ -1,0 +1,4 @@
+[
+  {"iteration": 1, "commit": "3d078e8", "passed": 340, "failed": 0, "duration_s": 16.50},
+  {"iteration": 2, "commit": "fix/qa-autonomous-repair", "passed": 360, "failed": 0, "duration_s": 11.96}
+]

@@ -1,0 +1,20 @@
+{
+  "updated_at": "2026-12-27",
+  "branch": "fix/qa-autonomous-repair",
+  "bugs": [
+    {"id": "BUG-P0-01", "severity": "P0", "status": "FIXED", "file": "app/main.py, app/sms.py", "summary": "Duplicate SMS returned sent:True falsely"},
+    {"id": "BUG-P0-02", "severity": "P0", "status": "FIXED", "file": "app/sms.py", "summary": "Dedup cached before send, blocking retries after Twilio failure"},
+    {"id": "BUG-P0-03", "severity": "P0", "status": "FIXED", "file": "app/sms.py", "summary": "Raw phone PII printed in mock mode & unbounded sms_log"},
+    {"id": "BUG-P0-04", "severity": "P0", "status": "FIXED", "file": "app/main.py", "summary": "Concurrent websocket.send_text race between progress timer and stream"},
+    {"id": "BUG-P0-05", "severity": "P0", "status": "FIXED", "file": "app/main.py", "summary": "Empty/whitespace WS voicePrompt hung with no terminal frame"},
+    {"id": "BUG-P1-01", "severity": "P1", "status": "FIXED", "file": "app/llm_router.py, app/llm.py", "summary": "Unsupported languages (15/15) replied in-language instead of English redirect"},
+    {"id": "BUG-P1-02", "severity": "P1", "status": "FIXED", "file": "app/llm.py", "summary": "Redundant one-way/cabin confirmations on complete route+date searches"},
+    {"id": "BUG-P1-03", "severity": "P1", "status": "FIXED", "file": "app/flight_engine/airports.py, app/llm.py", "summary": "Missing Romania mapping & LLM false denial on country-only destinations"},
+    {"id": "BUG-P1-04", "severity": "P1", "status": "FIXED", "file": "app/flight_engine/airports.py", "summary": "Dublin collided with US Dublin GA/VA"},
+    {"id": "BUG-P1-05", "severity": "P1", "status": "FIXED", "file": "app/flight_engine/guards.py", "summary": "Spelled-out budget ('fifteen thousand') ignored"},
+    {"id": "BUG-P1-06", "severity": "P1", "status": "FIXED", "file": "app/llm_router.py, app/flight_engine/guards.py", "summary": "5701 missing 'and', '24h clock' corrupted, voice search >50 words"},
+    {"id": "BUG-P1-07", "severity": "P1", "status": "FIXED", "file": "app/main.py", "summary": "Missing WS error frame handling and duplicate setup task cancel"},
+    {"id": "BUG-V8-01", "severity": "P1", "status": "FIXED", "file": "model-training/v8_en_only/scripts/train_v8_en_only.py", "summary": "Resume global_step drift, dropped partial batch, inverted grad check, unverified manifest"},
+    {"id": "BUG-P2-01", "severity": "P2", "status": "OPEN", "file": "scripts/eval_250_new_relay_smoke.py", "summary": "N250-AM-25 & N250-ER-21 hit 22s client timeout during transient GPU stall (24-26s)"}
+  ]
+}
