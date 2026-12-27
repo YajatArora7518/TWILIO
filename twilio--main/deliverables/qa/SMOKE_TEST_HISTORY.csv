@@ -1,0 +1,5 @@
+iteration,suite,conversations,turns,passed,pass_rate_pct,timeouts,fm_median_ms,tot_median_ms,p95_ms
+1,baseline_250,250,290,212,84.8,2,471.9,1071.4,2375.0
+2,repaired_250,250,290,248,99.2,2,486.1,1099.4,4376.6
+3,v2_adversarial_250,250,323,241,96.4,0,222.2,842.1,5096.3
+4,v2_fresh_150,150,204,150,100.0,0,206.4,839.6,4098.7

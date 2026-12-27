@@ -809,7 +809,16 @@ def api_flights_send_sms(payload: DashboardSmsPayload):
             "sms_provider_error",
             redact_secrets(f"SMS provider rejected or failed to send: {type(exc).__name__}.", secrets),
         )
-    return {"status": "ok", "sent": True, "mode": res.get("mode", "mock"), "disclaimer": BOOKING_HANDOFF_DISCLAIMER}
+    is_sent = bool(res.get("sent", False))
+    is_dup = bool(res.get("duplicate", False))
+    return {
+        "status": "duplicate" if is_dup else ("ok" if is_sent else "not_sent"),
+        "sent": is_sent,
+        "duplicate": is_dup,
+        "mode": res.get("mode", "mock"),
+        "reason": res.get("reason"),
+        "disclaimer": BOOKING_HANDOFF_DISCLAIMER,
+    }
 
 
 def _mask_phone(phone: str | None) -> str:
@@ -914,10 +923,24 @@ def _chunk_text(text: str) -> list[str]:
     return parts if parts else [text]
 
 
+_ws_send_locks: dict[int, asyncio.Lock] = {}
+
+
+def _get_ws_lock(websocket: WebSocket) -> asyncio.Lock:
+    key = id(websocket)
+    lock = _ws_send_locks.get(key)
+    if lock is None:
+        lock = asyncio.Lock()
+        _ws_send_locks[key] = lock
+    return lock
+
+
 async def _send_token(websocket: WebSocket, token: str, last: bool) -> None:
-    await websocket.send_text(
-        json.dumps({"type": "text", "token": token, "last": last})
-    )
+    lock = _get_ws_lock(websocket)
+    async with lock:
+        await websocket.send_text(
+            json.dumps({"type": "text", "token": token, "last": last})
+        )
 
 
 async def _stream_text(websocket: WebSocket, text: str) -> None:
@@ -1091,6 +1114,7 @@ async def conversation_relay_ws(websocket: WebSocket):
             msg_type = data.get("type")
 
             if msg_type == "setup":
+                await cancel_current()
                 caller = str(data.get("from", ""))[:40]
                 raw_sid = str(data.get("callSid") or "").strip()[:80]
                 # Lock Twilio-ticketed calls to the verified CallSid from /twiml.
@@ -1101,6 +1125,8 @@ async def conversation_relay_ws(websocket: WebSocket):
             elif msg_type == "prompt":
                 user_text = str(data.get("voicePrompt") or "").strip()
                 if not user_text:
+                    await cancel_current()
+                    await _stream_text(websocket, "I didn't catch that. Could you please repeat?")
                     continue
                 if len(user_text) > 2000:
                     await _stream_text(websocket, "Please keep your request under 2000 characters.")
@@ -1129,6 +1155,12 @@ async def conversation_relay_ws(websocket: WebSocket):
                 print(f"[interrupt] ({session.session_id}) {data.get('utteranceUntilInterrupt', '')}")
                 await cancel_current()
 
+            elif msg_type == "error":
+                err_desc = redact_secrets(str(data.get("description") or data.get("message") or "unknown"), ())[:200]
+                print(f"[ws-error] ({session.session_id}) {err_desc}")
+                await cancel_current()
+
     except WebSocketDisconnect:
         await cancel_current()
+        _ws_send_locks.pop(id(websocket), None)
         print(f"[ws] disconnected ({session.session_id})")

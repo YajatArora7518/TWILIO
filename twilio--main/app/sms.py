@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 import threading
 import time
 from datetime import datetime, timezone
@@ -10,9 +11,23 @@ from dotenv import load_dotenv
 load_dotenv()
 
 sms_log: list[dict[str, Any]] = []
+_SMS_LOG_MAX_ENTRIES = 500
 _SMS_DEDUP_TTL_SECONDS = 120.0
 _sms_dedup_lock = threading.Lock()
 _sms_recent_sends: dict[tuple[str, str, str], float] = {}
+
+
+def _mask_phone_pii(phone: str) -> str:
+    s = (phone or "").strip()
+    if len(s) <= 4:
+        return "****"
+    return f"{s[:3]}{'*' * max(2, len(s) - 7)}{s[-4:]}"
+
+
+def _dedup_key(phone: str, kind: str, body: str) -> tuple[str, str, str]:
+    norm_digits = re.sub(r"\D+", "", phone or "")
+    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    return (norm_digits or phone.strip(), kind, digest)
 
 
 def reset_sms_dedup() -> None:
@@ -22,18 +37,25 @@ def reset_sms_dedup() -> None:
 
 
 def _is_duplicate_sms(phone: str, kind: str, body: str) -> bool:
-    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
-    key = (phone.strip(), kind, digest)
+    key = _dedup_key(phone, kind, body)
     now = time.monotonic()
     with _sms_dedup_lock:
-        # Prune expired keys
         expired = [k for k, ts in _sms_recent_sends.items() if now - ts >= _SMS_DEDUP_TTL_SECONDS]
         for k in expired:
             del _sms_recent_sends[k]
-        if key in _sms_recent_sends:
-            return True
-        _sms_recent_sends[key] = now
-        return False
+        return key in _sms_recent_sends
+
+
+def _record_sent_sms(phone: str, kind: str, body: str) -> None:
+    key = _dedup_key(phone, kind, body)
+    with _sms_dedup_lock:
+        _sms_recent_sends[key] = time.monotonic()
+
+
+def _append_sms_log(entry: dict[str, Any]) -> None:
+    sms_log.append(entry)
+    if len(sms_log) > _SMS_LOG_MAX_ENTRIES:
+        del sms_log[: len(sms_log) - _SMS_LOG_MAX_ENTRIES]
 
 
 def _format_options_message(options: list[dict[str, Any]]) -> str:
@@ -103,14 +125,16 @@ def _send_sms(phone: str, body: str, kind: str) -> dict[str, Any]:
 
         client = Client(account_sid, auth_token)
         message = client.messages.create(body=body, from_=from_number, to=phone)
+        _record_sent_sms(phone, kind, body)
         entry["mode"] = "twilio"
         entry["sid"] = message.sid
-        sms_log.append(entry)
+        _append_sms_log(entry)
         return {"sent": True, "mode": "twilio", "sid": message.sid, "to": phone}
 
+    _record_sent_sms(phone, kind, body)
     entry["mode"] = "mock"
-    sms_log.append(entry)
-    print(f"\n[MOCK SMS -> {phone}]\n{body}\n")
+    _append_sms_log(entry)
+    print(f"\n[MOCK SMS -> {_mask_phone_pii(phone)}]\n{body}\n")
     return {"sent": True, "mode": "mock", "to": phone, "body": body}
 
 

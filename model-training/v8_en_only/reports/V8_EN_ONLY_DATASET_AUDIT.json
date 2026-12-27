@@ -1,0 +1,37 @@
+{
+  "scope": "English-only (zero Hindi/Hinglish training examples)",
+  "total_train_rows": 15000,
+  "total_dev_rows": 395,
+  "train_sha256": "f06da871324c28222125052916a4125e0f9239f5461ff743f4b8a1710476bccc",
+  "dev_sha256": "9ae1f4da60482be9c774e29f65a039130b85d07741903e994d209856103db913",
+  "by_category": {
+    "multi_turn_corrections": 3500,
+    "flight_searches_constraints": 3000,
+    "aviation_knowledge": 2000,
+    "ambiguity_clarification": 1500,
+    "natural_conversational_en": 1500,
+    "capability_honesty": 1000,
+    "safety_privacy_refusals": 1000,
+    "booking_sms_consent": 1000,
+    "provider_failures_interruptions": 500
+  },
+  "rejections": {
+    "blind_overlap": 12,
+    "exact_duplicate": 2405
+  },
+  "assistant_turns_tool_call": 11968,
+  "assistant_turns_non_tool": 14799,
+  "blind_manifest": {
+    "frozen_at": "2026-12-27",
+    "blind_1000_en_questions": {
+      "count": 1000,
+      "sha256": "307acf85f79b32ef1d0c013a9ee33c7632902e8cc1be96eed8059becf484bda7"
+    },
+    "blind_200_en_calls": {
+      "count": 200,
+      "sha256": "ee8d93245ce5f9a823fef8005ef87f19e833269cc87948fc060b49846e80e556"
+    },
+    "note": "Stored strictly in blind_holdout_PRIVATE/. NEVER included in Colab ZIP or training git branches."
+  },
+  "honest_diversity_note": "Dataset uses 9 category generators with multi-turn skeletons, 49 disjoint train cities, ASR noise, multi-constraint combinations, and explicit unsupported-language English redirects. Exact duplicates, privacy leaks, Devanagari/Hinglish tokens, and blind-overlap prompts are all 0."
+}

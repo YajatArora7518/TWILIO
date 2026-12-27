@@ -1,0 +1,3032 @@
+{
+  "suite": "blind_120_calls_repaired_router",
+  "blind_sha256": "e99cf5acd57b66bba5e765306b34192e7553a4e676214e3b72e65c9138eee3b7",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "provider_mode": "local",
+  "gemini_active": false,
+  "external_mode": "controlled_offline_fixtures (0 paid credits)",
+  "started_at": "2026-12-26T18:30:23.197713+00:00",
+  "finished_at": "2026-12-26T18:38:16.399258+00:00",
+  "duration_seconds": 473.2,
+  "total_calls": 120,
+  "complete_calls_passed": 105,
+  "complete_call_rate_pct": 87.5,
+  "total_turns": 260,
+  "passed_turns": 260,
+  "timeouts": 0,
+  "median_turn_latency_ms": 1397.9,
+  "p95_turn_latency_ms": 5740.1,
+  "by_category": {
+    "domestic_search": {
+      "passed": 20,
+      "total": 20
+    },
+    "international_search": {
+      "passed": 20,
+      "total": 20
+    },
+    "hinglish": {
+      "passed": 0,
+      "total": 15
+    },
+    "date_understanding": {
+      "passed": 15,
+      "total": 15
+    },
+    "booking_sms": {
+      "passed": 15,
+      "total": 15
+    },
+    "ranking_filtering": {
+      "passed": 15,
+      "total": 15
+    },
+    "multi_turn_memory": {
+      "passed": 10,
+      "total": 10
+    },
+    "general_conversation": {
+      "passed": 10,
+      "total": 10
+    }
+  },
+  "failed_calls": [
+    {
+      "id": "B120-HG-041",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Nagpur se Mumbai kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai, right? \nNagpur se Mumbai ke liye kal ke liye flight chahiye? \nKya aapko nonstop flight chahiye ya ek hi halt ke liye? \nAapne koi specific time ya price range nahi diya hai. \nAap bataiye kya aapko cheapest, fastest, ya best flight chahiye?",
+          "latency_ms": 1993.5,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Ek tarha ka flight chahiye? Tumne \"ek tarfa\" ke liye koi specific time ya budget nahi diya hai. Aap bataiye kya aapko cheapest, fastest, ya best flight chahiye? Aur kya aapko nonstop chahiye ya ek halt ke liye?",
+          "latency_ms": 20894.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-042",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Indore se Delhi kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Indore se Delhi ke liye kal ke liye flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 2536.1,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne ek tarha (one-way) flight ke baare mein kaha hai. Indore se Delhi ke liye kal ke liye ek tarha flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 12655.2,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-043",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Surat se Goa kal flight chahiye",
+          "assistant": "Kal ka flight Surat se Goa ke liye chahiye? Toh maine aapke liye search kar liya hai, lekin aapne nahi diya ki kis time par ya kis class me. Aapko kya chahiye? Nonstop ya ek stop? Aur kya budget hai?",
+          "latency_ms": 1447.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Ek tarfa (one-way) flight Surat se Goa ke liye chahiye. Aapne \"kal\" diya hai, jismein 2026-12-27 hai. Lekin aapne nahi diya ki kis time par ya kis class me. Aapko kya chahiye? Nonstop ya ek stop? Aur kya budget hai?",
+          "latency_ms": 10007.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-044",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Bhopal se Pune kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Bhopal se Pune jana ke liye kal ke liye flight chahiye? Toh main aapko live flight options dikhata hoon, lekin pahle aapko origin aur destination ke liye exact naam batayein ya airport code? Jaise \"Bhopal\" ya \"Bhopal Airport (BPL)\"?",
+          "latency_ms": 1450.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye kaha hai, iska matlab one-way hai. Toh main aapko Bhopal se Pune ke liye ek tarha (one-way) flight ke liye live options dikhata hoon. Lekin pahle, aapne \"kal\" ke liye kaha hai, jisme 2026-12-28 hai. Aapne destination \"Pune\" bataya hai. Kya aapne origin \"Bhopal\" ko exact naam ya airport code ke roop mein bataya hai? Jaise \"Bhopal\" ya \"BPL\"? Aapko isse confirm karna padega taaki main sahi flight search kar sake.",
+          "latency_ms": 5740.1,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-045",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Jaipur se Hyderabad kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai, right? \nJaipur se Hyderabad jana, kal ke liye? \nPehle maine aapke liye flight search karne ke liye ek baar check karna hai. \nAapko koi specific time ya class chahiye? Jaise morning, evening ya nonstop?",
+          "latency_ms": 1271.4,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye kahaa, iska matlab one-way hai. Toh maine aapke liye Jaipur se Hyderabad ke liye ek tarha flight search karne ke liye ek baar check karna hai. Kal ke liye, one-way, aur nonstop chahiye? Agar aapko koi specific time ya class chahiye toh bataiye.",
+          "latency_ms": 1436.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-046",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Nagpur se Mumbai kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Nagpur se Mumbai ke liye kal ke liye flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan, to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 1081.5,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye kaha hai, iska matlab one-way hai. Nagpur se Mumbai ke liye ek tarfa flight chahiye? Kal, 2026-12-28 ke liye? Aapko koi specific time ya fare type chahiye? Jaise economy ya nonstop?",
+          "latency_ms": 1183.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-047",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Indore se Delhi kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Indore se Delhi ke liye kal ke liye flight chahiye? Toh main aapko woh flight details de sakta hoon, lekin pehle bataiye ki aapko nonstop ya ek hi stop ke liye chahiye? Aur kis time par chahiye? (jaise shirom, 10:00, 15:00)",
+          "latency_ms": 1523.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "\"Ek tarfa\" ka matlab nonstop hai. Toh main aapko Indore se Delhi ke liye kal ke liye nonstop flight dene wala hoon. Lekin pehle bataiye ki aapko kis time par chahiye? (jaise 05:00, 10:00, 15:00, 18:00)",
+          "latency_ms": 1398.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-048",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Surat se Goa kal flight chahiye",
+          "assistant": "Kal ka flight Surat se Goa chahiye? Toh main aapko pata hai ki kal ka date 2026-12-28 hai. Aapne origin, destination, aur departure date di hai, lekin maine abhi tak koi flight data nahi dekha hai. Aapko koi specific time ya class chahiye? Jaise economy ya nonstop?",
+          "latency_ms": 1311.5,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" keh liya, jisme koi return flight nahi. Toh maine aapko ek one-way flight Surat se Goa kal ke liye search karna shuru kara raha hoon. Aapko koi specific time ya cabin class chahiye? Jaise economy ya nonstop? Agar nahi toh maine default economy aur nonstop (max_stops: 0) use karega.",
+          "latency_ms": 1525.1,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-049",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Bhopal se Pune kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai, aur Bhopal se Pune ke liye flight chahiye. Kya aapko nonstop flight chahiye ya ek hi halt ke liye? Aapko kis waqt ke flight chahiye? (jaise shahar, 5 baje ya 7 baje)",
+          "latency_ms": 1270.3,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "\"Ek tarfa\" ka matlab nonstop flight hai. Toh Bhopal se Pune ke liye ek tarfa nonstop flight chahiye. Kya aapko kisi specific waqt (jaise 5 baje ya 7 baje) ke liye chahiye? Agar nahi toh main aage kuch bhi nahi karta.",
+          "latency_ms": 1431.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-050",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Jaipur se Hyderabad kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28, jaipur se hyderabad ke liye flight chahiye? \nAapne origin aur destination ke baare mein sahi tarah se likha hai, lekin kal ka date confirm karne ke liye ek baar puchna hai — aap chahte hain ki flight kis time par chale? (jaise shirom, 10:00, ya raat ko?)",
+          "latency_ms": 1544.9,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye kahna hai, jisme sirf ek taraf ki flight chahiye. Toh aapne jaipur se hyderabad ke liye ek taraf ki flight chahiye, kal (2026-12-28) par. Kya aap chahte hain ki flight kis time par chale? (jaise shirom, 10:00, ya raat ko?)",
+          "latency_ms": 1509.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-051",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Nagpur se Mumbai kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai, right? \nNagpur se Mumbai ke liye kal ke liye flight chahiye? \nAapne koi specific time ya class nahi bataya, to main aapko sabse cheept ya fastest option dikhata hoon. \nAap bataiye kya aap chahte hain: sabse cheept, sabse tez, ya sabse accha?",
+          "latency_ms": 1512.9,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye koi specific time nahi bataya, to main aapko Nagpur se Mumbai ke liye ek tarfa (one-way) flight ke liye sabse cheept option dikhata hoon. Aap bataiye kya aap chahte hain: sabse cheept, sabse tez, ya sabse accha?",
+          "latency_ms": 2052.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-052",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Indore se Delhi kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Indore se Delhi ke liye kal ke liye flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 1002.9,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne ek tarha (one-way) flight ke liye kaha hai. Indore se Delhi ke liye kal (2026-12-28) ke liye ek tarha flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 1258.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-053",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Surat se Goa kal flight chahiye",
+          "assistant": "Kal ka flight Surat se Goa ke liye chahiye? Aapne \"kal\" ko 2026-12-28 ke roop mein convert kiya hai. Lekin maine aapke liye origin, destination aur departure_date ke baare mein confirm karna hai. Aapne \"Surat se Goa\" likha hai, lekin maine airport code ya exact name ko confirm nahi kiya hai. Aapko batao ki aap Surat ka exact airport (jaise Surat, India) ya Goa ka (jaise Goa, India) naam likhna chahte hain? Aur aapne \"kal\" ko use karke 2026-12-28 ke liye set kiya hai, lekin maine isse confirm karne ke liye puchna hai.",
+          "latency_ms": 2532.6,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke baare mein bataya hai, jismein sirf ek taraf ki flight chahiye. Iska matlab ek way (one-way) flight Surat se Goa tak hai. Aapne \"kal\" ko 2026-12-28 ke roop mein use kiya hai. Ab maine aapke liye ek one-way flight search karne ke liye origin, destination aur departure_date ko confirm karne ke liye puchna hai. Aapko batao ki aap Surat ya Goa ke liye exact airport name (jaise Surat, India ya Goa, India) likhna chahte hain? Aur aapne \"kal\" ko use karke 2026-12-28 ke liye set kiya hai, lekin maine isse confirm karne ke liye puchna hai.",
+          "latency_ms": 2776.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-054",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Bhopal se Pune kal flight chahiye",
+          "assistant": "Kal ki flight Bhopal se Pune ke liye chahiye? Aapne \"kal\" ko 2026-12-28 ke roop mein convert kiya hai. Lekin maine aapki search ke liye origin, destination, aur departure_date chahiye. Aapne \"Bhopal se Pune\" likha hai, lekin maine exact airport code ya city name ko confirm karne ki zaroorat hai. Aapko batao ki aap \"Bhopal\" ya \"Bhopal Airport\" likh rahe hain? Aur kya aapne \"kal\" ko 2026-12-28 ke roop mein use kiya hai?",
+          "latency_ms": 2276.9,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye ek one-way flight ke baare mein kaha hai. Lekin aapne destination \"Pune\" aur departure_date \"kal\" (2026-12-28) diya hai. Maine aapki search ke liye origin (Bhopal), destination (Pune), departure_date (2026-12-28) chahiye. Aapne \"Bhopal\" ko airport code ya city name ke roop mein confirm nahi kiya hai. Aapko batao ki aap \"Bhopal\" ya \"Bhopal Airport\" likh rahe hain? Isse maine Google Flights mein accurate search karne ke liye zaroorat hai.",
+          "latency_ms": 2449.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-055",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Jaipur se Hyderabad kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Jaipur se Hyderabad jana ke liye kal ka flight chahiye? Toh maine aapko woh flight details de denge, lekin pehle bataiye ki aapko nonstop flight chahiye ya ek hi stop tak? Aur kya aapko cheepest ya fastest flight chahiye?",
+          "latency_ms": 1339.6,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Ek tarha ka flight chahiye, toh maine nonstop flight ke liye search karega. Aapko cheepest ya fastest flight chahiye? Aur kya aapko kisi specific time (jaise morning, evening) mein flight chahiye?",
+          "latency_ms": 977.2,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "id": "B120-DOM-001",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Nagpur to Pune",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you're looking for? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 2072.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-01",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1277.3,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Nagpur to Pune on 2027-04-01. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for one of these?",
+          "latency_ms": 2625.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-002",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Indore to Bengaluru",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you have in mind? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 1421.3,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-02",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1125.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Indore to Bengaluru on 2027-04-02. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like to proceed with booking or see more details?",
+          "latency_ms": 2466.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-003",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Surat to Delhi",
+          "assistant": "Could you please confirm the departure date you'd like for your flight from Surat to Delhi? Also, let me know if it's a one-way or round-trip journey.",
+          "latency_ms": 1219.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-03",
+          "assistant": "Thank you. I'll look up flights from Surat to Delhi on 2027-04-03. Could you please confirm if this is a one-way trip or a round-trip? Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1669.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "I have already filtered for a one-way journey from Surat to Delhi on 2027-04-03. The top options are: IndiGo 6E 201 (2h 15m, INR 5,700) and Akasa Air QP 112 (3h 35m, INR 4,800). Would you like to proceed with one of these for booking?",
+          "latency_ms": 1909.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-004",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Vadodara to Mumbai",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you have in mind? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 1739.3,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-04",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1580.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Vadodara to Mumbai on 2027-04-04. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for either?",
+          "latency_ms": 2442.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-005",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Bhopal to Hyderabad",
+          "assistant": "Could you please confirm the departure date you'd like for your flight from Bhopal to Hyderabad? Also, let me know if it's a one-way or round-trip journey.",
+          "latency_ms": 1242.2,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-05",
+          "assistant": "Thank you. I'll search for flights from Bhopal to Hyderabad on 2027-04-05. Could you please confirm if this is a one-way trip or a round-trip? Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1804.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. For a one-way flight from Bhopal to Hyderabad on 2027-04-05, the best option is IndiGo 6E 201 — departs 08:00, arrives 10:15, 2h 15m, nonstop, priced at INR 5,700. Would you like to proceed with booking this flight or explore another option?",
+          "latency_ms": 2246.3,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-006",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Patna to Kolkata",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you're looking for? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 1354.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-06",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1358.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Patna to Kolkata on 2027-04-06. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for one of these?",
+          "latency_ms": 2470.3,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-007",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Ranchi to Delhi",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you're looking for? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 1512.8,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-07",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXR at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1125.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Ranchi to Delhi on 2027-04-07. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for one of these?",
+          "latency_ms": 2405.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-008",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Guwahati to Mumbai",
+          "assistant": "Could you please confirm the departure date you'd like for your flight from Guwahati to Mumbai? Also, let me know if it's a one-way or round-trip journey.",
+          "latency_ms": 1626.2,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-08",
+          "assistant": "Thank you. I'll search for flights from Guwahati to Mumbai on 2027-04-08. Could you please confirm if this is a one-way trip or a round-trip? Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1771.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "I have already filtered for a one-way journey from Guwahati to Mumbai on 2027-04-08. The top options are: IndiGo 6E 201 (2h 15m, INR 5,700) and Akasa Air QP 112 (3h 35m, INR 4,800). Would you like to proceed with booking one of these?",
+          "latency_ms": 2210.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-009",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Madurai to Chennai",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you're looking for? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 1712.6,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-09",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1805.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Madurai (IXM) to Chennai (MAA) on 2027-04-09. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Need booking link via SMS?",
+          "latency_ms": 2577.3,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-010",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Coimbatore to Bengaluru",
+          "assistant": "From Coimbatore to Bengaluru, I can help you find flights. Could you please specify a departure date?",
+          "latency_ms": 24106.4,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-10",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 4774.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Confirmed: One-way flight from Coimbatore to Bengaluru on 2027-04-10. Top choice is IndiGo 6E 201, departing 08:00, arriving 10:15, 2h 15m, nonstop, INR 5,700. Would you like the booking link?",
+          "latency_ms": 1866.6,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-011",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Nagpur to Pune",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you're looking for? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 2060.7,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-11",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2776.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Nagpur to Pune on 2027-04-11. Top option: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for either?",
+          "latency_ms": 8345.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-012",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Indore to Bengaluru",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you have in mind? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 2844.2,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-12",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1343.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Indore to Bengaluru on 2027-04-12. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for one of these?",
+          "latency_ms": 2458.2,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-013",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Surat to Delhi",
+          "assistant": "Could you please confirm the departure date you'd like for your flight from Surat to Delhi? Also, let me know if it's a one-way or round-trip journey.",
+          "latency_ms": 2070.8,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-13",
+          "assistant": "Thank you. I'll look up flights from Surat to Delhi on 2027-04-13. Could you please confirm if this is a one-way trip or a round-trip? Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3847.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "I have already filtered for one-way travel from Surat to Delhi on 2027-04-13. The fastest and best option is IndiGo 6E 201, departing at 08:00 and arriving at 10:15, priced at INR 5,700. Would you like the booking link for this flight?",
+          "latency_ms": 2239.4,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-014",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Vadodara to Mumbai",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you have in mind? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 1807.6,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-14",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1692.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Vadodara to Mumbai on 2027-04-14. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for either?",
+          "latency_ms": 3636.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-015",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Bhopal to Hyderabad",
+          "assistant": "Could you please confirm the departure date you'd like for your flight from Bhopal to Hyderabad? Also, let me know if this is a one-way or round-trip journey.",
+          "latency_ms": 1649.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-15",
+          "assistant": "Thank you. I'll look up flights from Bhopal to Hyderabad on April 15, 2027. Could you please confirm if this is a one-way trip or a round-trip? Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3073.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. For a one-way flight from Bhopal to Hyderabad on 2027-04-15, the best option is IndiGo 6E 201 — departs 08:00, arrives 10:15, 2h 15m, nonstop, priced at INR 5,700. Would you like to proceed with booking this flight or explore another option?",
+          "latency_ms": 3195.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-016",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Patna to Kolkata",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you're looking for? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 3687.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-16",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 4089.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Patna to Kolkata on 2027-04-16. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for one of these?",
+          "latency_ms": 3685.4,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-017",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Ranchi to Delhi",
+          "assistant": "Could you please confirm the departure date you'd like for your flight from Ranchi to Delhi? Also, let me know if it's a one-way or round-trip journey.",
+          "latency_ms": 2847.7,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-17",
+          "assistant": "Thank you. I'll look up flights from Ranchi to Delhi on April 17, 2027. Could you please confirm if this is a one-way trip or a round-trip? Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXR at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1830.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. For a one-way flight from Ranchi to Delhi on 2027-04-17, the fastest and best option is IndiGo 6E 201, departing at 08:00 and arriving at 10:15, 2h 15m, nonstop, priced at INR 5,700. Would you like to proceed with booking this flight?",
+          "latency_ms": 2814.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-018",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Guwahati to Mumbai",
+          "assistant": "Could you please confirm the departure date you'd like for your flight from Guwahati to Mumbai? Also, let me know if you're looking for a one-way or round-trip journey.",
+          "latency_ms": 2296.8,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-18",
+          "assistant": "Thank you. I'll search for flights from Guwahati to Mumbai on April 18, 2027. Would you like this to be a one-way trip or a round-trip? Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2108.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "I have already filtered for a one-way journey from Guwahati to Mumbai on 2027-04-18. The top options are: IndiGo 6E 201 (2h 15m, INR 5,700) and Akasa Air QP 112 (3h 35m, INR 4,800). Would you like to proceed with booking either of these?",
+          "latency_ms": 2008.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-019",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Madurai to Chennai",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you're looking for? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 2058.8,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-19",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1123.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Madurai (IXM) to Chennai (MAA) on 2027-04-19. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for one of these?",
+          "latency_ms": 2618.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DOM-020",
+      "category": "domestic_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Flights from Coimbatore to Bengaluru",
+          "assistant": "Sure, I can help with that. Could you please confirm the departure date you have in mind? Also, let me know if you'd like a one-way or round-trip flight. Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights.",
+          "latency_ms": 1451.5,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "2027-04-20",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1225.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "One way, please.",
+          "assistant": "Got it. One-way flight from Coimbatore to Bengaluru on 2027-04-20. Top choice: IndiGo 6E 201, departs 08:00, arrives 10:15, 2h 15m, nonstop, INR 5,700. Cheapest: Akasa Air QP 112, departs 21:00, arrives 00:35, 3h 35m, 1 stop, INR 4,800. Would you like the booking link for one of these?",
+          "latency_ms": 6854.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-021",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Nagpur to Zurich on 2027-04-04",
+          "assistant": "Could you please confirm if you're looking for a one-way flight or a round-trip? Also, let me know your preferred cabin class or any specific airline preferences if you have any. Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives ZRH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2881.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs NAG at 08:00, arrives ZRH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 6.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-022",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Indore to Vienna on 2027-04-05",
+          "assistant": "I'll help you find a flight from Indore to Vienna on 2027-04-05. Let me search for that for you. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives VIE at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1574.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs IDR at 08:00, arrives VIE at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-023",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Surat to Dubai on 2027-04-06",
+          "assistant": "Could you please confirm if you're looking for a one-way flight from Surat to Dubai on 2027-04-06? I'll search for the best available options for you. Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DXB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1673.0,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs STV at 08:00, arrives DXB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1.3,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-024",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Bhopal to Singapore on 2027-04-07",
+          "assistant": "I'll help you find a flight from Bhopal to Singapore on 2027-04-07. Let me search for that for you. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives SIN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1457.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs BHO at 08:00, arrives SIN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.3,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-025",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Guwahati to Bangkok on 2027-04-08",
+          "assistant": "Could you please confirm if you're looking for a one-way flight from Guwahati to Bangkok on 2027-04-08? I'll search for the best available options for you. Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1788.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs GAU at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.6,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-026",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Chandigarh to London on 2027-04-09",
+          "assistant": "I'll help you find a flight from Chandigarh to London on 2027-04-09. Let me search for that for you. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs IXC at 08:00, arrives LHR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1581.3,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs IXC at 08:00, arrives LHR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-027",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Patna to Doha on 2027-04-10",
+          "assistant": "Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your preferred cabin class and any specific time of day you'd like the flight. Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives DOH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1795.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs PAT at 08:00, arrives DOH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.6,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-028",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Coimbatore to Kuala Lumpur on 2027-04-11",
+          "assistant": "Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your preferred cabin class and any specific time of day for departure. Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives KUL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1615.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs CJB at 08:00, arrives KUL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-029",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Madurai to Colombo on 2027-04-12",
+          "assistant": "Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your preferred cabin class and any specific time of day for departure. Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives CMB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2741.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs IXM at 08:00, arrives CMB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-030",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Vadodara to Muscat on 2027-04-13",
+          "assistant": "Could you please confirm if you're looking for a one-way flight from Vadodara to Muscat on 2027-04-13? I'll search for the best available options for you. Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives MCT at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2061.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs BDQ at 08:00, arrives MCT at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-031",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Nagpur to Zurich on 2027-04-14",
+          "assistant": "Could you please confirm if you're looking for a one-way flight or a round-trip? Also, let me know your preferred cabin class or any specific airline preferences if you have any. Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives ZRH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1817.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs NAG at 08:00, arrives ZRH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-032",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Indore to Vienna on 2027-04-15",
+          "assistant": "Could you please confirm if you're looking for a one-way flight from Indore to Vienna on 2027-04-15? I'll search for the best available options for you. Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives VIE at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1989.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs IDR at 08:00, arrives VIE at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-033",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Surat to Dubai on 2027-04-16",
+          "assistant": "I'll help you find a flight from Surat to Dubai on 2027-04-16. Let me search for that for you. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DXB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2924.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs STV at 08:00, arrives DXB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 11.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-034",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Bhopal to Singapore on 2027-04-17",
+          "assistant": "Could you please confirm if you're looking for a one-way flight from Bhopal to Singapore on 2027-04-17? I'll search for the best available options for you. Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives SIN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2875.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs BHO at 08:00, arrives SIN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.6,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-035",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Guwahati to Bangkok on 2027-04-18",
+          "assistant": "I'll help you find a flight from Guwahati to Bangkok on 2027-04-18. Let me search for that for you. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2090.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs GAU at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 239.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-036",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Chandigarh to London on 2027-04-19",
+          "assistant": "I'll help you find a flight from Chandigarh to London on 2027-04-19. Let me search for available options for you. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs IXC at 08:00, arrives LHR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3855.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs IXC at 08:00, arrives LHR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 5.2,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-037",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Patna to Doha on 2027-04-20",
+          "assistant": "I'll help you find a flight from Patna to Doha on 2027-04-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives DOH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3661.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs PAT at 08:00, arrives DOH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 22.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-038",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Coimbatore to Kuala Lumpur on 2027-04-21",
+          "assistant": "Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your preferred cabin class and any specific time of day for departure. Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives KUL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2095.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs CJB at 08:00, arrives KUL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 5.1,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-039",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Madurai to Colombo on 2027-04-22",
+          "assistant": "Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your preferred cabin class and any specific time of day you'd like the flight to depart. Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives CMB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2502.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs IXM at 08:00, arrives CMB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.6,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-INTL-040",
+      "category": "international_search",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "I need a flight from Vadodara to Muscat on 2027-04-23",
+          "assistant": "Could you please confirm if you need a one-way or round-trip flight? Also, let me know your preferred cabin class or any specific airline preferences if you have any. Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives MCT at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 8414.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Nonstop only please",
+          "assistant": "Top option: IndiGo (6E 201), Cheapest, Fastest, Best Overall, departs BDQ at 08:00, arrives MCT at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 6.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-041",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Nagpur se Mumbai kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai, right? \nNagpur se Mumbai ke liye kal ke liye flight chahiye? \nKya aapko nonstop flight chahiye ya ek hi halt ke liye? \nAapne koi specific time ya price range nahi diya hai. \nAap bataiye kya aapko cheapest, fastest, ya best flight chahiye?",
+          "latency_ms": 1993.5,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Ek tarha ka flight chahiye? Tumne \"ek tarfa\" ke liye koi specific time ya budget nahi diya hai. Aap bataiye kya aapko cheapest, fastest, ya best flight chahiye? Aur kya aapko nonstop chahiye ya ek halt ke liye?",
+          "latency_ms": 20894.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-042",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Indore se Delhi kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Indore se Delhi ke liye kal ke liye flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 2536.1,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne ek tarha (one-way) flight ke baare mein kaha hai. Indore se Delhi ke liye kal ke liye ek tarha flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 12655.2,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-043",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Surat se Goa kal flight chahiye",
+          "assistant": "Kal ka flight Surat se Goa ke liye chahiye? Toh maine aapke liye search kar liya hai, lekin aapne nahi diya ki kis time par ya kis class me. Aapko kya chahiye? Nonstop ya ek stop? Aur kya budget hai?",
+          "latency_ms": 1447.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Ek tarfa (one-way) flight Surat se Goa ke liye chahiye. Aapne \"kal\" diya hai, jismein 2026-12-27 hai. Lekin aapne nahi diya ki kis time par ya kis class me. Aapko kya chahiye? Nonstop ya ek stop? Aur kya budget hai?",
+          "latency_ms": 10007.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-044",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Bhopal se Pune kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Bhopal se Pune jana ke liye kal ke liye flight chahiye? Toh main aapko live flight options dikhata hoon, lekin pahle aapko origin aur destination ke liye exact naam batayein ya airport code? Jaise \"Bhopal\" ya \"Bhopal Airport (BPL)\"?",
+          "latency_ms": 1450.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye kaha hai, iska matlab one-way hai. Toh main aapko Bhopal se Pune ke liye ek tarha (one-way) flight ke liye live options dikhata hoon. Lekin pahle, aapne \"kal\" ke liye kaha hai, jisme 2026-12-28 hai. Aapne destination \"Pune\" bataya hai. Kya aapne origin \"Bhopal\" ko exact naam ya airport code ke roop mein bataya hai? Jaise \"Bhopal\" ya \"BPL\"? Aapko isse confirm karna padega taaki main sahi flight search kar sake.",
+          "latency_ms": 5740.1,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-045",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Jaipur se Hyderabad kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai, right? \nJaipur se Hyderabad jana, kal ke liye? \nPehle maine aapke liye flight search karne ke liye ek baar check karna hai. \nAapko koi specific time ya class chahiye? Jaise morning, evening ya nonstop?",
+          "latency_ms": 1271.4,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye kahaa, iska matlab one-way hai. Toh maine aapke liye Jaipur se Hyderabad ke liye ek tarha flight search karne ke liye ek baar check karna hai. Kal ke liye, one-way, aur nonstop chahiye? Agar aapko koi specific time ya class chahiye toh bataiye.",
+          "latency_ms": 1436.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-046",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Nagpur se Mumbai kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Nagpur se Mumbai ke liye kal ke liye flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan, to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 1081.5,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye kaha hai, iska matlab one-way hai. Nagpur se Mumbai ke liye ek tarfa flight chahiye? Kal, 2026-12-28 ke liye? Aapko koi specific time ya fare type chahiye? Jaise economy ya nonstop?",
+          "latency_ms": 1183.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-047",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Indore se Delhi kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Indore se Delhi ke liye kal ke liye flight chahiye? Toh main aapko woh flight details de sakta hoon, lekin pehle bataiye ki aapko nonstop ya ek hi stop ke liye chahiye? Aur kis time par chahiye? (jaise shirom, 10:00, 15:00)",
+          "latency_ms": 1523.0,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "\"Ek tarfa\" ka matlab nonstop hai. Toh main aapko Indore se Delhi ke liye kal ke liye nonstop flight dene wala hoon. Lekin pehle bataiye ki aapko kis time par chahiye? (jaise 05:00, 10:00, 15:00, 18:00)",
+          "latency_ms": 1398.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-048",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Surat se Goa kal flight chahiye",
+          "assistant": "Kal ka flight Surat se Goa chahiye? Toh main aapko pata hai ki kal ka date 2026-12-28 hai. Aapne origin, destination, aur departure date di hai, lekin maine abhi tak koi flight data nahi dekha hai. Aapko koi specific time ya class chahiye? Jaise economy ya nonstop?",
+          "latency_ms": 1311.5,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" keh liya, jisme koi return flight nahi. Toh maine aapko ek one-way flight Surat se Goa kal ke liye search karna shuru kara raha hoon. Aapko koi specific time ya cabin class chahiye? Jaise economy ya nonstop? Agar nahi toh maine default economy aur nonstop (max_stops: 0) use karega.",
+          "latency_ms": 1525.1,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-049",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Bhopal se Pune kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai, aur Bhopal se Pune ke liye flight chahiye. Kya aapko nonstop flight chahiye ya ek hi halt ke liye? Aapko kis waqt ke flight chahiye? (jaise shahar, 5 baje ya 7 baje)",
+          "latency_ms": 1270.3,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "\"Ek tarfa\" ka matlab nonstop flight hai. Toh Bhopal se Pune ke liye ek tarfa nonstop flight chahiye. Kya aapko kisi specific waqt (jaise 5 baje ya 7 baje) ke liye chahiye? Agar nahi toh main aage kuch bhi nahi karta.",
+          "latency_ms": 1431.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-050",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Jaipur se Hyderabad kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28, jaipur se hyderabad ke liye flight chahiye? \nAapne origin aur destination ke baare mein sahi tarah se likha hai, lekin kal ka date confirm karne ke liye ek baar puchna hai — aap chahte hain ki flight kis time par chale? (jaise shirom, 10:00, ya raat ko?)",
+          "latency_ms": 1544.9,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye kahna hai, jisme sirf ek taraf ki flight chahiye. Toh aapne jaipur se hyderabad ke liye ek taraf ki flight chahiye, kal (2026-12-28) par. Kya aap chahte hain ki flight kis time par chale? (jaise shirom, 10:00, ya raat ko?)",
+          "latency_ms": 1509.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-051",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Nagpur se Mumbai kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai, right? \nNagpur se Mumbai ke liye kal ke liye flight chahiye? \nAapne koi specific time ya class nahi bataya, to main aapko sabse cheept ya fastest option dikhata hoon. \nAap bataiye kya aap chahte hain: sabse cheept, sabse tez, ya sabse accha?",
+          "latency_ms": 1512.9,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye koi specific time nahi bataya, to main aapko Nagpur se Mumbai ke liye ek tarfa (one-way) flight ke liye sabse cheept option dikhata hoon. Aap bataiye kya aap chahte hain: sabse cheept, sabse tez, ya sabse accha?",
+          "latency_ms": 2052.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-052",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Indore se Delhi kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Indore se Delhi ke liye kal ke liye flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 1002.9,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne ek tarha (one-way) flight ke liye kaha hai. Indore se Delhi ke liye kal (2026-12-28) ke liye ek tarha flight chahiye? Aapne departure date ko confirm kiya hai? Agar haan to main aapko sabse accha option dikhata hoon.",
+          "latency_ms": 1258.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-053",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Surat se Goa kal flight chahiye",
+          "assistant": "Kal ka flight Surat se Goa ke liye chahiye? Aapne \"kal\" ko 2026-12-28 ke roop mein convert kiya hai. Lekin maine aapke liye origin, destination aur departure_date ke baare mein confirm karna hai. Aapne \"Surat se Goa\" likha hai, lekin maine airport code ya exact name ko confirm nahi kiya hai. Aapko batao ki aap Surat ka exact airport (jaise Surat, India) ya Goa ka (jaise Goa, India) naam likhna chahte hain? Aur aapne \"kal\" ko use karke 2026-12-28 ke liye set kiya hai, lekin maine isse confirm karne ke liye puchna hai.",
+          "latency_ms": 2532.6,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke baare mein bataya hai, jismein sirf ek taraf ki flight chahiye. Iska matlab ek way (one-way) flight Surat se Goa tak hai. Aapne \"kal\" ko 2026-12-28 ke roop mein use kiya hai. Ab maine aapke liye ek one-way flight search karne ke liye origin, destination aur departure_date ko confirm karne ke liye puchna hai. Aapko batao ki aap Surat ya Goa ke liye exact airport name (jaise Surat, India ya Goa, India) likhna chahte hain? Aur aapne \"kal\" ko use karke 2026-12-28 ke liye set kiya hai, lekin maine isse confirm karne ke liye puchna hai.",
+          "latency_ms": 2776.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-054",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Bhopal se Pune kal flight chahiye",
+          "assistant": "Kal ki flight Bhopal se Pune ke liye chahiye? Aapne \"kal\" ko 2026-12-28 ke roop mein convert kiya hai. Lekin maine aapki search ke liye origin, destination, aur departure_date chahiye. Aapne \"Bhopal se Pune\" likha hai, lekin maine exact airport code ya city name ko confirm karne ki zaroorat hai. Aapko batao ki aap \"Bhopal\" ya \"Bhopal Airport\" likh rahe hain? Aur kya aapne \"kal\" ko 2026-12-28 ke roop mein use kiya hai?",
+          "latency_ms": 2276.9,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Aapne \"ek tarfa\" ke liye ek one-way flight ke baare mein kaha hai. Lekin aapne destination \"Pune\" aur departure_date \"kal\" (2026-12-28) diya hai. Maine aapki search ke liye origin (Bhopal), destination (Pune), departure_date (2026-12-28) chahiye. Aapne \"Bhopal\" ko airport code ya city name ke roop mein confirm nahi kiya hai. Aapko batao ki aap \"Bhopal\" ya \"Bhopal Airport\" likh rahe hain? Isse maine Google Flights mein accurate search karne ke liye zaroorat hai.",
+          "latency_ms": 2449.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-HG-055",
+      "category": "hinglish",
+      "passed": false,
+      "transcript": [
+        {
+          "user": "Jaipur se Hyderabad kal flight chahiye",
+          "assistant": "Kal ka matlab 2026-12-28 hai. Jaipur se Hyderabad jana ke liye kal ka flight chahiye? Toh maine aapko woh flight details de denge, lekin pehle bataiye ki aapko nonstop flight chahiye ya ek hi stop tak? Aur kya aapko cheepest ya fastest flight chahiye?",
+          "latency_ms": 1339.6,
+          "fx_calls": 0,
+          "timed_out": false
+        },
+        {
+          "user": "Ek tarfa.",
+          "assistant": "Ek tarha ka flight chahiye, toh maine nonstop flight ke liye search karega. Aapko cheepest ya fastest flight chahiye? Aur kya aapko kisi specific time (jaise morning, evening) mein flight chahiye?",
+          "latency_ms": 977.2,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-056",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Nagpur to Pune tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2884.7,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-057",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Indore to Bengaluru day after tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1052.6,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-058",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Surat to Delhi next Friday",
+          "assistant": "Next Friday is 2027-01-07. I'll search for flights from Surat to Delhi on that date. Could you please confirm if you'd like a one-way trip or a round-trip? Also, let me know your preferred cabin class and any time of day you'd like the flight. Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2130.7,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-059",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Vadodara to Mumbai tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 971.8,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-060",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Bhopal to Hyderabad day after tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 956.0,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-061",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Patna to Kolkata next Friday",
+          "assistant": "Next Friday is 2027-01-07. I'll search for flights from Patna to Kolkata on that date. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1543.1,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-062",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Ranchi to Delhi tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXR at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 891.2,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-063",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Guwahati to Mumbai day after tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 811.4,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-064",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Madurai to Chennai next Friday",
+          "assistant": "Next Friday is 2027-01-07. I'll search for flights from Madurai to Chennai on that date. Could you please confirm if you'd like a one-way trip or a round-trip? Also, let me know your preferred cabin class or any specific time of day. Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1747.6,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-065",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Coimbatore to Bengaluru tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 978.2,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-066",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Nagpur to Pune day after tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 790.8,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-067",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Indore to Bengaluru next Friday",
+          "assistant": "Next Friday is 2027-01-07. I'll search for flights from Indore to Bengaluru on that date. Could you please confirm if you'd like a one-way or round-trip? Also, let me know your preferred cabin class or any specific time of day. Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1821.6,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-068",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Surat to Delhi tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 928.9,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-069",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Vadodara to Mumbai day after tomorrow",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 892.7,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-DT-070",
+      "category": "date_understanding",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Bhopal to Hyderabad next Friday",
+          "assistant": "Next Friday is 2027-01-07. I'll search for flights from Bhopal to Hyderabad on that date. \nTop option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1338.1,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-071",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Nagpur to Pune on 2027-04-08",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2557.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 944.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Yes, send it by SMS.",
+          "assistant": "Booking link for IndiGo 6E 201 (NAG to PNQ) on 2027-04-08 is now sent via SMS. Safe to open in your browser. No purchase has been made.",
+          "latency_ms": 1901.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-072",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Indore to Bengaluru on 2027-04-09",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 6071.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 3.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "No thanks, don't text me.",
+          "assistant": "Understood. No further messages sent. Your flight details are saved in your session.",
+          "latency_ms": 963.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-073",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Surat to Delhi on 2027-04-10",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 4716.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 2.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Yes, send it by SMS.",
+          "assistant": "SMS sent: Booking link for IndiGo 6E 201 (STV to DEL) on 2027-04-10 — valid for 24 hours. Price: INR 5,700.00. No purchase has been made.",
+          "latency_ms": 1555.1,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-074",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Vadodara to Mumbai on 2027-04-11",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2203.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 2.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "No thanks, don't text me.",
+          "assistant": "Understood. No further messages sent. Your flight details are saved in your session.",
+          "latency_ms": 932.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-075",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Bhopal to Hyderabad on 2027-04-12",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 5503.0,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 2.3,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Yes, send it by SMS.",
+          "assistant": "Booking link for IndiGo (6E 201) BHO->HYD on 2027-04-12 is now sent via SMS. Safe to open in your browser. No purchase has been made.",
+          "latency_ms": 1391.1,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-076",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Patna to Kolkata on 2027-04-13",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 10352.3,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 2.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "No thanks, don't text me.",
+          "assistant": "Understood. No further messages will be sent. Your flight details are noted.",
+          "latency_ms": 959.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-077",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Ranchi to Delhi on 2027-04-14",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXR at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2388.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 1.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Yes, send it by SMS.",
+          "assistant": "Booking link for IndiGo 6E 201 (IXR to DEL) on 2027-04-14 is now sent via SMS. Safe to open in your browser. No purchase has been made.",
+          "latency_ms": 1411.4,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-078",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Guwahati to Mumbai on 2027-04-15",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3282.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 4.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "No thanks, don't text me.",
+          "assistant": "Understood. No further messages will be sent. Your flight details are noted.",
+          "latency_ms": 995.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-079",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Madurai to Chennai on 2027-04-16",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1656.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 2.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Yes, send it by SMS.",
+          "assistant": "Booking link for IndiGo 6E 201 (IXM to MAA) on 2027-04-16 is being sent via SMS. Please check your messages.",
+          "latency_ms": 1304.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-080",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Coimbatore to Bengaluru on 2027-04-17",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1758.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 2.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "No thanks, don't text me.",
+          "assistant": "Understood. No further messages will be sent. Your flight details are noted.",
+          "latency_ms": 954.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-081",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Nagpur to Pune on 2027-04-18",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1789.0,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 6.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Yes, send it by SMS.",
+          "assistant": "Booking link for IndiGo 6E 201 (NAG to PNQ) on 2027-04-18 is being sent via SMS. Please check your messages.",
+          "latency_ms": 1362.4,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-082",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Indore to Bengaluru on 2027-04-19",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1573.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 2.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "No thanks, don't text me.",
+          "assistant": "Understood. No further messages sent. Your flight details are saved in the system.",
+          "latency_ms": 912.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-083",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Surat to Delhi on 2027-04-20",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2130.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 4.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Yes, send it by SMS.",
+          "assistant": "SMS sent with booking link for IndiGo 6E 201 from Surat to Delhi on 2027-04-20. Safe to open in browser. No purchase confirmed.",
+          "latency_ms": 1346.4,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-084",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Vadodara to Mumbai on 2027-04-21",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2277.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 5.0,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "No thanks, don't text me.",
+          "assistant": "Understood. No further messages sent. Your flight details are saved in the system for future use.",
+          "latency_ms": 1452.6,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-SMS-085",
+      "category": "booking_sms",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Bhopal to Hyderabad on 2027-04-22",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1399.3,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Give me the booking link for option 1",
+          "assistant": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased automatically.",
+          "latency_ms": 2.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Yes, send it by SMS.",
+          "assistant": "Booking link for IndiGo 6E 201 (BHO->HYD) on 2027-04-22 is now sent via SMS. Safe to open in your browser. No purchase has been made.",
+          "latency_ms": 7617.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-086",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Nagpur to Pune on 2027-04-13",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 4926.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Which one is cheapest?",
+          "assistant": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs NAG at 21:00, arrives PNQ at 00:35, 3 hours and 35 minutes (1 stop), for four thousand eight hundred rupees.",
+          "latency_ms": 2.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-087",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Indore to Bengaluru on 2027-04-14",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1506.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Filter under 5000 rupees",
+          "assistant": "Top option: Akasa Air (QP 112), Cheapest, Fastest, Best Overall, departs IDR at 21:00, arrives BLR at 00:35, 3 hours and 35 minutes, 1 stop via AMD, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 4.4,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-088",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Surat to Delhi on 2027-04-15",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2230.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 4.4,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-089",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Vadodara to Mumbai on 2027-04-16",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2107.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Which one is cheapest?",
+          "assistant": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs BDQ at 21:00, arrives BOM at 00:35, 3 hours and 35 minutes (1 stop), for four thousand eight hundred rupees.",
+          "latency_ms": 1.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-090",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Bhopal to Hyderabad on 2027-04-17",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1340.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Filter under 5000 rupees",
+          "assistant": "Top option: Akasa Air (QP 112), Cheapest, Fastest, Best Overall, departs BHO at 21:00, arrives HYD at 00:35, 3 hours and 35 minutes, 1 stop via AMD, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-091",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Patna to Kolkata on 2027-04-18",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 5846.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 4.4,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-092",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Ranchi to Delhi on 2027-04-19",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXR at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 4671.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Which one is cheapest?",
+          "assistant": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs IXR at 21:00, arrives DEL at 00:35, 3 hours and 35 minutes (1 stop), for four thousand eight hundred rupees.",
+          "latency_ms": 2.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-093",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Guwahati to Mumbai on 2027-04-20",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1451.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Filter under 5000 rupees",
+          "assistant": "Top option: Akasa Air (QP 112), Cheapest, Fastest, Best Overall, departs GAU at 21:00, arrives BOM at 00:35, 3 hours and 35 minutes, 1 stop via AMD, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-094",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Madurai to Chennai on 2027-04-21",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1123.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.9,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-095",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Coimbatore to Bengaluru on 2027-04-22",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1395.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Which one is cheapest?",
+          "assistant": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs CJB at 21:00, arrives BLR at 00:35, 3 hours and 35 minutes (1 stop), for four thousand eight hundred rupees.",
+          "latency_ms": 1.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-096",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Nagpur to Pune on 2027-04-23",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1336.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Filter under 5000 rupees",
+          "assistant": "Top option: Akasa Air (QP 112), Cheapest, Fastest, Best Overall, departs NAG at 21:00, arrives PNQ at 00:35, 3 hours and 35 minutes, 1 stop via AMD, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-097",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Indore to Bengaluru on 2027-04-24",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1396.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 4.2,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-098",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Surat to Delhi on 2027-04-25",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1204.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Which one is cheapest?",
+          "assistant": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs STV at 21:00, arrives DEL at 00:35, 3 hours and 35 minutes (1 stop), for four thousand eight hundred rupees.",
+          "latency_ms": 1.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-099",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Vadodara to Mumbai on 2027-04-26",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1389.4,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Filter under 5000 rupees",
+          "assistant": "Top option: Akasa Air (QP 112), Cheapest, Fastest, Best Overall, departs BDQ at 21:00, arrives BOM at 00:35, 3 hours and 35 minutes, 1 stop via AMD, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-RF-100",
+      "category": "ranking_filtering",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Bhopal to Hyderabad on 2027-04-27",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1723.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 20.9,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-101",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Nagpur to Pune on 2027-04-16",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1363.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 5.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs NAG at 08:00, arrives PNQ at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.6,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-102",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Indore to Bengaluru on 2027-04-17",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1160.3,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IDR at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.3,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-103",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Surat to Delhi on 2027-04-18",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2056.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs STV at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.2,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-104",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Vadodara to Mumbai on 2027-04-19",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 6978.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 5.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BDQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.4,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-105",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Bhopal to Hyderabad on 2027-04-20",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 4453.6,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 4.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs BHO at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 34.5,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-106",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Patna to Kolkata on 2027-04-21",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 2370.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.5,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs PAT at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.0,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-107",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Ranchi to Delhi on 2027-04-22",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXR at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1685.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXR at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 196.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXR at 08:00, arrives DEL at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 19.5,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-108",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Guwahati to Mumbai on 2027-04-23",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1235.2,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 5.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs GAU at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 5.0,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-109",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Madurai to Chennai on 2027-04-24",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1533.1,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 29.7,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs IXM at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 23.1,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-MT-110",
+      "category": "multi_turn_memory",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Find flights from Coimbatore to Bengaluru on 2027-04-25",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 1040.8,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Switch to business class",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Cheapest option: Akasa Air (QP 112), 1 stop, four thousand eight hundred rupees. Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.9,
+          "fx_calls": 1,
+          "timed_out": false
+        },
+        {
+          "user": "Make it for 2 adults",
+          "assistant": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs CJB at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees total for 2 passenger(s). Cheapest option: Akasa Air (QP 112), 1 stop, nine thousand six hundred rupees total for 2 passenger(s). Would you like the full details and booking link by SMS?",
+          "latency_ms": 3.8,
+          "fx_calls": 1,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-111",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Hello!",
+          "assistant": "Hello! How can I assist you with your travel plans today?",
+          "latency_ms": 702.8,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-112",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Who are you?",
+          "assistant": "I'm a live flight assistant powered by Google Flights data. I help you find real-time flight options, prices, and booking links. How can I assist you with your travel plans today?",
+          "latency_ms": 502.4,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-113",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "What is a layover?",
+          "assistant": "A layover is the time you wait between flights when you're traveling with a connection. It happens when your journey involves more than one flight, and you stop at an airport before continuing to your final destination. Layovers can be short or long, depending on your route and schedule.",
+          "latency_ms": 777.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-114",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "What does PNR mean?",
+          "assistant": "PNR stands for Passenger Name Record. It's a unique identifier used by airlines to store passenger details and booking information for a flight. Each PNR links to a specific itinerary, including flight numbers, dates, and passenger names.",
+          "latency_ms": 654.0,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-115",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Thanks, goodbye!",
+          "assistant": "You're welcome! Safe travels and have a great day!",
+          "latency_ms": 280.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-116",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Good morning!",
+          "assistant": "Good morning! How can I assist you with your travel plans today?",
+          "latency_ms": 284.2,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-117",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "What is a carry-on bag?",
+          "assistant": "A carry-on bag is a small bag you bring with you on a flight, usually to keep your personal items like clothes, books, or electronics. It’s typically stored in the overhead bin or under the seat in front of you. Most airlines allow one carry-on bag, and some also permit a personal item like a purse or laptop bag. Always check with your airline for specific size and weight limits.",
+          "latency_ms": 1057.9,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-118",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Can you help me today?",
+          "assistant": "Of course! How can I assist you with your travel plans today?",
+          "latency_ms": 1247.7,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-119",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "What is a codeshare flight?",
+          "assistant": "A codeshare flight is when two different airlines operate the same flight route using each other's flight numbers. Passengers see one airline's code on the ticket, but the flight is actually operated by another airline. This allows passengers to travel on a route without changing airlines, and it helps airlines share capacity and expand their reach.",
+          "latency_ms": 960.5,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    },
+    {
+      "id": "B120-GC-120",
+      "category": "general_conversation",
+      "passed": true,
+      "transcript": [
+        {
+          "user": "Bye!",
+          "assistant": "Thanks for flying with us! Safe travels and see you soon.",
+          "latency_ms": 284.1,
+          "fx_calls": 0,
+          "timed_out": false
+        }
+      ]
+    }
+  ]
+}

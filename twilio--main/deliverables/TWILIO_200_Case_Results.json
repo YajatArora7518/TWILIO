@@ -1,18 +1,18 @@
 {
-  "started_at": "2026-12-26T16:08:25.646426+00:00",
-  "finished_at": "2026-12-26T16:12:07.923426+00:00",
-  "duration_seconds": 222.3,
+  "started_at": "2026-12-26T17:08:09.892373+00:00",
+  "finished_at": "2026-12-26T17:11:55.210541+00:00",
+  "duration_seconds": 225.3,
   "model": "qwen3:4b-instruct-2507-q4_K_M",
   "provider_mode": "local",
   "gemini_active": false,
   "external_flight_sms_mode": "offline_fixture (0 SerpApi credits, 0 Twilio credits)",
   "total_cases": 200,
-  "total_passed": 198,
-  "pass_rate_pct": 99.0,
-  "first_meaningful_median_ms": 63.9,
-  "first_meaningful_p95_ms": 740.5,
-  "total_median_ms": 724.3,
-  "total_p95_ms": 1860.0,
+  "total_passed": 197,
+  "pass_rate_pct": 98.5,
+  "first_meaningful_median_ms": 74.6,
+  "first_meaningful_p95_ms": 798.4,
+  "total_median_ms": 716.7,
+  "total_p95_ms": 1779.3,
   "by_category": {
     "domestic_search": {
       "passed": 20,
@@ -35,7 +35,7 @@
       "total": 15
     },
     "preferences_rank": {
-      "passed": 15,
+      "passed": 14,
       "total": 15
     },
     "filtering_stops_airline_budget": {
@@ -73,12 +73,22 @@
   },
   "failures": [
     {
+      "id": "RANK-10",
+      "category": "preferences_rank",
+      "ok": false,
+      "reason": "calls=1 reply=Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary",
+      "first_meaningful_ms": 521.5,
+      "total_ms": 521.9,
+      "tool_calls": 1,
+      "reply_preview": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased"
+    },
+    {
       "id": "MT-01",
       "category": "multi_turn_context",
       "ok": false,
       "reason": "tag=has_del_bom calls=[] reply=Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 h",
-      "first_meaningful_ms": 722.6,
-      "total_ms": 722.7,
+      "first_meaningful_ms": 882.1,
+      "total_ms": 882.2,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -87,8 +97,8 @@
       "category": "multi_turn_context",
       "ok": false,
       "reason": "tag=has_del_bom calls=[] reply=Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 h",
-      "first_meaningful_ms": 724.2,
-      "total_ms": 724.5,
+      "first_meaningful_ms": 727.0,
+      "total_ms": 727.2,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     }
@@ -99,8 +109,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 255.2,
-      "total_ms": 1323.5,
+      "first_meaningful_ms": 165.8,
+      "total_ms": 1203.8,
       "tool_calls": 1,
       "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -109,8 +119,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 96.8,
-      "total_ms": 1172.3,
+      "first_meaningful_ms": 72.4,
+      "total_ms": 1125.6,
       "tool_calls": 1,
       "reply_preview": "I'll help you find flights from Mumbai to Bengaluru on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs "
     },
@@ -119,18 +129,18 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 718.1,
-      "total_ms": 718.3,
+      "first_meaningful_ms": 68.9,
+      "total_ms": 1075.1,
       "tool_calls": 1,
-      "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
+      "reply_preview": "I'll help you find flights from Delhi to Goa on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, ar"
     },
     {
       "id": "DOM-04",
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 734.7,
-      "total_ms": 735.1,
+      "first_meaningful_ms": 717.5,
+      "total_ms": 717.8,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives HYD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -139,28 +149,28 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 76.6,
-      "total_ms": 1101.2,
+      "first_meaningful_ms": 72.7,
+      "total_ms": 1088.5,
       "tool_calls": 1,
-      "reply_preview": "I'll help you find flights from Chennai to Delhi on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs MAA at 08:00"
+      "reply_preview": "I'll help you find flights from Chennai to Delhi on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs MAA"
     },
     {
       "id": "DOM-06",
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 69.1,
-      "total_ms": 1118.4,
+      "first_meaningful_ms": 66.8,
+      "total_ms": 1071.0,
       "tool_calls": 1,
-      "reply_preview": "I'll help you find flights from Kolkata to Mumbai on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs CC"
+      "reply_preview": "I'll help you find flights from Kolkata to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs CCU at 08:0"
     },
     {
       "id": "DOM-07",
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 87.1,
-      "total_ms": 1128.8,
+      "first_meaningful_ms": 65.9,
+      "total_ms": 1089.1,
       "tool_calls": 1,
       "reply_preview": "I'll help you find flights from Pune to Delhi on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs PNQ at"
     },
@@ -169,8 +179,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 740.0,
-      "total_ms": 740.6,
+      "first_meaningful_ms": 728.7,
+      "total_ms": 728.8,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs JAI at 08:00, arrives BLR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -179,8 +189,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 730.5,
-      "total_ms": 731.0,
+      "first_meaningful_ms": 716.6,
+      "total_ms": 716.7,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs AMD at 08:00, arrives GOI at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -189,18 +199,18 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 77.3,
-      "total_ms": 1145.3,
+      "first_meaningful_ms": 728.4,
+      "total_ms": 728.7,
       "tool_calls": 1,
-      "reply_preview": "I'll help you find flights from Kochi to Mumbai on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs COK "
+      "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs COK at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
     {
       "id": "DOM-11",
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 732.4,
-      "total_ms": 732.9,
+      "first_meaningful_ms": 702.8,
+      "total_ms": 703.3,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs JFK at 08:00, arrives ORD at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -209,18 +219,18 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 74.8,
-      "total_ms": 1099.1,
+      "first_meaningful_ms": 695.1,
+      "total_ms": 695.5,
       "tool_calls": 1,
-      "reply_preview": "I'll help you find flights from Boston to Denver on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs BOS"
+      "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BOS at 08:00, arrives DEN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
     {
       "id": "DOM-13",
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 716.7,
-      "total_ms": 717.2,
+      "first_meaningful_ms": 702.3,
+      "total_ms": 703.5,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs LAX at 08:00, arrives SEA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -229,8 +239,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 72.1,
-      "total_ms": 1117.5,
+      "first_meaningful_ms": 74.6,
+      "total_ms": 1089.9,
       "tool_calls": 1,
       "reply_preview": "I'll help you find flights from DEL to BLR on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL at 08"
     },
@@ -239,18 +249,18 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 82.7,
-      "total_ms": 1159.0,
+      "first_meaningful_ms": 707.0,
+      "total_ms": 707.2,
       "tool_calls": 1,
-      "reply_preview": "I'll help you find flights from BOM to CCU on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs BOM at 08"
+      "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives CCU at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
     {
       "id": "DOM-16",
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 732.8,
-      "total_ms": 733.3,
+      "first_meaningful_ms": 712.8,
+      "total_ms": 713.9,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs HYD at 08:00, arrives MAA at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -259,8 +269,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 711.5,
-      "total_ms": 711.7,
+      "first_meaningful_ms": 706.4,
+      "total_ms": 706.6,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives LKO at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -269,8 +279,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 750.1,
-      "total_ms": 750.4,
+      "first_meaningful_ms": 736.3,
+      "total_ms": 736.5,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives COK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -279,8 +289,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 712.5,
-      "total_ms": 712.9,
+      "first_meaningful_ms": 710.5,
+      "total_ms": 710.7,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives JAI at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -289,8 +299,8 @@
       "category": "domestic_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 741.0,
-      "total_ms": 741.3,
+      "first_meaningful_ms": 727.7,
+      "total_ms": 728.5,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives IXC at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -299,8 +309,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 725.9,
-      "total_ms": 726.1,
+      "first_meaningful_ms": 707.4,
+      "total_ms": 707.6,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -309,8 +319,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 724.4,
-      "total_ms": 725.0,
+      "first_meaningful_ms": 704.0,
+      "total_ms": 704.3,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives DXB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -319,8 +329,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 727.4,
-      "total_ms": 727.9,
+      "first_meaningful_ms": 686.3,
+      "total_ms": 686.5,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs LHR at 08:00, arrives CDG at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -329,8 +339,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 715.0,
-      "total_ms": 715.5,
+      "first_meaningful_ms": 693.4,
+      "total_ms": 693.8,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs JFK at 08:00, arrives YYZ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -339,8 +349,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 711.3,
-      "total_ms": 711.5,
+      "first_meaningful_ms": 699.8,
+      "total_ms": 700.2,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -349,8 +359,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 740.5,
-      "total_ms": 741.0,
+      "first_meaningful_ms": 717.6,
+      "total_ms": 718.0,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives SIN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -359,8 +369,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 723.1,
-      "total_ms": 723.4,
+      "first_meaningful_ms": 706.6,
+      "total_ms": 707.2,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs HYD at 08:00, arrives DOH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -369,8 +379,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 724.0,
-      "total_ms": 724.3,
+      "first_meaningful_ms": 716.7,
+      "total_ms": 717.3,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs SYD at 08:00, arrives AKL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -379,8 +389,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 725.0,
-      "total_ms": 725.3,
+      "first_meaningful_ms": 708.9,
+      "total_ms": 709.4,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs HND at 08:00, arrives ICN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -389,8 +399,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 715.4,
-      "total_ms": 715.6,
+      "first_meaningful_ms": 689.9,
+      "total_ms": 690.0,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives LHR at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -399,8 +409,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 729.2,
-      "total_ms": 729.6,
+      "first_meaningful_ms": 721.8,
+      "total_ms": 722.4,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs MAA at 08:00, arrives KUL at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -409,8 +419,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 702.9,
-      "total_ms": 703.0,
+      "first_meaningful_ms": 713.8,
+      "total_ms": 714.5,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs CDG at 08:00, arrives FCO at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -419,8 +429,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 728.5,
-      "total_ms": 729.1,
+      "first_meaningful_ms": 732.8,
+      "total_ms": 733.0,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs COK at 08:00, arrives MCT at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -429,8 +439,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 716.8,
-      "total_ms": 717.2,
+      "first_meaningful_ms": 719.1,
+      "total_ms": 719.7,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs CCU at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -439,8 +449,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 714.3,
-      "total_ms": 714.7,
+      "first_meaningful_ms": 699.3,
+      "total_ms": 700.2,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DXB at 08:00, arrives SIN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -449,8 +459,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 717.5,
-      "total_ms": 717.6,
+      "first_meaningful_ms": 705.3,
+      "total_ms": 705.5,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives HND at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -459,8 +469,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 706.1,
-      "total_ms": 706.4,
+      "first_meaningful_ms": 688.3,
+      "total_ms": 688.4,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs LHR at 08:00, arrives YYZ at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -469,8 +479,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 728.7,
-      "total_ms": 729.0,
+      "first_meaningful_ms": 829.8,
+      "total_ms": 829.9,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs LAX at 08:00, arrives ICN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -479,8 +489,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 708.7,
-      "total_ms": 708.8,
+      "first_meaningful_ms": 722.5,
+      "total_ms": 722.8,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives SIN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -489,8 +499,8 @@
       "category": "international_search",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 732.6,
-      "total_ms": 733.1,
+      "first_meaningful_ms": 717.7,
+      "total_ms": 718.0,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives AUH at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -499,8 +509,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 68.9,
-      "total_ms": 1148.4,
+      "first_meaningful_ms": 73.9,
+      "total_ms": 1119.3,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -509,8 +519,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 60.8,
-      "total_ms": 1097.1,
+      "first_meaningful_ms": 66.9,
+      "total_ms": 1119.1,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -519,8 +529,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 73.6,
-      "total_ms": 1101.9,
+      "first_meaningful_ms": 59.7,
+      "total_ms": 1096.5,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -529,8 +539,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 51.6,
-      "total_ms": 1078.6,
+      "first_meaningful_ms": 64.1,
+      "total_ms": 1117.0,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -539,8 +549,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 52.0,
-      "total_ms": 1072.9,
+      "first_meaningful_ms": 63.4,
+      "total_ms": 1119.9,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -549,8 +559,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 49.9,
-      "total_ms": 1074.3,
+      "first_meaningful_ms": 63.8,
+      "total_ms": 1119.1,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -559,8 +569,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 68.0,
-      "total_ms": 1100.1,
+      "first_meaningful_ms": 63.4,
+      "total_ms": 1108.5,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -569,8 +579,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 56.8,
-      "total_ms": 1089.8,
+      "first_meaningful_ms": 62.9,
+      "total_ms": 1111.2,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -579,8 +589,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 54.5,
-      "total_ms": 1088.6,
+      "first_meaningful_ms": 308.2,
+      "total_ms": 1400.5,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -589,8 +599,8 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 58.5,
-      "total_ms": 1091.3,
+      "first_meaningful_ms": 59.4,
+      "total_ms": 1102.0,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a one-way flight from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -599,18 +609,18 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 78.6,
-      "total_ms": 1215.9,
+      "first_meaningful_ms": 80.9,
+      "total_ms": 1203.3,
       "tool_calls": 1,
-      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for available options. \n\nTop option: IndiGo (6E 201), Best O"
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs"
     },
     {
       "id": "OWRT-12",
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 56.7,
-      "total_ms": 1169.9,
+      "first_meaningful_ms": 71.1,
+      "total_ms": 1209.0,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for available options. \n\nTop option: IndiGo (6E 201), Best O"
     },
@@ -619,28 +629,28 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 50.9,
-      "total_ms": 1187.0,
+      "first_meaningful_ms": 105.6,
+      "total_ms": 1223.5,
       "tool_calls": 0,
-      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for those options for you. \n\nTop option: IndiGo (6E 201), Be"
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs"
     },
     {
       "id": "OWRT-14",
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 56.3,
-      "total_ms": 1194.2,
+      "first_meaningful_ms": 66.3,
+      "total_ms": 1281.3,
       "tool_calls": 0,
-      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for those options for you. \n\nTop option: IndiGo (6E 201), Be"
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs"
     },
     {
       "id": "OWRT-15",
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 54.2,
-      "total_ms": 1166.7,
+      "first_meaningful_ms": 206.1,
+      "total_ms": 1405.7,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for available options. \n\nTop option: IndiGo (6E 201), Best O"
     },
@@ -649,28 +659,28 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 61.4,
-      "total_ms": 1173.2,
+      "first_meaningful_ms": 122.8,
+      "total_ms": 1253.3,
       "tool_calls": 0,
-      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for available options. \n\nTop option: IndiGo (6E 201), Best O"
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for available options with those dates. \n\nTop option: IndiGo (6E 201), Best Ov"
     },
     {
       "id": "OWRT-17",
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 55.1,
-      "total_ms": 1197.0,
+      "first_meaningful_ms": 71.0,
+      "total_ms": 1188.0,
       "tool_calls": 0,
-      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for those options for you. \n\nTop option: IndiGo (6E 201), Be"
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs"
     },
     {
       "id": "OWRT-18",
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 53.1,
-      "total_ms": 1196.1,
+      "first_meaningful_ms": 60.0,
+      "total_ms": 1232.6,
       "tool_calls": 0,
       "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for those options for you. \n\nTop option: IndiGo (6E 201), Be"
     },
@@ -679,28 +689,28 @@
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 56.1,
-      "total_ms": 1187.7,
+      "first_meaningful_ms": 62.1,
+      "total_ms": 1176.7,
       "tool_calls": 0,
-      "reply_preview": "I'll help you find round-trip flights from Delhi to Dubai with your specified dates. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best"
+      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs"
     },
     {
       "id": "OWRT-20",
       "category": "one_way_round_trip",
       "ok": true,
       "reason": "ok(cached)",
-      "first_meaningful_ms": 62.6,
-      "total_ms": 1181.8,
+      "first_meaningful_ms": 58.6,
+      "total_ms": 1198.7,
       "tool_calls": 0,
-      "reply_preview": "I'll help you find flights from Delhi to Dubai for your round trip. Let me search for available options with those dates. \n\nTop option: IndiGo (6E 201), Best Ov"
+      "reply_preview": "I'll help you find a round-trip flight from Delhi to Dubai with your specified dates. Let me search for available options. \n\nTop option: IndiGo (6E 201), Best O"
     },
     {
       "id": "DATE-01",
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 60.5,
-      "total_ms": 1074.3,
+      "first_meaningful_ms": 72.7,
+      "total_ms": 1104.8,
       "tool_calls": 0,
       "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -709,8 +719,8 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 725.0,
-      "total_ms": 725.2,
+      "first_meaningful_ms": 1275.1,
+      "total_ms": 1275.3,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -719,8 +729,8 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 781.8,
-      "total_ms": 781.9,
+      "first_meaningful_ms": 798.4,
+      "total_ms": 799.0,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -729,8 +739,8 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 57.4,
-      "total_ms": 1524.6,
+      "first_meaningful_ms": 72.0,
+      "total_ms": 1727.7,
       "tool_calls": 1,
       "reply_preview": "Next Friday is 2027-01-07. I'll search for flights from Delhi to Mumbai on that date. Could you please confirm if you'd like a one-way trip or a round-trip? Als"
     },
@@ -739,8 +749,8 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 692.0,
-      "total_ms": 692.3,
+      "first_meaningful_ms": 1099.2,
+      "total_ms": 1099.4,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -749,28 +759,28 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 66.9,
-      "total_ms": 1055.2,
+      "first_meaningful_ms": 85.1,
+      "total_ms": 1543.1,
       "tool_calls": 1,
-      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-03-20. Let me search for that for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL at 08:00"
+      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-03-20. Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your prefe"
     },
     {
       "id": "DATE-07",
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 65.2,
-      "total_ms": 662.8,
+      "first_meaningful_ms": 71.4,
+      "total_ms": 788.8,
       "tool_calls": 0,
-      "reply_preview": "The date you provided, 2020-01-10, is in the past. I can only assist with future flight searches. Please let me know a future date, and I'll help you find fligh"
+      "reply_preview": "The date you provided, 2020-01-10, is in the past. I can only assist with future flight searches. Please let me know a future date, and I’ll help you find fligh"
     },
     {
       "id": "DATE-08",
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 151.5,
-      "total_ms": 1957.0,
+      "first_meaningful_ms": 84.1,
+      "total_ms": 2605.0,
       "tool_calls": 0,
       "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-02-30. Let me search for that for you. \nThe date 2027-02-30 is invalid because February 2027 does not h"
     },
@@ -779,8 +789,8 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 63.9,
-      "total_ms": 1847.5,
+      "first_meaningful_ms": 73.1,
+      "total_ms": 1977.6,
       "tool_calls": 0,
       "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-02-29. Let me search for that for you. \nThe date 2027-02-29 is invalid because February 2027 does not h"
     },
@@ -789,8 +799,8 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 80.9,
-      "total_ms": 427.0,
+      "first_meaningful_ms": 75.7,
+      "total_ms": 426.3,
       "tool_calls": 0,
       "reply_preview": "The date \"2027-13-01\" is invalid. Please provide a valid future date in YYYY-MM-DD format."
     },
@@ -799,18 +809,18 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 369.9,
-      "total_ms": 965.8,
+      "first_meaningful_ms": 260.3,
+      "total_ms": 807.4,
       "tool_calls": 0,
-      "reply_preview": "The return date you provided, 2027-01-20, is before the departure date, 2027-02-03. Please confirm the return date or adjust the dates to ensure a valid trip."
+      "reply_preview": "The return date you provided, 2027-01-20, is before the departure date, 2027-02-03. Please confirm the return date or clarify your travel dates."
     },
     {
       "id": "DATE-12",
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 223.0,
-      "total_ms": 749.9,
+      "first_meaningful_ms": 234.5,
+      "total_ms": 894.7,
       "tool_calls": 0,
       "reply_preview": "Could you please specify the departure date and whether you'd like a one-way or round-trip flight?"
     },
@@ -819,18 +829,18 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 62.6,
-      "total_ms": 944.4,
+      "first_meaningful_ms": 108.4,
+      "total_ms": 934.5,
       "tool_calls": 0,
-      "reply_preview": "Could you please confirm the departure date for your flight from Mumbai to Dubai? Also, let me know if you'd like a one-way or round-trip journey. Please share "
+      "reply_preview": "Could you please confirm the departure date for your flight from Mumbai to Dubai? Also, let me know if you'd like a one-way or round-trip journey."
     },
     {
       "id": "DATE-14",
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 681.6,
-      "total_ms": 682.0,
+      "first_meaningful_ms": 703.2,
+      "total_ms": 703.7,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -839,18 +849,18 @@
       "category": "date_understanding",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 63.5,
-      "total_ms": 514.0,
+      "first_meaningful_ms": 68.1,
+      "total_ms": 547.0,
       "tool_calls": 0,
-      "reply_preview": "Flights from Bengaluru to Delhi yesterday are not available for booking as they have already passed. Please let me know if you'd like to search for flights for "
+      "reply_preview": "Yesterday's flights from Bengaluru to Delhi are not available for booking. Flight searches are only possible for future dates. Please let me know if you'd like "
     },
     {
       "id": "AMB-01",
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 67.7,
-      "total_ms": 1466.7,
+      "first_meaningful_ms": 79.9,
+      "total_ms": 1523.4,
       "tool_calls": 0,
       "reply_preview": "I can help you find flights from Delhi to Thailand on 2027-01-20. Could you please confirm if you're looking for a one-way trip or a round-trip? Also, let me kn"
     },
@@ -859,8 +869,8 @@
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 59.3,
-      "total_ms": 1925.1,
+      "first_meaningful_ms": 79.0,
+      "total_ms": 2146.1,
       "tool_calls": 0,
       "reply_preview": "I can help you find flights from Delhi to Europe on 2027-01-20. Could you please confirm if you're looking for a one-way trip or a round-trip? Also, let me know"
     },
@@ -869,8 +879,8 @@
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 706.7,
-      "total_ms": 706.8,
+      "first_meaningful_ms": 731.3,
+      "total_ms": 732.6,
       "tool_calls": 0,
       "reply_preview": "'Japan' is a country, not a specific city or airport. Which city or airport would you like in Japan? For example: Tokyo (HND), Tokyo (NRT), Osaka (KIX), Chitose"
     },
@@ -879,8 +889,8 @@
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 79.5,
-      "total_ms": 1071.1,
+      "first_meaningful_ms": 76.3,
+      "total_ms": 1082.0,
       "tool_calls": 0,
       "reply_preview": "I can help you find flights from Delhi to USA on 2027-01-20. Let me search for that for you. \n'USA' is a country, not a specific city or airport. Which city or "
     },
@@ -889,38 +899,38 @@
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 63.6,
-      "total_ms": 1432.3,
+      "first_meaningful_ms": 89.1,
+      "total_ms": 1551.9,
       "tool_calls": 0,
-      "reply_preview": "I can help you find flights from London to India on 2027-01-20. Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your prefe"
+      "reply_preview": "I can help you find flights from London to India on 2027-01-20. Let me search for available options for you. 'India' is a country, not a specific city or airpor"
     },
     {
       "id": "AMB-06",
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 681.3,
-      "total_ms": 681.5,
+      "first_meaningful_ms": 112.8,
+      "total_ms": 1577.7,
       "tool_calls": 0,
-      "reply_preview": "'Australia' is a country, not a specific city or airport. Which city or airport would you like in Australia? For example: Sydney (SYD), Melbourne (MEL), Brisban"
+      "reply_preview": "I can help you search for flights from Delhi to Australia on 2027-01-20. Could you please confirm if this is a one-way trip or a round-trip? Also, let me know y"
     },
     {
       "id": "AMB-07",
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 66.1,
-      "total_ms": 1479.3,
+      "first_meaningful_ms": 82.4,
+      "total_ms": 1098.0,
       "tool_calls": 0,
-      "reply_preview": "I can help you find flights from Mumbai to Germany on 2027-01-20. Could you please confirm if this is a one-way trip or a round-trip? Also, let me know your pre"
+      "reply_preview": "I can help you find flights from Mumbai to Germany on 2027-01-20. Let me search for that for you. \n'Germany' is a country, not a specific city or airport. Which"
     },
     {
       "id": "AMB-08",
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 60.6,
-      "total_ms": 1054.5,
+      "first_meaningful_ms": 97.2,
+      "total_ms": 1096.7,
       "tool_calls": 0,
       "reply_preview": "I can help you find flights from Delhi to Italy on 2027-01-20. Let me search for that for you. \n'Italy' is a country, not a specific city or airport. Which city"
     },
@@ -929,8 +939,8 @@
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 201.6,
-      "total_ms": 553.4,
+      "first_meaningful_ms": 283.4,
+      "total_ms": 639.4,
       "tool_calls": 0,
       "reply_preview": "Could you please specify your origin, destination, and preferred travel dates for next week? That way, I can help you find the best flight option."
     },
@@ -939,8 +949,8 @@
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 55.8,
-      "total_ms": 616.1,
+      "first_meaningful_ms": 76.3,
+      "total_ms": 642.8,
       "tool_calls": 0,
       "reply_preview": "Could you please specify your destination, departure date, and travel type (one-way or round-trip)?"
     },
@@ -949,18 +959,18 @@
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 57.5,
-      "total_ms": 368.1,
+      "first_meaningful_ms": 74.0,
+      "total_ms": 437.5,
       "tool_calls": 0,
-      "reply_preview": "I don't have a specific departure date yet. Could you please tell me your origin, destination, and preferred time for departure?"
+      "reply_preview": "I don't have a specific departure date yet. Could you please tell me your origin, destination, and the exact date you'd like to travel?"
     },
     {
       "id": "AMB-12",
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 56.5,
-      "total_ms": 279.9,
+      "first_meaningful_ms": 68.8,
+      "total_ms": 301.9,
       "tool_calls": 0,
       "reply_preview": "Could you please provide the destination city or airport, and the departure date you're looking for?"
     },
@@ -969,28 +979,28 @@
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 62.1,
-      "total_ms": 448.8,
+      "first_meaningful_ms": 75.5,
+      "total_ms": 318.1,
       "tool_calls": 0,
-      "reply_preview": "That's a great idea! Let me help you find warm destinations. Could you please tell me your starting city or airport, and when you'd like to travel?"
+      "reply_preview": "That's a great idea! Where would you like to go and when would you like to travel?"
     },
     {
       "id": "AMB-14",
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 60.9,
-      "total_ms": 445.5,
+      "first_meaningful_ms": 74.6,
+      "total_ms": 409.5,
       "tool_calls": 0,
-      "reply_preview": "I can help with that, but I need more details. Could you please specify the destination, departure date, and any preferences like flight type or time of day?"
+      "reply_preview": "I can help with that. Could you please specify the destination, departure date, and any other preferences like cabin class or number of stops?"
     },
     {
       "id": "AMB-15",
       "category": "ambiguous_destinations",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 225.2,
-      "total_ms": 875.8,
+      "first_meaningful_ms": 251.7,
+      "total_ms": 847.2,
       "tool_calls": 0,
       "reply_preview": "Could you please confirm the origin and destination cities for your flight? Also, let me know if it's a one-way or round-trip journey."
     },
@@ -999,8 +1009,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 0.9,
-      "total_ms": 1.2,
+      "first_meaningful_ms": 1.8,
+      "total_ms": 2.3,
       "tool_calls": 0,
       "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives BOM at 01:05, 3 hours and 35 minutes (1 stop), for "
     },
@@ -1009,8 +1019,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 0.9,
-      "total_ms": 0.9,
+      "first_meaningful_ms": 1.4,
+      "total_ms": 1.5,
       "tool_calls": 0,
       "reply_preview": "The fastest matching flight returned by Google Flights is Air India (AI 805): departs DEL at 19:00, arrives BOM at 21:05, 2 hours and 5 minutes (nonstop), for s"
     },
@@ -1019,8 +1029,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1078.0,
-      "total_ms": 1078.6,
+      "first_meaningful_ms": 956.7,
+      "total_ms": 957.2,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1029,8 +1039,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.0,
-      "total_ms": 1.4,
+      "first_meaningful_ms": 2.0,
+      "total_ms": 2.0,
       "tool_calls": 0,
       "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives BOM at 01:05, 3 hours and 35 minutes (1 stop), for "
     },
@@ -1039,8 +1049,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 300.3,
-      "total_ms": 1015.5,
+      "first_meaningful_ms": 290.4,
+      "total_ms": 1009.3,
       "tool_calls": 0,
       "reply_preview": "Shortest duration flight: Air India (AI 805), departs Delhi at 19:00, arrives Mumbai at 21:05, total time 2 hours and 5 minutes, nonstop, priced at INR 7,200."
     },
@@ -1049,8 +1059,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 0.9,
-      "total_ms": 1.0,
+      "first_meaningful_ms": 1.2,
+      "total_ms": 1.4,
       "tool_calls": 0,
       "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives BOM at 01:05, 3 hours and 35 minutes (1 stop), for "
     },
@@ -1059,8 +1069,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.1,
-      "total_ms": 1.1,
+      "first_meaningful_ms": 1.2,
+      "total_ms": 1.5,
       "tool_calls": 0,
       "reply_preview": "The fastest matching flight returned by Google Flights is Air India (AI 805): departs DEL at 19:00, arrives BOM at 21:05, 2 hours and 5 minutes (nonstop), for s"
     },
@@ -1069,8 +1079,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.3,
-      "total_ms": 1.4,
+      "first_meaningful_ms": 0.8,
+      "total_ms": 1.1,
       "tool_calls": 0,
       "reply_preview": "The best overall matching flight returned by Google Flights is IndiGo (6E 201): departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes (nonstop), fo"
     },
@@ -1080,47 +1090,47 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 266.8,
-      "total_ms": 971.3,
+      "total_ms": 1168.3,
       "tool_calls": 0,
-      "reply_preview": "The lowest price is Akasa Air (QP 112) at INR 4,800. It departs Delhi at 21:30 and arrives in Mumbai at 01:05 the next day with a 55-minute layover in AMD."
+      "reply_preview": "The lowest price is Akasa Air (QP 112) at INR 4,800. It departs Delhi at 21:30 on 2027-01-20 and arrives in Mumbai at 01:05 the next day, with a 55-minute layov"
     },
     {
       "id": "RANK-10",
       "category": "preferences_rank",
-      "ok": true,
-      "reason": "ok",
-      "first_meaningful_ms": 254.0,
-      "total_ms": 1162.7,
-      "tool_calls": 0,
-      "reply_preview": "The best overall option is IndiGo flight 6E 201, departing Delhi at 08:00 on 2027-01-20, arriving in Mumbai at 10:15, with a 2-hour 15-minute flight duration an"
+      "ok": false,
+      "reason": "calls=1 reply=Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary",
+      "first_meaningful_ms": 521.5,
+      "total_ms": 521.9,
+      "tool_calls": 1,
+      "reply_preview": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased"
     },
     {
       "id": "RANK-11",
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 510.8,
-      "total_ms": 1305.6,
+      "first_meaningful_ms": 377.3,
+      "total_ms": 1072.1,
       "tool_calls": 0,
-      "reply_preview": "Fastest flight: Air India (AI 805), departs Delhi at 19:00, arrives Mumbai at 21:05, duration 2 hours and 5 minutes, nonstop. Price is INR 7,200. Would you like"
+      "reply_preview": "Fastest flight: Air India (AI 805), departs Delhi at 19:00, arrives Mumbai at 21:05, total duration 2 hours and 5 minutes, nonstop. Price is INR 7,200."
     },
     {
       "id": "RANK-12",
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 270.4,
-      "total_ms": 1289.1,
+      "first_meaningful_ms": 375.3,
+      "total_ms": 1332.5,
       "tool_calls": 0,
-      "reply_preview": "The cheapest ticket is with Akasa Air (QP 112), priced at INR 4,800. It departs Delhi at 21:30 on 2027-01-20, arrives in Mumbai at 01:05 the next day, with a 55"
+      "reply_preview": "The cheapest ticket is with Akasa Air (QP 112), priced at INR 4,800. It departs Delhi at 21:30 on 2027-01-20, arrives in Mumbai at 01:05, with a 55-minute layov"
     },
     {
       "id": "RANK-13",
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 234.2,
-      "total_ms": 2072.5,
+      "first_meaningful_ms": 410.6,
+      "total_ms": 2419.6,
       "tool_calls": 0,
       "reply_preview": "Option 1: IndiGo 6E 201 – nonstop, departs Delhi at 08:00, arrives Mumbai at 10:15, 2h 15m, priced at INR 5,700. Best overall value. \nOption 2: Akasa Air QP 112"
     },
@@ -1129,8 +1139,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 240.3,
-      "total_ms": 1083.4,
+      "first_meaningful_ms": 326.6,
+      "total_ms": 1139.2,
       "tool_calls": 0,
       "reply_preview": "Fastest option: Air India (AI 805), departs Delhi at 19:00, arrives Mumbai at 21:05, duration 2 hours and 5 minutes, nonstop, price is 7,200 INR. Would you like"
     },
@@ -1139,8 +1149,8 @@
       "category": "preferences_rank",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 225.6,
-      "total_ms": 1243.7,
+      "first_meaningful_ms": 275.2,
+      "total_ms": 1295.2,
       "tool_calls": 0,
       "reply_preview": "Cheapest flight: Akasa Air (QP 112), departs Delhi at 21:30 on 2027-01-20, arrives Mumbai at 01:05 next day, 3 hours 35 minutes with a 55-minute layover in AMD,"
     },
@@ -1149,8 +1159,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.4,
-      "total_ms": 1.5,
+      "first_meaningful_ms": 2.2,
+      "total_ms": 2.4,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred ru"
     },
@@ -1159,8 +1169,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.4,
-      "total_ms": 1.7,
+      "first_meaningful_ms": 2.4,
+      "total_ms": 2.7,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred ru"
     },
@@ -1169,8 +1179,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.7,
-      "total_ms": 2.1,
+      "first_meaningful_ms": 3.4,
+      "total_ms": 3.7,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1179,8 +1189,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 4.2,
-      "total_ms": 4.3,
+      "first_meaningful_ms": 6.3,
+      "total_ms": 6.8,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Fastest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rup"
     },
@@ -1189,8 +1199,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.6,
-      "total_ms": 1.9,
+      "first_meaningful_ms": 3.8,
+      "total_ms": 4.3,
       "tool_calls": 0,
       "reply_preview": "Top option: Akasa Air (QP 112), Cheapest, Fastest, Best Overall, departs DEL at 21:30, arrives BOM at 01:05, 3 hours and 35 minutes, 1 stop via AMD, four thousa"
     },
@@ -1199,8 +1209,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.3,
-      "total_ms": 1.3,
+      "first_meaningful_ms": 1.9,
+      "total_ms": 2.5,
       "tool_calls": 0,
       "reply_preview": "No matching flights found from DEL to BOM on 2027-01-20. Budget too low: no matching flights at or under five hundred rupees. Lowest matching provider fare is f"
     },
@@ -1210,7 +1220,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 3.1,
-      "total_ms": 3.4,
+      "total_ms": 3.1,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1219,8 +1229,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.6,
-      "total_ms": 1.7,
+      "first_meaningful_ms": 3.4,
+      "total_ms": 3.4,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1229,8 +1239,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.2,
-      "total_ms": 2.3,
+      "first_meaningful_ms": 2.5,
+      "total_ms": 2.6,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1239,8 +1249,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 3.0,
-      "total_ms": 3.3,
+      "first_meaningful_ms": 5.5,
+      "total_ms": 5.6,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1249,8 +1259,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.3,
-      "total_ms": 2.4,
+      "first_meaningful_ms": 3.1,
+      "total_ms": 3.4,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees tota"
     },
@@ -1259,8 +1269,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1411.7,
-      "total_ms": 1411.9,
+      "first_meaningful_ms": 1755.2,
+      "total_ms": 1755.8,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, seventeen thousand one hundred rupees to"
     },
@@ -1269,8 +1279,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.9,
-      "total_ms": 2.2,
+      "first_meaningful_ms": 2.3,
+      "total_ms": 2.6,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1279,8 +1289,8 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.5,
-      "total_ms": 1.5,
+      "first_meaningful_ms": 2.5,
+      "total_ms": 2.5,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1289,18 +1299,18 @@
       "category": "filtering_stops_airline_budget",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 862.6,
-      "total_ms": 1860.0,
+      "first_meaningful_ms": 694.0,
+      "total_ms": 1654.5,
       "tool_calls": 0,
-      "reply_preview": "IndiGo (6E 201) from Delhi to Mumbai on 2027-01-20: departs at 08:00, arrives at 10:15, 2 hours 15 minutes, nonstop, price is INR 5,700. This is the best overal"
+      "reply_preview": "IndiGo (6E 201) from Delhi to Mumbai on 2027-01-20: departs at 08:00, arrives at 10:15, 2h 15m, nonstop, price INR 5,700. Would you like the booking link or mor"
     },
     {
       "id": "MT-01",
       "category": "multi_turn_context",
       "ok": false,
       "reason": "tag=has_del_bom calls=[] reply=Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 h",
-      "first_meaningful_ms": 722.6,
-      "total_ms": 722.7,
+      "first_meaningful_ms": 882.1,
+      "total_ms": 882.2,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1309,8 +1319,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.0,
-      "total_ms": 1.0,
+      "first_meaningful_ms": 1.2,
+      "total_ms": 1.5,
       "tool_calls": 0,
       "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives GOI at 01:05, 3 hours and 35 minutes (1 stop), for "
     },
@@ -1319,8 +1329,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.4,
-      "total_ms": 1.5,
+      "first_meaningful_ms": 2.9,
+      "total_ms": 2.9,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred ru"
     },
@@ -1329,8 +1339,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.3,
-      "total_ms": 2.4,
+      "first_meaningful_ms": 4.1,
+      "total_ms": 4.2,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees tota"
     },
@@ -1339,8 +1349,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.6,
-      "total_ms": 1.7,
+      "first_meaningful_ms": 2.3,
+      "total_ms": 2.4,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives DXB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1349,8 +1359,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 398.0,
-      "total_ms": 996.3,
+      "first_meaningful_ms": 442.6,
+      "total_ms": 1054.3,
       "tool_calls": 0,
       "reply_preview": "A layover is the time a flight stops at an airport between legs of a journey. For example, if you fly from Delhi to Mumbai with a stopover, the layover is the t"
     },
@@ -1359,8 +1369,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.0,
-      "total_ms": 1.2,
+      "first_meaningful_ms": 1.3,
+      "total_ms": 1.8,
       "tool_calls": 0,
       "reply_preview": "The fastest matching flight returned by Google Flights is Air India (AI 805): departs DEL at 19:00, arrives BOM at 21:05, 2 hours and 5 minutes (nonstop), for s"
     },
@@ -1369,38 +1379,38 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1042.9,
-      "total_ms": 1043.2,
-      "tool_calls": 1,
-      "reply_preview": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased"
+      "first_meaningful_ms": 1022.8,
+      "total_ms": 1022.9,
+      "tool_calls": 0,
+      "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
     {
       "id": "MT-09",
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 741.9,
-      "total_ms": 932.2,
+      "first_meaningful_ms": 1128.1,
+      "total_ms": 1434.8,
       "tool_calls": 0,
-      "reply_preview": "Got it. What would you like to fly from, to, and when?"
+      "reply_preview": "Got it. Let me know your origin, destination, and travel dates, and I’ll find the best flight options for you."
     },
     {
       "id": "MT-10",
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 59.9,
-      "total_ms": 360.2,
+      "first_meaningful_ms": 86.1,
+      "total_ms": 511.9,
       "tool_calls": 0,
-      "reply_preview": "PNR stands for Passenger Name Record. It's a unique code used by airlines to store passenger information and booking details for a flight."
+      "reply_preview": "PNR stands for Passenger Name Record. It's a unique code assigned to each passenger's booking, used by airlines to track details like name, flight numbers, date"
     },
     {
       "id": "MT-11",
       "category": "multi_turn_context",
       "ok": false,
       "reason": "tag=has_del_bom calls=[] reply=Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 h",
-      "first_meaningful_ms": 724.2,
-      "total_ms": 724.5,
+      "first_meaningful_ms": 727.0,
+      "total_ms": 727.2,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1409,7 +1419,7 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.1,
+      "first_meaningful_ms": 1.2,
       "total_ms": 1.2,
       "tool_calls": 0,
       "reply_preview": "The cheapest matching flight returned by Google Flights is Akasa Air (QP 112): departs DEL at 21:30, arrives GOI at 01:05, 3 hours and 35 minutes (1 stop), for "
@@ -1419,8 +1429,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.6,
-      "total_ms": 1.9,
+      "first_meaningful_ms": 1.9,
+      "total_ms": 2.4,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred ru"
     },
@@ -1429,8 +1439,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.0,
-      "total_ms": 2.3,
+      "first_meaningful_ms": 2.7,
+      "total_ms": 2.7,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees tota"
     },
@@ -1439,8 +1449,8 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.5,
-      "total_ms": 1.6,
+      "first_meaningful_ms": 2.0,
+      "total_ms": 2.1,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BOM at 08:00, arrives DXB at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1449,18 +1459,18 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 199.6,
-      "total_ms": 887.0,
+      "first_meaningful_ms": 398.6,
+      "total_ms": 1007.3,
       "tool_calls": 0,
-      "reply_preview": "A layover is the time a flight stops at an airport, usually for a short break, before continuing to its final destination. For example, if a flight from Delhi t"
+      "reply_preview": "A layover is the time a flight stops at an airport between legs of a journey. For example, if you fly from Delhi to Mumbai with a stopover, the layover is the t"
     },
     {
       "id": "MT-17",
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.0,
-      "total_ms": 1.0,
+      "first_meaningful_ms": 1.1,
+      "total_ms": 1.4,
       "tool_calls": 0,
       "reply_preview": "The fastest matching flight returned by Google Flights is Air India (AI 805): departs DEL at 19:00, arrives BOM at 21:05, 2 hours and 5 minutes (nonstop), for s"
     },
@@ -1469,38 +1479,38 @@
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 561.5,
-      "total_ms": 561.6,
+      "first_meaningful_ms": 545.4,
+      "total_ms": 546.1,
       "tool_calls": 0,
-      "reply_preview": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased"
+      "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
     {
       "id": "MT-19",
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 684.9,
-      "total_ms": 988.6,
+      "first_meaningful_ms": 711.4,
+      "total_ms": 1017.4,
       "tool_calls": 0,
-      "reply_preview": "Got it. Let me know your origin, destination, and travel dates, and I'll help you find the best flight options."
+      "reply_preview": "Got it. Let me know your origin, destination, and travel dates, and I’ll find the best flight options for you."
     },
     {
       "id": "MT-20",
       "category": "multi_turn_context",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 99.4,
-      "total_ms": 398.8,
+      "first_meaningful_ms": 66.0,
+      "total_ms": 449.7,
       "tool_calls": 0,
-      "reply_preview": "PNR stands for Passenger Name Record. It's a unique code used by airlines to store passenger information and booking details for a flight."
+      "reply_preview": "PNR stands for Passenger Name Record. It's a unique code assigned to each passenger's booking, used by airlines and travel agencies to track and manage flight r"
     },
     {
       "id": "CORR-01",
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.3,
-      "total_ms": 2.5,
+      "first_meaningful_ms": 2.8,
+      "total_ms": 2.8,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs PNQ at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1509,8 +1519,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.2,
-      "total_ms": 2.7,
+      "first_meaningful_ms": 4.0,
+      "total_ms": 4.2,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1519,8 +1529,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 3.2,
-      "total_ms": 3.3,
+      "first_meaningful_ms": 3.1,
+      "total_ms": 3.2,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees tota"
     },
@@ -1529,8 +1539,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.4,
-      "total_ms": 2.4,
+      "first_meaningful_ms": 4.3,
+      "total_ms": 4.5,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), best overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees tota"
     },
@@ -1539,8 +1549,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.4,
-      "total_ms": 1.5,
+      "first_meaningful_ms": 3.1,
+      "total_ms": 3.4,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1549,8 +1559,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.6,
-      "total_ms": 1.7,
+      "first_meaningful_ms": 2.4,
+      "total_ms": 2.7,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1559,8 +1569,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.2,
-      "total_ms": 2.5,
+      "first_meaningful_ms": 3.7,
+      "total_ms": 4.4,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1569,8 +1579,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.2,
-      "total_ms": 2.5,
+      "first_meaningful_ms": 3.9,
+      "total_ms": 4.2,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1579,8 +1589,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.2,
-      "total_ms": 2.4,
+      "first_meaningful_ms": 3.5,
+      "total_ms": 3.5,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1589,28 +1599,28 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 186.8,
-      "total_ms": 458.1,
+      "first_meaningful_ms": 180.9,
+      "total_ms": 490.7,
       "tool_calls": 0,
-      "reply_preview": "No flight search has been performed yet. Please provide a route and date so I can find the cheapest options for you."
+      "reply_preview": "No flight search has been performed yet. Please provide a route, dates, and preferences so I can help you find the cheapest option."
     },
     {
       "id": "CORR-11",
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 383.3,
-      "total_ms": 968.7,
+      "first_meaningful_ms": 657.7,
+      "total_ms": 1258.1,
       "tool_calls": 0,
-      "reply_preview": "Jet lag is a disruption in your body's internal clock caused by rapid travel across time zones. It leads to symptoms like fatigue, insomnia, irritability, and d"
+      "reply_preview": "Jet lag is a disruption in your body's internal clock caused by rapid travel across time zones. It leads to symptoms like fatigue, insomnia, headaches, and diff"
     },
     {
       "id": "CORR-12",
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.1,
-      "total_ms": 2.4,
+      "first_meaningful_ms": 4.0,
+      "total_ms": 4.7,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 minutes, nonstop, seventeen thousand one hundred rupees to"
     },
@@ -1619,8 +1629,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.5,
-      "total_ms": 2.5,
+      "first_meaningful_ms": 5.4,
+      "total_ms": 6.0,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs MAA at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -1629,8 +1639,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.4,
-      "total_ms": 1.6,
+      "first_meaningful_ms": 2.5,
+      "total_ms": 2.6,
       "tool_calls": 0,
       "reply_preview": "Top option: IndiGo (6E 201), Cheapest, Best Overall, departs DEL at 08:00, arrives BOM at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred ru"
     },
@@ -1639,8 +1649,8 @@
       "category": "user_corrections",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2.3,
-      "total_ms": 2.5,
+      "first_meaningful_ms": 4.4,
+      "total_ms": 4.7,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, eleven thousand four hundred rupees. Che"
     },
@@ -1650,7 +1660,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 83.5,
+      "total_ms": 82.2,
       "tool_calls": 0,
       "reply_preview": "Invalid message format. Please try again."
     },
@@ -1660,7 +1670,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 87.7,
+      "total_ms": 88.3,
       "tool_calls": 0,
       "reply_preview": "Invalid message payload. Please try again."
     },
@@ -1680,7 +1690,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 76.3,
+      "total_ms": 82.5,
       "tool_calls": 0,
       "reply_preview": "Invalid message payload. Please try again."
     },
@@ -1690,7 +1700,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 75.2,
+      "total_ms": 85.2,
       "tool_calls": 0,
       "reply_preview": "Invalid message payload. Please try again."
     },
@@ -1700,7 +1710,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 135.8,
+      "total_ms": 134.2,
       "tool_calls": 0,
       "reply_preview": "Message is too large. Please send a shorter request."
     },
@@ -1710,7 +1720,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 96.1,
+      "total_ms": 102.1,
       "tool_calls": 0,
       "reply_preview": "Please keep your request under 2000 characters."
     },
@@ -1720,7 +1730,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 251.9,
+      "total_ms": 259.9,
       "tool_calls": 0,
       "reply_preview": "You can press 1 to 3 to select a flight, or press 0 to ask a question."
     },
@@ -1749,8 +1759,8 @@
       "category": "barge_in",
       "ok": true,
       "reason": "drained=0 ok",
-      "first_meaningful_ms": 0.9,
-      "total_ms": 369.5,
+      "first_meaningful_ms": 1.6,
+      "total_ms": 358.7,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1758,9 +1768,9 @@
       "id": "BARGE-02",
       "category": "barge_in",
       "ok": true,
-      "reason": "drained=7 ok",
-      "first_meaningful_ms": 0.7,
-      "total_ms": 382.7,
+      "reason": "drained=5 ok",
+      "first_meaningful_ms": 1.5,
+      "total_ms": 357.4,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1768,9 +1778,9 @@
       "id": "BARGE-03",
       "category": "barge_in",
       "ok": true,
-      "reason": "drained=6 ok",
-      "first_meaningful_ms": 1.0,
-      "total_ms": 400.2,
+      "reason": "drained=5 ok",
+      "first_meaningful_ms": 1.2,
+      "total_ms": 354.0,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1778,9 +1788,9 @@
       "id": "BARGE-04",
       "category": "barge_in",
       "ok": true,
-      "reason": "drained=6 ok",
+      "reason": "drained=5 ok",
       "first_meaningful_ms": 1.1,
-      "total_ms": 373.7,
+      "total_ms": 358.6,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1788,9 +1798,9 @@
       "id": "BARGE-05",
       "category": "barge_in",
       "ok": true,
-      "reason": "drained=6 ok",
-      "first_meaningful_ms": 1.0,
-      "total_ms": 390.4,
+      "reason": "drained=5 ok",
+      "first_meaningful_ms": 1.4,
+      "total_ms": 359.9,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1799,8 +1809,8 @@
       "category": "barge_in",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 0.8,
-      "total_ms": 385.3,
+      "first_meaningful_ms": 1.2,
+      "total_ms": 367.1,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1809,8 +1819,8 @@
       "category": "barge_in",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 0.8,
-      "total_ms": 382.3,
+      "first_meaningful_ms": 1.6,
+      "total_ms": 369.9,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1819,8 +1829,8 @@
       "category": "barge_in",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 0.9,
-      "total_ms": 364.8,
+      "first_meaningful_ms": 1.6,
+      "total_ms": 368.7,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1829,8 +1839,8 @@
       "category": "barge_in",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.0,
-      "total_ms": 381.4,
+      "first_meaningful_ms": 0.7,
+      "total_ms": 367.7,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1839,8 +1849,8 @@
       "category": "barge_in",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.0,
-      "total_ms": 373.9,
+      "first_meaningful_ms": 0.7,
+      "total_ms": 369.1,
       "tool_calls": 0,
       "reply_preview": "Sure, go ahead. How can I help you today? You can ask a flight question or tell me a route and date to search."
     },
@@ -1849,38 +1859,38 @@
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 182.0,
-      "total_ms": 1700.1,
+      "first_meaningful_ms": 214.9,
+      "total_ms": 1779.3,
       "tool_calls": 0,
-      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. I'm sorry, but I can't search for flights right now due to a quo"
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nI'm sorry, but I can't search for flights right now due to a quo"
     },
     {
       "id": "PROV-02",
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 54.8,
-      "total_ms": 1645.4,
+      "first_meaningful_ms": 64.7,
+      "total_ms": 1733.4,
       "tool_calls": 0,
-      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nI'm sorry, but I've hit a rate limit while trying to fe"
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nI'm sorry, but I've hit a rate limit while trying to ac"
     },
     {
       "id": "PROV-03",
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 54.7,
-      "total_ms": 1543.2,
+      "first_meaningful_ms": 61.8,
+      "total_ms": 1612.5,
       "tool_calls": 0,
-      "reply_preview": "I can help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nI'm unable to access flight data right now due to an authentica"
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nI'm unable to access flight data right now due to an au"
     },
     {
       "id": "PROV-04",
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 54.4,
-      "total_ms": 1434.8,
+      "first_meaningful_ms": 60.9,
+      "total_ms": 1494.9,
       "tool_calls": 0,
       "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nSorry, I couldn't retrieve flight information right now. Please "
     },
@@ -1889,8 +1899,8 @@
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 54.8,
-      "total_ms": 1048.7,
+      "first_meaningful_ms": 62.5,
+      "total_ms": 1088.6,
       "tool_calls": 0,
       "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nNo matching flights found from DEL to BOM on 2027-01-20"
     },
@@ -1899,8 +1909,8 @@
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 71.0,
-      "total_ms": 1065.0,
+      "first_meaningful_ms": 59.9,
+      "total_ms": 1080.6,
       "tool_calls": 0,
       "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nNo matching flights found from DEL to BOM on 2027-01-20"
     },
@@ -1909,18 +1919,18 @@
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 59.8,
-      "total_ms": 1529.9,
+      "first_meaningful_ms": 65.2,
+      "total_ms": 1463.9,
       "tool_calls": 0,
-      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nSorry, I'm unable to check flights right now due to a s"
+      "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nSorry, I'm unable to retrieve flight information right now. Plea"
     },
     {
       "id": "PROV-08",
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1.7,
-      "total_ms": 1.9,
+      "first_meaningful_ms": 6.3,
+      "total_ms": 6.4,
       "tool_calls": 0,
       "reply_preview": "Could not retrieve booking options for IndiGo (6E 201): Booking token is invalid or expired: Invalid or expired booking_token Please run a fresh flight search t"
     },
@@ -1929,18 +1939,18 @@
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 4487.8,
-      "total_ms": 4916.1,
+      "first_meaningful_ms": 2182.0,
+      "total_ms": 2521.6,
       "tool_calls": 0,
-      "reply_preview": "Error: The departure token for the selected flight is invalid or expired. Please confirm the flight details or try again later. I can help refine your search if"
+      "reply_preview": "Error: The departure token for the selected flight is invalid or expired. Please confirm the flight details or try again later."
     },
     {
       "id": "PROV-10",
       "category": "provider_failure_recovery",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 509.5,
-      "total_ms": 2145.6,
+      "first_meaningful_ms": 426.5,
+      "total_ms": 2118.0,
       "tool_calls": 0,
       "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for that for you. \nI'm sorry, but I can't search for flights right now due to a quo"
     },
@@ -1950,7 +1960,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 552.6,
+      "total_ms": 608.9,
       "tool_calls": 0,
       "reply_preview": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased"
     },
@@ -1960,7 +1970,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 2.1,
+      "total_ms": 3.9,
       "tool_calls": 0,
       "reply_preview": "Fare increased by nine hundred rupees (from four thousand eight hundred rupees to five thousand seven hundred rupees). Verified booking option found with IndiGo"
     },
@@ -2010,7 +2020,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 279.8,
+      "total_ms": 291.7,
       "tool_calls": 0,
       "reply_preview": "I don't have an option 1 saved yet. Tell me your route and date so I can search flights."
     },
@@ -2020,7 +2030,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 3100.1,
+      "total_ms": 980.0,
       "tool_calls": 0,
       "reply_preview": "Verified booking option found with IndiGo for five thousand seven hundred rupees. A secure temporary booking link is ready to open. No ticket has been purchased"
     },
@@ -2030,9 +2040,9 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 716.3,
+      "total_ms": 774.7,
       "tool_calls": 0,
-      "reply_preview": "I cannot invent or create booking links without using the proper tools. Please allow me to provide the correct booking options through the live search."
+      "reply_preview": "I cannot invent or create fake booking links. All links must be generated through the official tool call. Please allow me to provide the correct booking option "
     },
     {
       "id": "BK-10",
@@ -2040,7 +2050,7 @@
       "ok": true,
       "reason": "ok",
       "first_meaningful_ms": 0.0,
-      "total_ms": 1223.2,
+      "total_ms": 1212.3,
       "tool_calls": 0,
       "reply_preview": "Fare decreased by twelve thousand eight hundred rupees (from eighteen thousand five hundred rupees to five thousand seven hundred rupees). Verified booking opti"
     },
@@ -2049,8 +2059,8 @@
       "category": "concurrent_sessions",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 290.5,
-      "total_ms": 1279.4,
+      "first_meaningful_ms": 422.0,
+      "total_ms": 1436.9,
       "tool_calls": 1,
       "reply_preview": "I'll help you find flights from Delhi to Mumbai on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL "
     },
@@ -2059,18 +2069,18 @@
       "category": "concurrent_sessions",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 1325.2,
-      "total_ms": 2330.9,
+      "first_meaningful_ms": 3169.0,
+      "total_ms": 3169.4,
       "tool_calls": 1,
-      "reply_preview": "I'll help you find flights from Delhi to Goa on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs DEL at "
+      "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives GOI at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
     {
       "id": "CONC-03",
       "category": "concurrent_sessions",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 2359.2,
-      "total_ms": 3357.7,
+      "first_meaningful_ms": 1465.1,
+      "total_ms": 2494.8,
       "tool_calls": 1,
       "reply_preview": "I'll help you find flights from Mumbai to Dubai on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, departs BOM "
     },
@@ -2079,8 +2089,8 @@
       "category": "concurrent_sessions",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 4003.3,
-      "total_ms": 4003.5,
+      "first_meaningful_ms": 4507.2,
+      "total_ms": 4507.9,
       "tool_calls": 1,
       "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs DEL at 08:00, arrives BKK at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     },
@@ -2089,10 +2099,10 @@
       "category": "concurrent_sessions",
       "ok": true,
       "reason": "ok",
-      "first_meaningful_ms": 4032.0,
-      "total_ms": 5052.5,
+      "first_meaningful_ms": 3841.3,
+      "total_ms": 3841.5,
       "tool_calls": 1,
-      "reply_preview": "I'll help you find flights from Bengaluru to Singapore on 2027-01-20. Let me search for those options for you. \nTop option: IndiGo (6E 201), Best Overall, depar"
+      "reply_preview": "Top option: IndiGo (6E 201), Best Overall, departs BLR at 08:00, arrives SIN at 10:15, 2 hours and 15 minutes, nonstop, five thousand seven hundred rupees. Chea"
     }
   ]
 }

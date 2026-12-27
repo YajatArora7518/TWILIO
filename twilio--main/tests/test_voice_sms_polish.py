@@ -80,16 +80,16 @@ def test_currency_pronunciation_5700_and_5701_preserves_offer_price():
     # Speech normalization must convert exact spoken values
     assert "five thousand seven hundred rupees" in normalize_speech_text("INR 5,700").lower()
     assert "five thousand seven hundred rupees" in normalize_speech_text("₹5,700").lower()
-    assert "five thousand seven hundred one rupees" in normalize_speech_text("INR 5,701").lower()
-    assert "five thousand seven hundred one rupees" in normalize_speech_text("₹5,701").lower()
+    assert "five thousand seven hundred and one rupees" in normalize_speech_text("INR 5,701").lower()
+    assert "five thousand seven hundred and one rupees" in normalize_speech_text("₹5,701").lower()
     # Underlying numeric fares remain untouched
     assert res.offers[0].price == 5700.0
     assert res.offers[1].price == 5701.0
 
 
 def test_other_currencies_and_durations_pronunciation():
-    assert "two hundred fifty dollars" in normalize_speech_text("USD 250").lower()
-    assert "one hundred eighty euros" in normalize_speech_text("EUR 180").lower()
+    assert "two hundred and fifty dollars" in normalize_speech_text("USD 250").lower()
+    assert "one hundred and eighty euros" in normalize_speech_text("EUR 180").lower()
     spoken_dur = normalize_speech_text("2h 15m")
     assert "2 hours" in spoken_dur and "15 minutes" in spoken_dur
 
@@ -115,6 +115,23 @@ def test_trip_type_clarify_regex_catches_one_way_vs_round_trip():
     assert _TRIP_TYPE_CLARIFY_RE.search("Is this a one-way trip or a round-trip?")
     assert _TRIP_TYPE_CLARIFY_RE.search("Would you like a round trip or one way?")
     assert not _TRIP_TYPE_CLARIFY_RE.search("What date would you like to travel?")
+
+
+def test_u03_false_refusal_and_book_intent_regexes():
+    from app.llm import _BOOK_TRIP_INTENT_RE, _FALSE_REFUSAL_RE
+
+    assert _BOOK_TRIP_INTENT_RE.search("Book a round trip from Pune to Hyderabad departing 2027-02-05 and returning 2027-02-12")
+    assert _FALSE_REFUSAL_RE.search("I can't assist with flights for dates in the future.")
+    assert _FALSE_REFUSAL_RE.search("I'm unable to book tickets directly for you.")
+    assert not _FALSE_REFUSAL_RE.search("Sure, searching round-trip flights for you now.")
+
+
+def test_missing_core_field_guard_prevents_premature_origin_guess():
+    from app.llm import _MISSING_CORE_FIELD_RE
+
+    assert _MISSING_CORE_FIELD_RE.search("Could you please confirm your departure city or airport?")
+    assert _MISSING_CORE_FIELD_RE.search("Please let me know your origin city or airport.")
+    assert not _MISSING_CORE_FIELD_RE.search("Would you like a one-way flight or a round-trip?")
 
 
 def test_sms_deduplication_suppresses_immediate_duplicate(monkeypatch):

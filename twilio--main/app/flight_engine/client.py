@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import hashlib
 import json
 import os
@@ -305,14 +306,14 @@ class _TTLCache:
                 del self._store[key]
                 return None
             self._store.move_to_end(key)
-            return value
+            return copy.deepcopy(value)
 
     def set(self, key: str, value: dict[str, Any], ttl_seconds: float) -> None:
         if ttl_seconds <= 0:
             return
         expires_at = time.monotonic() + ttl_seconds
         with self._lock:
-            self._store[key] = (expires_at, value)
+            self._store[key] = (expires_at, copy.deepcopy(value))
             self._store.move_to_end(key)
             while len(self._store) > self._max_size:
                 self._store.popitem(last=False)

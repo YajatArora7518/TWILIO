@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -106,6 +106,45 @@ _ALLOWED_LIVE_TOOLS = frozenset(
         "get_live_flight_status",
     }
 )
+
+
+_WEEKDAYS = {
+    "monday": 0, "mon": 0, "tuesday": 1, "tue": 1, "wednesday": 2, "wed": 2,
+    "thursday": 3, "thu": 3, "friday": 4, "fri": 4, "saturday": 5, "sat": 5,
+    "sunday": 6, "sun": 6,
+}
+
+
+def resolve_relative_date(text: str, reference_date: date | None = None) -> date | None:
+    """Deterministically resolve common relative English/Hinglish dates with explicit reference date.
+
+    Handles today/aaj, tomorrow/kal, day after tomorrow/parso, and next Monday..Sunday
+    across month, year, and leap-year boundaries.
+    """
+    ref = reference_date or date.today()
+    low = (text or "").strip().lower()
+    if not low:
+        return None
+    if re.search(r"\b(?:day\s+after\s+tomorrow|parso)\b", low):
+        return ref + timedelta(days=2)
+    if re.search(r"\b(?:tomorrow|kal)\b", low):
+        return ref + timedelta(days=1)
+    if re.search(r"\b(?:today|aaj)\b", low):
+        return ref
+    m_next = re.search(r"\bnext\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|wed|thu|fri|sat|sun)\b", low)
+    if m_next:
+        target_wd = _WEEKDAYS[m_next.group(1)]
+        delta = (target_wd - ref.weekday()) % 7
+        if delta == 0:
+            delta = 7
+        return ref + timedelta(days=delta)
+    m_iso = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", low)
+    if m_iso:
+        try:
+            return date.fromisoformat(m_iso.group(1))
+        except ValueError:
+            return None
+    return None
 
 
 def has_explicit_date_cue(text: str) -> bool:
@@ -281,19 +320,63 @@ def _coerce_float(value: Any) -> Any:
     return value
 
 
+_EN_WORD_NUMS: dict[str, int] = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+    "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+    "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19,
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+}
+_BUDGET_WORDS_RE = re.compile(
+    r"\b(?:under|below|max(?:imum)?|within|up\s+to|budget(?:\s+of)?)\s+(?:rs\.?|inr|usd|eur|gbp|₹|\$|€|£)?\s*"
+    r"((?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|lakhs)\b[\s-]*)+)",
+    re.IGNORECASE,
+)
+
+
+def _parse_spelled_number(phrase: str) -> float | None:
+    tokens = [t for t in re.split(r"[\s-]+", (phrase or "").strip().lower()) if t and t != "and"]
+    if not tokens:
+        return None
+    total = 0
+    current = 0
+    matched = False
+    for tok in tokens:
+        if tok in _EN_WORD_NUMS:
+            current += _EN_WORD_NUMS[tok]
+            matched = True
+        elif tok == "hundred":
+            current = (current or 1) * 100
+            matched = True
+        elif tok == "thousand":
+            total += (current or 1) * 1000
+            current = 0
+            matched = True
+        elif tok in ("lakh", "lakhs"):
+            total += (current or 1) * 100000
+            current = 0
+            matched = True
+        else:
+            break
+    val = total + current
+    return float(val) if matched and val > 0 else None
+
+
 def extract_explicit_budget(text: str) -> float | None:
-    """Deterministically extract explicit upper budget constraints (e.g. 'under 2000 INR', 'budget 15000')."""
+    """Deterministically extract explicit upper budget constraints (digits OR English number words)."""
     raw = (text or "").strip()
     if not raw or _ADVERSARIAL_OVERRIDE_RE.search(raw) or is_unsafe_booking_trap(raw):
         return None
     m = _BUDGET_SET_RE.search(raw) or _BUDGET_HI_HG_RE.search(raw)
-    if not m:
-        return None
-    try:
-        val = float(m.group(1).replace(",", ""))
-        return val if val > 0 else None
-    except ValueError:
-        return None
+    if m:
+        try:
+            val = float(m.group(1).replace(",", ""))
+            return val if val > 0 else None
+        except ValueError:
+            pass
+    mw = _BUDGET_WORDS_RE.search(raw)
+    if mw:
+        return _parse_spelled_number(mw.group(1))
+    return None
 
 
 def extract_budget_preference(text: str) -> tuple[str, float | None] | None:
@@ -766,8 +849,9 @@ def format_deterministic_search_reply(
         if lang == "hinglish":
             more_hg = f" Total {len(valid_offers)} options mile hain." if more_count > 1 and not alt_part else ""
             return f"Top option: {top_line}{alt_part}{more_hg} Kya main full details aur booking link SMS par bhej doon?"
-        more_en = f" There are {len(valid_offers)} matching options." if more_count > 1 and not alt_part else ""
-        return f"Top option: {top_line}{alt_part}{more_en} Would you like the full details and booking link by SMS?"
+        more_en = f" {len(valid_offers)} options found." if more_count > 1 and not alt_part else ""
+        short_alt = alt_part.replace(" Cheapest option: ", " Cheapest: ")
+        return f"Top option: {top_line}{short_alt}{more_en} Want details by SMS?"
 
     if lang == "hi":
         header = f"**{dep_codes} → {arr_codes}** ({trip_label}{pax_str}{filter_str}) — Google Flights की मैचिंग फ्लाइट्स:"

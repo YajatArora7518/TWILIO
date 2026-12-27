@@ -1,0 +1,26 @@
+{
+  "updated_at": "2026-12-27",
+  "branch": "fix/qa-autonomous-repair",
+  "bugs": [
+    {"id": "BUG-P0-01", "severity": "P0", "status": "FIXED", "iter": 1, "file": "app/main.py, app/sms.py", "summary": "Duplicate SMS returned sent:True falsely"},
+    {"id": "BUG-P0-02", "severity": "P0", "status": "FIXED", "iter": 1, "file": "app/sms.py", "summary": "Dedup cached before send, blocking retries after Twilio failure"},
+    {"id": "BUG-P0-03", "severity": "P0", "status": "FIXED", "iter": 1, "file": "app/sms.py", "summary": "Raw phone PII printed in mock mode & unbounded sms_log"},
+    {"id": "BUG-P0-04", "severity": "P0", "status": "FIXED", "iter": 1, "file": "app/main.py", "summary": "Concurrent websocket.send_text race between progress timer and stream"},
+    {"id": "BUG-P0-05", "severity": "P0", "status": "FIXED", "iter": 1, "file": "app/main.py", "summary": "Empty/whitespace WS voicePrompt hung with no terminal frame"},
+    {"id": "BUG-P1-01", "severity": "P1", "status": "FIXED", "iter": 1, "file": "app/llm_router.py, app/llm.py", "summary": "Unsupported languages replied in-language instead of English redirect"},
+    {"id": "BUG-P1-02", "severity": "P1", "status": "FIXED", "iter": 1, "file": "app/llm.py", "summary": "Redundant one-way/cabin confirmations on complete route+date searches"},
+    {"id": "BUG-P1-03", "severity": "P1", "status": "FIXED", "iter": 1, "file": "app/flight_engine/airports.py, app/llm.py", "summary": "Missing Romania mapping & LLM false denial on country-only destinations"},
+    {"id": "BUG-P1-04", "severity": "P1", "status": "FIXED", "iter": 1, "file": "app/flight_engine/airports.py", "summary": "Dublin collided with US Dublin GA/VA"},
+    {"id": "BUG-P1-05", "severity": "P1", "status": "FIXED", "iter": 1, "file": "app/flight_engine/guards.py", "summary": "Spelled-out budget ('fifteen thousand') ignored"},
+    {"id": "BUG-P1-06", "severity": "P1", "status": "FIXED", "iter": 1, "file": "app/llm_router.py, app/flight_engine/guards.py", "summary": "5701 missing 'and', '24h clock' corrupted, voice search >50 words"},
+    {"id": "BUG-P1-07", "severity": "P1", "status": "FIXED", "iter": 1, "file": "app/main.py", "summary": "Missing WS error frame handling and duplicate setup task cancel"},
+    {"id": "BUG-V8-01", "severity": "P1", "status": "FIXED", "iter": 1, "file": "model-training/v8_en_only/scripts/train_v8_en_only.py", "summary": "Resume global_step drift, dropped partial batch, inverted grad check, unverified manifest"},
+    {"id": "BUG-P1-08", "severity": "P1", "status": "FIXED", "iter": 3, "file": "app/llm.py", "summary": "chat() passed raw (stage, note) tuple into active_state_note"},
+    {"id": "BUG-P1-09", "severity": "P1", "status": "FIXED", "iter": 3, "file": "app/llm.py", "summary": "Bounded nudge had no 8s timeout, causing 24-26s tail stalls (BUG-P2-01 resolved)"},
+    {"id": "BUG-P1-10", "severity": "P1", "status": "FIXED", "iter": 3, "file": "app/flight_engine/client.py", "summary": "_TTLCache returned shared mutable dicts across callers"},
+    {"id": "BUG-P1-11", "severity": "P1", "status": "FIXED", "iter": 3, "file": "app/flight_engine/airports.py", "summary": "Austin/Las Vegas collided with small municipal airports (ASQ/AUM/LVS)"},
+    {"id": "BUG-P1-12", "severity": "P1", "status": "FIXED", "iter": 3, "file": "app/llm.py", "summary": "Country safeguard missed \"don't have any flights\" wording (Kolkata -> Brazil)"},
+    {"id": "BUG-P1-13", "severity": "P1", "status": "FIXED", "iter": 3, "file": "app/llm_router.py", "summary": "Arabic/Indonesian unsupported phrases ('uridu tazkira', 'saya butuh penerbangan') bypassed redirect"},
+    {"id": "BUG-P2-02", "severity": "P2", "status": "OPEN", "iter": 3, "file": "app/llm.py", "summary": "Occasional P95 4.1-5.1s when Ollama runs tool_choice=required nudge on 4B model"}
+  ]
+}

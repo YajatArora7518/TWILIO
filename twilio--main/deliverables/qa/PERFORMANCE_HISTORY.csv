@@ -1,0 +1,5 @@
+iteration,model,fm_median_ms,tot_median_ms,p95_ms,p99_ms,max_ms,timeouts
+1,qwen3:4b-instruct-2507-q4_K_M,471.9,1071.4,2375.0,,26117.1,2
+2,qwen3:4b-instruct-2507-q4_K_M,486.1,1099.4,4376.6,19973.2,26117.1,2
+3,qwen3:4b-instruct-2507-q4_K_M,222.2,842.1,5096.3,9326.5,15817.3,0
+4,qwen3:4b-instruct-2507-q4_K_M,206.4,839.6,4098.7,,15817.3,0

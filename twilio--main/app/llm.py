@@ -28,6 +28,7 @@ from app.flight_engine.exceptions import (
     FlightEngineError,
     ValidationError,
 )
+from app.flight_engine.airports import COUNTRY_NAME_TO_CODE
 from app.flight_engine.guards import (
     coerce_search_args,
     extract_booking_selection,
@@ -40,6 +41,7 @@ from app.flight_engine.guards import (
     format_deterministic_booking_reply,
     format_deterministic_search_reply,
     format_missing_date_prompt,
+    resolve_relative_date,
     has_booking_intent,
     has_explicit_date_cue,
     is_allowed_live_tool,
@@ -57,10 +59,12 @@ from app.llm_router import (
     VoiceStreamBuffer,
     classify_turn_intent,
     compact_history,
+    detect_pending_clarification,
     detect_user_language,
     format_for_voice,
     format_voice_chunk,
     get_response_format,
+    is_unsupported_language,
     language_instruction,
     try_fast_followup_reply,
 )
@@ -512,8 +516,20 @@ _PROMISE_SEARCH_RE = re.compile(
     re.IGNORECASE,
 )
 _TRIP_TYPE_CLARIFY_RE = re.compile(
-    r"\bone[\s-]?way\b.{0,30}\bround[\s-]?trip\b|\bround[\s-]?trip\b.{0,30}\bone[\s-]?way\b",
+    r"\bone[\s-]?way\b.{0,30}\bround[\s-]?trip\b|\bround[\s-]?trip\b.{0,30}\bone[\s-]?way\b|\bpreferred\s+cabin\s+class\b|\bconfirm\b.{0,40}\bone[\s-]?way\b",
     re.IGNORECASE | re.DOTALL,
+)
+_MISSING_CORE_FIELD_RE = re.compile(
+    r"\b(?:departure|origin|arrival|destination|starting|leaving|return)\s+(?:city|airport|location)\b|\b(?:which|what)\s+(?:city|airport)\s+(?:are\s+you|do\s+you|would\s+you)\b|\b(?:where|from\s+which)\b.{0,20}\b(?:departing|flying|leaving|traveling|starting)\b",
+    re.IGNORECASE,
+)
+_FALSE_REFUSAL_RE = re.compile(
+    r"(?:can'?t|cannot|unable\s+to|don'?t\s+have\s+access\s+to)\s+(?:assist|help|search|book|complete|find)\b.{0,80}\b(?:future|date|dates|flight|flights|book|booking|round[\s-]?trip|ticket|tickets)\b",
+    re.IGNORECASE | re.DOTALL,
+)
+_BOOK_TRIP_INTENT_RE = re.compile(
+    r"\bbook\s+(?:me\s+)?(?:a\s+)?(?:round[\s-]?trip|one[\s-]?way|flight|flights|ticket|tickets)\b",
+    re.IGNORECASE,
 )
 
 
@@ -1271,6 +1287,13 @@ class VoiceSession:
     def chat(self, user_text: str, client: OpenAI | None = None, max_tool_rounds: int = 5) -> str:
         """Process one user turn synchronously with fast-path, language control, and provider routing."""
         t0 = time.perf_counter()
+        # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
+        if is_unsupported_language(user_text):
+            msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": msg})
+            return msg
+
         lang = detect_user_language(user_text)
 
         cancel_reply = self._try_cancel_fast_path(user_text)
@@ -1326,11 +1349,12 @@ class VoiceSession:
         try:
             for _ in range(max_tool_rounds):
                 sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+                _, state_note = _active_state_summary(sr)
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=_active_state_summary(sr),
+                    active_state_note=state_note,
                 )
                 if client is not None:
                     response = client.chat.completions.create(
@@ -1429,6 +1453,13 @@ class VoiceSession:
     ) -> str:
         """Process one user turn asynchronously with fast-path, language control, and provider routing."""
         t0 = time.perf_counter()
+        # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
+        if is_unsupported_language(user_text):
+            msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": msg})
+            return msg
+
         lang = detect_user_language(user_text)
 
         cancel_reply = self._try_cancel_fast_path(user_text)
@@ -1492,18 +1523,41 @@ class VoiceSession:
                     selected_offer=us.selected_offer,
                     has_booking_handoff=bool(us.last_booking_options),
                 )
+                last_asst = next(
+                    (
+                        str(m.get("content") or "")
+                        for m in reversed(self.messages[:-1])
+                        if m.get("role") == "assistant" and m.get("content")
+                    ),
+                    "",
+                )
+                pending_slot = detect_pending_clarification(last_asst)
+                has_partial = bool(
+                    us.current_request
+                    and (
+                        us.current_request.origin
+                        or us.current_request.destination
+                        or us.current_request.departure_date
+                    )
+                )
                 intent = classify_turn_intent(
                     user_text,
                     has_active_results=bool(sr and sr.offers),
                     has_selected_offer=us.selected_offer is not None,
                     has_booking_handoff=bool(us.last_booking_options),
+                    last_assistant_text=last_asst,
+                    pending_slot=pending_slot,
+                    has_partial_request=has_partial,
                 )
                 turn_tools = None if intent in INTENTS_WITHOUT_TOOLS else self.active_tools
+                pending_note = f"\nPending clarification slot: {pending_slot}" if pending_slot else ""
+                rel_d = resolve_relative_date(user_text)
+                date_hint = f"\nResolved relative date (kal=tomorrow for flights): {rel_d.isoformat()}" if rel_d else ""
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=f"{state_note}\nDetected intent: {intent}",
+                    active_state_note=f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
                 )
                 if client is not None:
                     ckw: dict[str, Any] = {
@@ -1606,6 +1660,14 @@ class VoiceSession:
     ) -> AsyncIterator[str]:
         """Yield response text chunks as they arrive (with fast-path and tool-call support)."""
         t0 = time.perf_counter()
+        # English-only scope: politely redirect unsupported languages with 0 LLM/tool calls.
+        if is_unsupported_language(user_text):
+            msg = "Sorry, I currently assist in English only. Please continue in English and tell me your route and travel date."
+            self.messages.append({"role": "user", "content": user_text})
+            self.messages.append({"role": "assistant", "content": msg})
+            yield msg
+            return
+
         lang = detect_user_language(user_text)
 
         cancel_reply = self._try_cancel_fast_path(user_text)
@@ -1674,20 +1736,43 @@ class VoiceSession:
                     selected_offer=us.selected_offer,
                     has_booking_handoff=bool(us.last_booking_options),
                 )
+                last_asst = next(
+                    (
+                        str(m.get("content") or "")
+                        for m in reversed(self.messages[:-1])
+                        if m.get("role") == "assistant" and m.get("content")
+                    ),
+                    "",
+                )
+                pending_slot = detect_pending_clarification(last_asst)
+                has_partial = bool(
+                    us.current_request
+                    and (
+                        us.current_request.origin
+                        or us.current_request.destination
+                        or us.current_request.departure_date
+                    )
+                )
                 intent = classify_turn_intent(
                     user_text,
                     has_active_results=bool(sr and sr.offers),
                     has_selected_offer=us.selected_offer is not None,
                     has_booking_handoff=bool(us.last_booking_options),
+                    last_assistant_text=last_asst,
+                    pending_slot=pending_slot,
+                    has_partial_request=has_partial,
                 )
                 # Omit tool definitions for pure greetings/aviation Q&A/goodbyes/cancels ->
                 # 0 unintended tool calls + ~1,200 fewer prompt tokens on local Qwen3!
                 turn_tools = None if (round_idx == 0 and intent in INTENTS_WITHOUT_TOOLS) else self.active_tools
+                pending_note = f"\nPending clarification slot: {pending_slot}" if pending_slot else ""
+                rel_d = resolve_relative_date(user_text)
+                date_hint = f"\nResolved relative date (kal=tomorrow for flights): {rel_d.isoformat()}" if rel_d else ""
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
-                    active_state_note=f"{state_note}\nDetected intent: {intent}",
+                    active_state_note=f"{state_note}\nDetected intent: {intent}{pending_note}{date_hint}",
                 )
                 candidates = self.router.candidate_providers()
                 stream_obj = None
@@ -1787,12 +1872,19 @@ class VoiceSession:
                         and turn_tools is not None
                         and (
                             (_PROMISE_SEARCH_RE.search(raw_full) and not raw_full.strip().endswith("?"))
-                            or _TRIP_TYPE_CLARIFY_RE.search(raw_full)
+                            or (_TRIP_TYPE_CLARIFY_RE.search(raw_full) and not _MISSING_CORE_FIELD_RE.search(raw_full))
+                            or (_FALSE_REFUSAL_RE.search(raw_full) and _BOOK_TRIP_INTENT_RE.search(user_text))
                         )
                     ):
                         retried_promise = True
                         if voice_buf is not None:
                             voice_buf.flush()
+                        nudge_text = (
+                            "You cannot purchase tickets directly, so help by searching live flights first. "
+                            "Call `search_live_flights` now using the exact origin, destination, departure_date, "
+                            "and return_date (if round-trip) from our conversation. "
+                            "Assume a one-way trip only if I did not ask for a round-trip."
+                        )
                         nudge_messages = list(req_messages) + [
                             {
                                 "role": "assistant",
@@ -1800,21 +1892,20 @@ class VoiceSession:
                             },
                             {
                                 "role": "user",
-                                "content": (
-                                    "Assume a one-way trip unless I explicitly asked for a round-trip. "
-                                    "Call `search_live_flights` now using the origin, destination, and date "
-                                    "already mentioned in this conversation."
-                                ),
+                                "content": nudge_text,
                             },
                         ]
                         try:
-                            nudge_resp = await client.chat.completions.create(
-                                model=chosen_ep.model,
-                                messages=nudge_messages,
-                                tools=turn_tools,
-                                tool_choice="required",
-                                temperature=0.0,
-                                **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
+                            nudge_resp = await asyncio.wait_for(
+                                client.chat.completions.create(
+                                    model=chosen_ep.model,
+                                    messages=nudge_messages,
+                                    tools=turn_tools,
+                                    tool_choice="required",
+                                    temperature=0.0,
+                                    **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
+                                ),
+                                timeout=8.0,
                             )
                             n_msg = nudge_resp.choices[0].message
                             n_tcs = getattr(n_msg, "tool_calls", None) or []
@@ -1840,6 +1931,17 @@ class VoiceSession:
                             tail = voice_buf.flush()
                             if tail:
                                 yield tail
+                        # Deterministic country-only destination safeguard (prevents false "no direct flights" claims).
+                        if not raw_full.strip() or re.search(r"\b(?:no\s+direct\s+flights?|can'?t\s+find\s+(?:direct\s+)?flights?|don'?t\s+have\s+(?:any\s+)?flights?|could\s+you\s+please\s+confirm)\b", raw_full, re.IGNORECASE):
+                            m_ctry = re.search(r"\b(?:to|for|into)\s+([a-z][a-z\s]{2,22}?)(?:\s+on\s+|\s+for\s+|\s+departing|\s+in\s+|\s*[,?.!]|$)", user_text, re.IGNORECASE)
+                            if m_ctry:
+                                ckey = re.sub(r"\s+", " ", m_ctry.group(1).strip().lower())
+                                if ckey in COUNTRY_NAME_TO_CODE:
+                                    cname = COUNTRY_NAME_TO_CODE[ckey][1]
+                                    c_reply = f"Which city or airport in {cname} would you like to fly into?"
+                                    self.messages.append({"role": "assistant", "content": c_reply})
+                                    yield c_reply
+                                    return
                         if not raw_full.strip():
                             # Bounded single empty-response recovery (no loops).
                             recovery = "I didn't catch a clear answer for that. Could you rephrase your question?"

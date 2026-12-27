@@ -1,0 +1,35 @@
+model_id: Qwen/Qwen3-4B-Instruct-2507
+ollama_base_tag: qwen3:4b-instruct-2507-q4_K_M
+language_scope: english_only
+quantization: nf4_4bit_double_quant
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+learning_rate: 1.0e-5
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+weight_decay: 0.01
+batch_size: 1
+grad_accum_steps: 16
+max_seq_len: 3072
+epochs: 1
+save_every_steps: 50
+eval_every_steps: 50
+max_grad_norm: 0.5
+assistant_only_loss: true
+supervise_tool_responses: false
+resume_from_checkpoint: auto
+seed: 42
+persistence:
+  drive_dir: /content/drive/MyDrive/qwen3_v8_en_only_flight_assistant
+  save_optimizer_state: true
+  save_scheduler_state: true
+  save_rng_state: true
+  verify_sha256_manifest: true
+promotion_gates:
+  min_blind_1000_en_questions: 0.95
+  min_blind_200_en_calls: 0.90
+  max_critical_hallucinations: 0
+  max_unauthorized_sms: 0
+  max_session_leaks: 0

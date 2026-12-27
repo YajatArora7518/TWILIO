@@ -126,6 +126,25 @@ def build_local_endpoint() -> ProviderEndpoint:
     )
 
 
+_UNSUPPORTED_LANG_CUES_RE = re.compile(
+    r"^\s*(?:hola|bonjour|hallo|ciao|obrigad[oa]|konn?ichiwa|annyeong(?:haseyo)?|privet|merhaba|czesc|xin\s+chao|hej|salam\b|namaste\b)\b"
+    r"|\b(?:quiero\s+un\s+vuelo|necesito\s+un\s+boleto|je\s+cherche\s+un\s+vol|je\s+voudrais\s+un\s+billet|"
+    r"ich\s+brauche\s+einen\s+flug|ich\s+suche\s+einen\s+flug|voglio\s+volare|vorrei\s+prenotare|quero\s+um\s+voo|"
+    r"preciso\s+de\s+um\s+voo|made\s+no\s+hikouki|hanggongpyeon|mne\s+nuzhen\s+(?:bilet|reys)|uridu\s+(?:rihla|tazkira)|"
+    r"ik\s+(?:wil\s+vliegen|zoek\s+een\s+vlucht)|ucus(?:lari| bileti)\s+ariyorum|szukam\s+lotu|potrzebuje\s+lotu|"
+    r"toi\s+(?:can|muon)\s+(?:ve|dat\s+ve)|saya\s+(?:mau|butuh)\s+(?:tiket|penerbangan)|jag\s+(?:vill\s+flyga|letar\s+efter\s+flyg))\b",
+    re.IGNORECASE,
+)
+
+
+def is_unsupported_language(text: str) -> bool:
+    """Detect non-English greetings/phrases in English-only mode so callers get a polite English redirect."""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return False
+    return bool(_UNSUPPORTED_LANG_CUES_RE.search(cleaned))
+
+
 def detect_user_language(text: str) -> str:
     """Deterministically detect English (`en`), Hindi Devanagari (`hi`), or Hinglish (`hinglish`)."""
     cleaned = (text or "").strip()
@@ -165,6 +184,8 @@ def _under_thousand_words(n: int) -> str:
     if n >= 100:
         parts.append(f"{_ONES[n // 100]} hundred")
         n %= 100
+        if n > 0:
+            parts.append("and")
     if n >= 20:
         parts.append(_TENS[n // 10])
         if n % 10:
@@ -216,7 +237,7 @@ _CURRENCY_AMOUNT_RE = re.compile(
     re.IGNORECASE,
 )
 _DURATION_HM_RE = re.compile(r"\b(\d{1,2})h\s+(\d{1,2})m\b", re.IGNORECASE)
-_DURATION_H_RE = re.compile(r"\b(\d{1,2})h\b", re.IGNORECASE)
+_DURATION_H_RE = re.compile(r"\b(\d{1,2})h\b(?!\s*clock\b)", re.IGNORECASE)
 _DURATION_M_RE = re.compile(r"\b(\d{1,3})m\b", re.IGNORECASE)
 _PENDING_SPEECH_TAIL_RE = re.compile(
     r"(?:₹|\$|€|£|\b(?:INR|USD|EUR|GBP|AED|THB|SGD|JPY|Rs\.?))[\s\d,.]*$|\b\d{1,2}h\s*$",
@@ -325,15 +346,56 @@ INTENTS_WITHOUT_TOOLS = frozenset(
 _FLIGHT_NUMBER_RE = re.compile(r"\b(?:[A-Z]{2}|[0-9][A-Z]|[A-Z][0-9])\s*-?\s*\d{2,4}\b", re.IGNORECASE)
 _ROUTE_CUE_RE = re.compile(r"\b(?:from\s+[a-z]{2,}\s+to\s+[a-z]{2,}|flights?\s+(?:from|to|between|on)|fly(?:ing)?\s+(?:from|to))\b", re.IGNORECASE)
 _DATE_CUE_RE = re.compile(
-    r"\b(?:20\d{2}-\d{2}-\d{2}|tomorrow|today|next\s+(?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
-    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|kal|parso)\b",
+    r"\b(?:20\d{2}-\d{2}-\d{2}|tomorrow|today|day\s+after\s+tomorrow|next\s+(?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
+    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|kal|parso|aaj)\b",
     re.IGNORECASE,
 )
 _BOOKING_CUE_RE = re.compile(r"\b(?:book(?:ing)?|booking\s+link|buy|purchase|checkout|reserve|reservation|handoff|partner\s+link|url|link\s+for)\b", re.IGNORECASE)
-_SMS_CUE_RE = re.compile(r"\b(?:sms|text\s+me|send\s+(?:me\s+)?(?:a\s+)?(?:text|message)|whatsapp)\b", re.IGNORECASE)
-_SELECTION_CUE_RE = re.compile(r"\b(?:select|choose|pick|option\s*[1-9]|first\s+(?:flight|one)|second\s+(?:flight|one)|third\s+(?:flight|one)|return\s+flight)\b", re.IGNORECASE)
-_COMPARE_CUE_RE = re.compile(r"\b(?:cheapest|fastest|best\s+(?:flight|option|overall)|compare|shortest|lowest\s+(?:fare|price)|difference\s+between)\b", re.IGNORECASE)
-_PREF_CUE_RE = re.compile(r"\b(?:nonstop|non-stop|direct\s+only|connecting|max\s+stops?|under\s+\d+|budget|business\s+class|economy|first\s+class|premium\s+economy|\d+\s+adults?|\d+\s+passengers?|morning\s+flights?|evening\s+flights?)\b", re.IGNORECASE)
+_SMS_CUE_RE = re.compile(r"\b(?:sms|text\s+me|send\s+(?:me\s+)?(?:a\s+)?(?:text|message)|whatsapp|bhej\s+do|bhejo)\b", re.IGNORECASE)
+_SELECTION_CUE_RE = re.compile(r"\b(?:select|choose|pick|option\s*[1-9]\d*|first\s+(?:flight|one)|second\s+(?:flight|one)|third\s+(?:flight|one)|return\s+flight)\b", re.IGNORECASE)
+_COMPARE_CUE_RE = re.compile(r"\b(?:cheapest|fastest|best\s+(?:flight|option|overall)|compare|shortest|lowest\s+(?:fare|price)|difference\s+between|sabse\s+sast[ia]|sabse\s+tez)\b", re.IGNORECASE)
+_PREF_CUE_RE = re.compile(
+    r"\b(?:nonstop|non-stop|direct\s+only|connecting|max\s+stops?|under\s+\d+|below\s+\d+|budget|business\s+class|economy|first\s+class|premium\s+economy|"
+    r"one[\s-]?way|round[\s-]?trip|return\s+trip|ek\s+tarfa|aana\s+jaana|wapas|"
+    r"\d+\s+(?:adults?|passengers?|people|log|yatri)|morning\s+flights?|evening\s+flights?|seedhi\s+flight|sast[ia]\s+flight)\b",
+    re.IGNORECASE,
+)
+_SHORT_CONSENT_RE = re.compile(
+    r"^\s*(?:yes|yeah|yep|yup|sure|ok(?:ay)?|please|go\s+ahead|send\s+it|text\s+it|text\s+me|haan|han|haa|ji|bhej\s+do|no|nope|nah|nahi|no\s+thanks|don'?t|do\s+not|mat\s+bhejo)[!.?\s]*$",
+    re.IGNORECASE,
+)
+_PENDING_SLOT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("sms_consent", re.compile(r"\b(?:by\s+sms|via\s+sms|send\s+(?:the\s+|full\s+)?(?:details|itinerary|link)|text\s+(?:you|the\s+details|me)|consent\s+(?:to|for)\s+(?:sms|text))\b", re.IGNORECASE)),
+    ("trip_type", re.compile(r"\b(?:one[\s-]?way.{0,24}round[\s-]?trip|round[\s-]?trip.{0,24}one[\s-]?way)\b", re.IGNORECASE)),
+    ("return_date", re.compile(r"\b(?:return\s+date|when\s+(?:would\s+you\s+like\s+to|do\s+you)\s+return|returning\s+on)\b", re.IGNORECASE)),
+    ("departure_date", re.compile(r"\b(?:departure\s+date|travel\s+date|what\s+date|which\s+date|when\s+would\s+you\s+like\s+to\s+(?:fly|travel|depart))\b", re.IGNORECASE)),
+    ("origin", re.compile(r"\b(?:departure\s+(?:city|airport)|origin\s+(?:city|airport)|flying\s+from|departing\s+from|leaving\s+from|where\s+are\s+you\s+(?:flying|departing|leaving)\s+from)\b", re.IGNORECASE)),
+    ("airport", re.compile(r"\b(?:which\s+airport|multiple\s+airports|choose\s+an\s+airport|prefer\s+(?:[A-Z]{3})\s+or\s+(?:[A-Z]{3}))\b", re.IGNORECASE)),
+    ("destination", re.compile(r"\b(?:destination|which\s+city|arrival\s+(?:city|airport)|where\s+would\s+you\s+like\s+to\s+(?:fly|go|travel))\b", re.IGNORECASE)),
+    ("passengers", re.compile(r"\b(?:how\s+many\s+(?:passengers|adults|people|travelers|seats))\b", re.IGNORECASE)),
+    ("cabin", re.compile(r"\b(?:which\s+cabin|travel\s+class|economy.{0,24}business|business.{0,24}economy)\b", re.IGNORECASE)),
+    ("budget", re.compile(r"\b(?:maximum\s+budget|price\s+range|what\s+budget|how\s+much.{0,20}spend)\b", re.IGNORECASE)),
+    ("stops", re.compile(r"\b(?:nonstop|non-stop|how\s+many\s+stops|stops?\s+(?:are\s+acceptable|okay|ok|fine)|connecting\s+flights?)\b", re.IGNORECASE)),
+    ("time", re.compile(r"\b(?:time\s+of\s+day|morning\s+or\s+evening|preferred\s+(?:departure\s+)?time)\b", re.IGNORECASE)),
+    ("selection", re.compile(r"\b(?:which\s+(?:flight|option)|select\s+an?\s+option|option\s+number)\b", re.IGNORECASE)),
+)
+_FLIGHT_TOPIC_QUESTION_RE = re.compile(
+    r"\b(?:flight|trip|date|city|airport|one[\s-]?way|round[\s-]?trip|cabin|budget|stops?|option|sms|booking|passengers?|adults?|airline)\b",
+    re.IGNORECASE,
+)
+
+
+def detect_pending_clarification(last_assistant_text: str) -> str | None:
+    """Detect what slot (if any) the assistant just asked the caller to clarify."""
+    txt = (last_assistant_text or "").strip()
+    if not txt or "?" not in txt:
+        return None
+    for slot, pat in _PENDING_SLOT_PATTERNS:
+        if pat.search(txt):
+            return slot
+    if _FLIGHT_TOPIC_QUESTION_RE.search(txt):
+        return "any_clarification"
+    return None
 _GOODBYE_RE = re.compile(
     r"^\s*(?:bye|goodbye|good\s+bye|see\s+you|take\s+care|have\s+a\s+(?:good|nice|great)\s+day|alvida|khuda\s+hafiz|that'?s\s+all|nothing\s+else)"
     r"(?:[\s,!.]*(?:bye|goodbye|good\s+bye|see\s+you|take\s+care|have\s+a\s+(?:good|nice|great)\s+day|thanks|thank\s+you))*[!.?\s]*$",
@@ -354,7 +416,10 @@ _GENERAL_CHAT_RE = re.compile(
     r"please|sorry|excuse\s+me|are\s+you\s+(?:there|an?\s+ai|real)|how'?s\s+it\s+going|namaste|salam)\b",
     re.IGNORECASE,
 )
-_SEARCH_ACTION_RE = re.compile(r"\b(?:search|find|show|check|look\s+up|get\s+me|need\s+a\s+(?:\w+\s+)?flight|want\s+to\s+fly|tickets?)\b", re.IGNORECASE)
+_SEARCH_ACTION_RE = re.compile(
+    r"\b(?:search|find|show|check|look\s+up|get\s+me|need\s+a\s+(?:\w+\s+)?flight|want\s+to\s+fly|tickets?|flights?|chahiye|dikhao|batao|dhundh?o|jaana|jana|udna)\b",
+    re.IGNORECASE,
+)
 
 
 def classify_turn_intent(
@@ -363,8 +428,16 @@ def classify_turn_intent(
     has_active_results: bool = False,
     has_selected_offer: bool = False,
     has_booking_handoff: bool = False,
+    last_assistant_text: str = "",
+    pending_slot: str | None = None,
+    has_partial_request: bool = False,
 ) -> str:
-    """Deterministically classify a user turn into one of the 11 conversation intents."""
+    """Deterministically, statefully classify a user turn into one of the 11 intents.
+
+    Crucially, short contextual answers to a pending clarification question
+    (e.g. 'One way, please.', 'Tomorrow', '2 adults', 'Mumbai', 'Yes, send it')
+    MUST keep tools enabled instead of falling back to GENERAL_CONVERSATION.
+    """
     text = (user_text or "").strip()
     if not text:
         return "CLARIFICATION"
@@ -375,11 +448,22 @@ def classify_turn_intent(
     if _SMS_CUE_RE.search(text):
         return "SMS_CONSENT"
 
+    resolved_pending = pending_slot or detect_pending_clarification(last_assistant_text)
+
+    # Pure aviation terminology / general flight Q&A — NO tools needed (even mid-conversation!).
     has_route = bool(_ROUTE_CUE_RE.search(text))
     has_date = bool(_DATE_CUE_RE.search(text))
     has_fno = bool(_FLIGHT_NUMBER_RE.search(text))
     has_search_verb = bool(_SEARCH_ACTION_RE.search(text))
     has_booking = bool(_BOOKING_CUE_RE.search(text))
+    has_pref = bool(_PREF_CUE_RE.search(text))
+
+    if _KNOWLEDGE_CUE_RE.search(text) and not has_route and not has_date and not has_fno:
+        return "FLIGHT_KNOWLEDGE"
+
+    # Contextual SMS consent reply ("Yes", "Haan bhej do", "No thanks")
+    if resolved_pending == "sms_consent" and _SHORT_CONSENT_RE.match(text):
+        return "SMS_CONSENT"
 
     # Clear flight-status / search / booking / selection requests always keep tools enabled.
     if has_booking and (has_active_results or has_selected_offer or has_booking_handoff):
@@ -390,22 +474,30 @@ def classify_turn_intent(
         return "FLIGHT_SEARCH"
     if has_active_results and _COMPARE_CUE_RE.search(text):
         return "FLIGHT_COMPARISON"
-    if has_active_results and _SELECTION_CUE_RE.search(text) and not _KNOWLEDGE_CUE_RE.search(text):
+    if (has_active_results or resolved_pending == "selection") and _SELECTION_CUE_RE.search(text) and not _KNOWLEDGE_CUE_RE.search(text):
         return "FLIGHT_SELECTION"
-    if has_active_results and _PREF_CUE_RE.search(text) and not _KNOWLEDGE_CUE_RE.search(text):
-        return "PREFERENCE_UPDATE"
+    if (has_active_results or has_partial_request or resolved_pending is not None) and has_pref and not _KNOWLEDGE_CUE_RE.search(text):
+        return "PREFERENCE_UPDATE" if has_active_results else "FLIGHT_SEARCH"
 
-    # Pure aviation terminology / general flight Q&A — NO tools needed!
-    if _KNOWLEDGE_CUE_RE.search(text) and not has_route and not has_date and not has_fno:
-        return "FLIGHT_KNOWLEDGE"
+    # Stateful pending-clarification answer: keep tools enabled so the LLM updates state & searches!
+    if resolved_pending is not None:
+        is_pure_greeting_only = bool(re.match(r"^\s*(?:hi|hello|hey|namaste|salam|who\s+are\s+you|how\s+are\s+you|what\s+can\s+you\s+do)[!.?\s]*$", text, re.IGNORECASE))
+        if not is_pure_greeting_only:
+            if resolved_pending == "sms_consent":
+                return "SMS_CONSENT"
+            if resolved_pending == "selection" and has_active_results:
+                return "FLIGHT_SELECTION"
+            return "FLIGHT_SEARCH"
 
     # Pure greetings, introductions, small talk, capabilities, thanks, acknowledgments — NO tools needed!
-    if _GENERAL_CHAT_RE.search(text) and not has_route and not has_date and not has_search_verb and not has_booking and not has_fno:
+    if _GENERAL_CHAT_RE.search(text) and not has_route and not has_date and not has_search_verb and not has_booking and not has_fno and not has_pref:
         return "GENERAL_CONVERSATION"
 
-    # Short search request missing route/date -> clarification (keep tools off? No, let model clarify cleanly).
-    if has_route or has_date or has_search_verb or has_booking:
-        return "FLIGHT_SEARCH" if (has_route and has_date) else "CLARIFICATION"
+    # Short search request missing route/date -> clarification / search (tools kept ON if partial state exists).
+    if has_route or has_date or has_search_verb or has_booking or has_pref:
+        if has_partial_request or (has_route and has_date):
+            return "FLIGHT_SEARCH"
+        return "CLARIFICATION"
 
     return "GENERAL_CONVERSATION"
 
@@ -515,6 +607,12 @@ def _format_offer_fast(offer: FlightOffer, *, label: str, lang: str, voice: bool
     return format_for_voice(base) if voice else base
 
 
+_FAST_OPTION_NUM_RE = re.compile(
+    r"^\s*(?:tell\s+me\s+about|what\s+about|details?\s+(?:for|of|on)|show(?:\s+me)?|check|repeat)?\s*(?:flight\s+|option\s+#?\s*)([1-9]\d*)[?.!\s]*$",
+    re.IGNORECASE,
+)
+
+
 def try_fast_followup_reply(
     user_text: str,
     last_result: FlightSearchResult | None,
@@ -522,17 +620,35 @@ def try_fast_followup_reply(
     lang: str,
     voice: bool = False,
 ) -> str | None:
-    """Answer unambiguous cached follow-ups (`cheapest`, `fastest`, `best`) in ~1 ms with 0 LLM tokens."""
+    """Answer unambiguous cached follow-ups (`cheapest`, `fastest`, `best`, `option N`) in ~1 ms.
+
+    Strictly enforces active `max_budget` so out-of-budget offers are never recommended.
+    """
     if last_result is None or not last_result.offers:
         return None
     text = (user_text or "").strip()
-    if _FAST_CHEAPEST_RE.match(text) and last_result.cheapest:
+    max_b = last_result.request.max_budget
+    valid_offers = [o for o in last_result.offers if max_b is None or o.price <= max_b]
+    if not valid_offers:
+        return None
+
+    m_opt = _FAST_OPTION_NUM_RE.match(text)
+    if m_opt:
+        idx = int(m_opt.group(1))
+        if 1 <= idx <= len(valid_offers):
+            return _format_offer_fast(valid_offers[idx - 1], label=f"option {idx}", lang=lang, voice=voice)
+        return f"Only {len(valid_offers)} matching flight option(s) are available in this search. Please choose a number from 1 to {len(valid_offers)}."
+
+    def _within(offer: FlightOffer | None) -> bool:
+        return offer is not None and (max_b is None or offer.price <= max_b)
+
+    if _FAST_CHEAPEST_RE.match(text) and _within(last_result.cheapest):
         lbl = {"hi": "सस्ती", "hinglish": "sasti"}.get(lang, "cheapest")
         return _format_offer_fast(last_result.cheapest, label=lbl, lang=lang, voice=voice)
-    if _FAST_FASTEST_RE.match(text) and last_result.fastest:
+    if _FAST_FASTEST_RE.match(text) and _within(last_result.fastest):
         lbl = {"hi": "तेज़", "hinglish": "fastest"}.get(lang, "fastest")
         return _format_offer_fast(last_result.fastest, label=lbl, lang=lang, voice=voice)
-    if _FAST_BEST_RE.match(text) and last_result.best_overall:
+    if _FAST_BEST_RE.match(text) and _within(last_result.best_overall):
         lbl = {"hi": "अच्छी", "hinglish": "best overall"}.get(lang, "best overall")
         return _format_offer_fast(last_result.best_overall, label=lbl, lang=lang, voice=voice)
     return None
@@ -626,6 +742,8 @@ class LLMRouter:
 
         self.gemini = gemini_endpoint or build_gemini_endpoint()
         self.local = local_endpoint or build_local_endpoint()
+        self.local_inference_verified: bool = False
+        self.local_last_warmup_error: str | None = None
         self._breaker = ProviderCircuitBreaker(cooldown_seconds=cooldown_seconds)
         self._sync_factory = sync_client_factory or (
             lambda ep: OpenAI(
@@ -755,8 +873,12 @@ class LLMRouter:
     def warmup_local_model(self) -> bool:
         """Warm up local Ollama model into VRAM without blocking server readiness."""
         if self.mode not in ("local", "auto") or not self._is_configured(self.local):
+            self.local_inference_verified = False
+            self.local_last_warmup_error = "local provider not enabled or not configured"
             return False
         if not is_local_ollama_healthy(self.local.base_url, timeout_seconds=1.5):
+            self.local_inference_verified = False
+            self.local_last_warmup_error = "Ollama HTTP endpoint unreachable"
             return False
         try:
             client = self.get_sync_client(self.local)
@@ -768,10 +890,18 @@ class LLMRouter:
             }
             if self.local.extra_body:
                 kwargs["extra_body"] = self.local.extra_body
-            client.chat.completions.create(**kwargs)
+            resp = client.chat.completions.create(**kwargs)
+            if not getattr(resp, "choices", None):
+                self.local_inference_verified = False
+                self.local_last_warmup_error = "empty choices returned by local model"
+                return False
             self._breaker.record_success("local")
+            self.local_inference_verified = True
+            self.local_last_warmup_error = None
             return True
-        except Exception:
+        except Exception as exc:
+            self.local_inference_verified = False
+            self.local_last_warmup_error = _sanitize_error(exc, self.local)
             return False
 
     def status_snapshot(self) -> dict[str, Any]:
@@ -784,6 +914,8 @@ class LLMRouter:
             "gemini_model": self.gemini.model or None,
             "local_model": self.local.model,
             "local_base_url": self.local.base_url,
+            "local_inference_verified": self.local_inference_verified,
+            "local_last_warmup_error": self.local_last_warmup_error,
             "gemini_circuit_open": self._breaker.is_open("gemini"),
             "local_circuit_open": self._breaker.is_open("local"),
         }
