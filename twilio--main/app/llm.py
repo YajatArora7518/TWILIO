@@ -2052,6 +2052,7 @@ class VoiceSession:
                 tool_calls_acc: dict[int, dict[str, Any]] = {}
                 voice_buf = VoiceStreamBuffer() if self.response_format == "voice" else None
                 stream_finish_reason: str | None = None
+                rep_abort = False
 
                 async for chunk in stream_obj:
                     choices = getattr(chunk, "choices", None) or []
@@ -2075,6 +2076,11 @@ class VoiceSession:
                             else delta_content
                         )
                         text_parts.append(delta_content)
+                        # Early repetition-loop termination to avoid wasting tokens/latency
+                        if len(text_parts) >= 24 and (len(text_parts) % 12 == 0) and _has_repetition_loop("".join(text_parts)):
+                            stream_finish_reason = "repetition_loop"
+                            rep_abort = True
+                            break
                         if out_chunk:
                             if buffer_round0 or format_contract:
                                 pending_out_chunks.append(out_chunk)
@@ -2190,7 +2196,7 @@ class VoiceSession:
                             if answer is None:
                                 if stream_finish_reason == "length":
                                     format_failure_kind = "token_exhaustion"
-                                elif _has_repetition_loop(raw_full):
+                                elif rep_abort or stream_finish_reason == "repetition_loop" or _has_repetition_loop(raw_full):
                                     format_failure_kind = "repetition_loop"
                                 else:
                                     format_failure_kind = "invalid_format"
@@ -2202,6 +2208,12 @@ class VoiceSession:
                                     f"Answer the original question in at most {word_limit} words, including the requested facts."
                                 )
                                 try:
+                                    elapsed_s = time.perf_counter() - t0
+                                    try:
+                                        total_deadline_s = max(4.0, float(os.getenv("CHOICE_RETRY_DEADLINE_S", "12.0")))
+                                    except ValueError:
+                                        total_deadline_s = 12.0
+                                    retry_timeout_s = max(2.0, min(15.0, total_deadline_s - elapsed_s))
                                     retry = await asyncio.wait_for(
                                         client.chat.completions.create(
                                             model=chosen_ep.model,
@@ -2209,7 +2221,7 @@ class VoiceSession:
                                             temperature=0.0,
                                             max_tokens=retry_max_tokens,
                                             **({"extra_body": chosen_ep.extra_body} if chosen_ep.extra_body else {}),
-                                        ), timeout=25.0,
+                                        ), timeout=retry_timeout_s,
                                     )
                                     reply_message = retry.choices[0].message
                                     retry_fr = getattr(retry.choices[0], "finish_reason", None)

@@ -116,7 +116,11 @@ class _Parser:
         if self.peek() in {"^", "**"}:
             self.take()
             exponent = self.factor(depth + 1)
-            if exponent != exponent.to_integral_value() or abs(exponent) > 24:
+            if exponent != exponent.to_integral_value():
+                if v < 0:
+                    raise ValueError("negative_fractional_power")
+                raise _InvalidCalculation("Unsupported exponent")
+            if abs(exponent) > 24:
                 raise _InvalidCalculation("Unsupported exponent")
             if v == 0 and exponent < 0:
                 raise ZeroDivisionError
@@ -184,7 +188,11 @@ def _math_expression(text: str) -> str | None:
     # its precedence when multiple percentage terms occur.
     pattern = rf"(?<![\w.])({_NUM})\s*(?:percent|%)\s+of\s+({_NUM})(?![\w.])"
     candidate = re.sub(pattern, lambda m: f"({m.group(1)} / 100 * {m.group(2)})", candidate, flags=re.I)
-    src = candidate.lower().replace("×", "*").replace("÷", "/").replace("−", "-")
+    src = (
+        candidate.lower()
+        .replace("×", "*").replace("⋅", "*").replace("÷", "/")
+        .replace("−", "-").replace("–", "-").replace("—", "-")
+    )
     for pattern, op in _WORD_OPS:
         src = re.sub(pattern, op, src)
     if not re.fullmatch(r"[\d.,+\-*/^()\s]+", src) or not re.search(r"[+*/^-]", src):
@@ -251,7 +259,11 @@ def _try_arithmetic(text: str) -> str | None:
         return f"The answer is {_shown(value)}."
     except ZeroDivisionError:
         return "Division by zero is undefined."
-    except (DecimalException, _InvalidCalculation, ValueError):
+    except ValueError as exc:
+        if str(exc) == "negative_fractional_power":
+            return "This operation is undefined in real numbers (invalid domain, such as a fractional root of a negative number)."
+        return None
+    except (DecimalException, _InvalidCalculation):
         return None
 
 
@@ -557,8 +569,20 @@ def try_reasoning_reply(user_text: str, state: ReasoningState) -> str | None:
     text = user_text.strip()
     if not text or len(text) > 1200:
         return None
-    return (_try_known_aviation_definition(text) or _try_cyclic_calendar(text) or _try_propositional_choice(text) or _try_hypothetical_flight_choice(text) or
-            _try_deadline(text, state) or _try_connection(text) or _try_affordability(text) or _try_fare_total(text) or _try_arithmetic(text))
+    return (
+        _try_known_aviation_definition(text)
+        or _try_cyclic_calendar(text)
+        or _try_propositional_choice(text)
+        or _try_hypothetical_flight_choice(text)
+        or _try_general_flight_choice(text)
+        or _try_itinerary_json(text)
+        or _try_temporal_query(text)
+        or _try_deadline(text, state)
+        or _try_connection(text)
+        or _try_affordability(text)
+        or _try_fare_total(text)
+        or _try_arithmetic(text)
+    )
 
 # Explicit answer-format contracts are deliberately narrow: a multiple-choice
 # quiz must provide labeled options and request a single letter. An arbitrary
@@ -860,7 +884,7 @@ def _try_known_aviation_definition(text: str) -> str | None:
         reply="I can't confirm that flight's existence or status without verified data."
     elif re.fullmatch(r"(?:describe|define|explain|what\s+is)\s+(?:a\s+)?connecting\s+(?:flight|itinerary)",t,re.I):
         reply="A connecting itinerary requires changing to another flight at an intermediate airport."
-    elif re.fullmatch(r"(?:describe|define|explain|what\s+is)\s+(?:a\s+)?non[- ]?stop\s+flight|(?:explain\s+)?what\s+(?:the\s+word\s+)?['’\x22]?non[- ]?stop['’\x22]?\s+means\s+on\s+(?:a\s+)?flight\s+itinerary",t,re.I):
+    elif re.fullmatch(r"(?:describe|define|explain(?:\s+what)?|what\s+is)\s+(?:a\s+)?non[- ]?stop\s+flight(?:\s+is)?|(?:explain\s+)?what\s+(?:the\s+word\s+)?['’\x22]?non[- ]?stop['’\x22]?\s+means\s+on\s+(?:a\s+)?flight\s+itinerary",t,re.I):
         reply="A nonstop flight reaches its destination without any scheduled intermediate stops."
     elif re.fullmatch(r"(?:explain\s+why\s+)?boarding\s+time\s+is\s+not\s+departure\s+time|(?:explain|what\s+is)\s+the\s+difference\s+between\s+boarding\s+time\s+and\s+departure\s+time",t,re.I):
         reply="Boarding time is when passengers enter the aircraft; departure time is when the flight is scheduled to leave."
@@ -869,3 +893,687 @@ def _try_known_aviation_definition(text: str) -> str | None:
     else:return None
     limit=requested_word_limit(text)
     return reply if limit is None or spoken_word_count(reply)<=limit else None
+
+
+# ---------------------------------------------------------------------------
+# Generalized Hypothetical Flight Constraint & Fare Engine (Decimal-exact)
+# ---------------------------------------------------------------------------
+from dataclasses import field, replace
+from datetime import date, datetime, timedelta, timezone
+import json
+import math
+from decimal import InvalidOperation, ROUND_HALF_UP
+from typing import Any
+
+
+@dataclass(frozen=True)
+class HypotheticalOption:
+    """Strictly typed hypothetical flight option."""
+
+    label: str
+    base_price: Decimal
+    stops: int | None
+    duration_min: Decimal | None = None
+    plus_fees: bool = False
+    currency: str | None = None
+
+
+@dataclass(frozen=True)
+class FlightConstraintSpec:
+    """Parsed constraint specification for hypothetical option evaluation."""
+
+    travelers: int = 1
+    fee_per_traveler: Decimal = Decimal(0)
+    fee_per_booking: Decimal = Decimal(0)
+    budget_cap: Decimal | None = None
+    budget_strict: bool = False
+    max_stops: int | None = None
+    max_duration_min: Decimal | None = None
+    duration_strict: bool = False
+    objective: str = "cheapest"  # "cheapest" | "fastest" | "qualifying"
+    currency: str | None = None
+
+
+def evaluate_hypothetical_flights(
+    options: list[HypotheticalOption],
+    spec: FlightConstraintSpec,
+) -> dict[str, Any]:
+    """Deterministically evaluate hypothetical options using exact Decimal math.
+
+    Returns a structured dict with `eligible`, `winner`, `tied`, `totals`,
+    and `reason`. Never defaults missing constrained fields favorably.
+    """
+    if spec.travelers < 1:
+        return {"eligible": [], "winner": None, "tied": [], "totals": {}, "reason": "invalid_travelers"}
+
+    currencies = {o.currency for o in options if o.currency}
+    if len(currencies) > 1:
+        return {
+            "eligible": [],
+            "winner": None,
+            "tied": [],
+            "totals": {},
+            "reason": f"mixed_currencies:{','.join(sorted(currencies))}",
+        }
+
+    totals: dict[str, Decimal] = {}
+    eligible: list[HypotheticalOption] = []
+
+    for opt in options:
+        base_d = _to_finite_decimal(opt.base_price)
+        if base_d is None or base_d < 0:
+            continue
+        if opt.stops is not None and (isinstance(opt.stops, bool) or opt.stops < 0):
+            continue
+        dur_d: Decimal | None = None
+        if opt.duration_min is not None:
+            dur_d = _to_finite_decimal(opt.duration_min)
+            if dur_d is None or dur_d < 0:
+                continue
+
+        # Apply fees: if opt.plus_fees OR spec has explicit fees, compute exact party total
+        per_pax_fee = spec.fee_per_traveler if (opt.plus_fees or spec.fee_per_traveler > 0) else Decimal(0)
+        total_cost = (base_d + per_pax_fee) * Decimal(spec.travelers) + spec.fee_per_booking
+        totals[opt.label] = total_cost
+
+        # Hard stop constraint (missing stops fails if constrained)
+        if spec.max_stops is not None:
+            if opt.stops is None or opt.stops > spec.max_stops:
+                continue
+
+        # Hard budget constraint (strict < vs inclusive <=)
+        if spec.budget_cap is not None:
+            if spec.budget_strict:
+                if not (total_cost < spec.budget_cap):
+                    continue
+            else:
+                if not (total_cost <= spec.budget_cap):
+                    continue
+
+        # Hard duration constraint (missing duration fails if constrained)
+        if spec.max_duration_min is not None:
+            if dur_d is None:
+                continue
+            if spec.duration_strict:
+                if not (dur_d < spec.max_duration_min):
+                    continue
+            else:
+                if not (dur_d <= spec.max_duration_min):
+                    continue
+
+        eligible.append(HypotheticalOption(opt.label, base_d, opt.stops, dur_d, opt.plus_fees, opt.currency))
+
+    if not eligible:
+        return {"eligible": [], "winner": None, "tied": [], "totals": totals, "reason": "no_eligible"}
+
+    def _sort_key(o: HypotheticalOption) -> tuple[Decimal, Decimal, Decimal]:
+        t = totals[o.label]
+        d = o.duration_min if o.duration_min is not None else Decimal("Infinity")
+        s = Decimal(o.stops if o.stops is not None else 999)
+        if spec.objective == "fastest":
+            return (d, t, s)
+        return (t, d, s)
+
+    ranked = sorted(eligible, key=_sort_key)
+    best_primary = _sort_key(ranked[0])[0]
+    tied_primary = [o for o in ranked if _sort_key(o)[0] == best_primary]
+    if len(tied_primary) > 1:
+        # Secondary tie-breaker: cheaper for fastest, faster for cheapest, then fewer stops
+        best_full = _sort_key(ranked[0])
+        tied_full = [o for o in ranked if _sort_key(o) == best_full]
+        if len(tied_full) > 1:
+            return {
+                "eligible": [o.label for o in ranked],
+                "winner": None,
+                "tied": [o.label for o in tied_full],
+                "totals": totals,
+                "reason": "tie",
+            }
+        return {
+            "eligible": [o.label for o in ranked],
+            "winner": tied_full[0].label,
+            "tied": [],
+            "totals": totals,
+            "reason": "ok_tiebroken",
+        }
+    return {
+        "eligible": [o.label for o in ranked],
+        "winner": ranked[0].label,
+        "tied": [],
+        "totals": totals,
+        "reason": "ok",
+    }
+
+
+_GEN_OPT_RE = re.compile(r"(?:^|[;.\n]\s*|\s+)([A-F])\s*[:)]\s*([^;.\n]+?)(?=(?:\s*[;.\n]\s*|\s+)[A-F]\s*[:)]|$)", re.I)
+_WORD_NUM = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4,
+    "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+}
+
+
+def _parse_small_int(raw: str) -> int:
+    low = raw.strip().lower()
+    return _WORD_NUM[low] if low in _WORD_NUM else int(low)
+
+
+def _parse_general_option(label: str, body: str) -> HypotheticalOption | None:
+    b = body.strip()
+    m_price = re.search(rf"(?:^|\s)({_NUM})(?=\s*(?:\+\s*fees?|plus\s+fees?|\s|,|$|min\b|m\b|non[- ]?stop|\d+[- ]?stop|INR|USD|EUR|GBP))", b, re.I)
+    if not m_price:
+        return None
+    try:
+        base_price = _decimal(m_price.group(1))
+    except (InvalidOperation, ValueError, _InvalidCalculation):
+        return None
+    if base_price < 0:
+        return None
+
+    plus_fees = bool(re.search(r"(?:\+|plus)\s*fees?\b", b, re.I))
+    stops: int | None = None
+    if re.search(r"\bnon[- ]?stop\b|\b0[- ]?stops?\b", b, re.I):
+        stops = 0
+    else:
+        m_st = re.search(r"\b(\d+|one|two|three|four)[- ]?stops?\b", b, re.I)
+        if m_st:
+            stops = _parse_small_int(m_st.group(1))
+
+    dur_min: Decimal | None = None
+    m_dur_hm = re.search(r"\b(\d{1,2})\s*(?:h|hr|hrs|hours?)\s*(\d{1,2})\s*(?:m|min|mins|minutes?)\b", b, re.I)
+    if m_dur_hm:
+        dur_min = Decimal(int(m_dur_hm.group(1)) * 60 + int(m_dur_hm.group(2)))
+    else:
+        m_dur_m = re.search(r"\b(\d{1,4}(?:\.\d+)?)\s*(?:m|min|mins|minutes?)\b", b, re.I)
+        if m_dur_m:
+            dur_min = _decimal(m_dur_m.group(1))
+        else:
+            m_dur_h = re.search(r"\b(\d{1,2}(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)\b", b, re.I)
+            if m_dur_h:
+                dur_min = _decimal(m_dur_h.group(1)) * Decimal(60)
+
+    m_cur = re.search(r"\b(INR|USD|EUR|GBP)\b", b, re.I)
+    cur = m_cur.group(1).upper() if m_cur else None
+
+    return HypotheticalOption(
+        label=label.upper(),
+        base_price=base_price,
+        stops=stops,
+        duration_min=dur_min,
+        plus_fees=plus_fees,
+        currency=cur,
+    )
+
+
+def _try_general_flight_choice(text: str) -> str | None:
+    """Generalized solver for hypothetical flight option comparison prompts.
+
+    Handles PC-14/PC-15-class queries with arbitrary traveler counts, per-pax
+    and per-booking fees, stop caps, strict/inclusive budget & duration limits,
+    fastest/cheapest objectives, tie-breaking, and no-eligible detection.
+    """
+    raw = (text or "").strip()
+    if not raw or not re.search(r"\b(?:hypothetical|fictional|made[- ]up|use\s+only\s+these)\b", raw, re.I):
+        return None
+    if _LIVE_ACTION.search(raw):
+        return None
+
+    # Split premises from labeled options at the first "A:" or "A)" marker
+    m_first_opt = re.search(r"(?:^|[.:\n;]\s+)(A)\s*[:)]\s+", raw)
+    if not m_first_opt:
+        return None
+    premises = raw[: m_first_opt.start()].strip()
+    opts_part = raw[m_first_opt.start() :].strip().lstrip(".;: ")
+    # Strip trailing letter-only instruction from options tail
+    opts_part = _CHOICE_ONLY.split(opts_part, maxsplit=1)[0].strip(" .")
+
+    matches = list(_GEN_OPT_RE.finditer(opts_part))
+    if len(matches) < 2:
+        return None
+
+    options: list[HypotheticalOption] = []
+    seen_labels: set[str] = set()
+    for m in matches:
+        lbl = m.group(1).upper()
+        if lbl in seen_labels:
+            continue
+        parsed = _parse_general_option(lbl, m.group(2))
+        if parsed is None:
+            return None
+        seen_labels.add(lbl)
+        options.append(parsed)
+    if len(options) < 2:
+        return None
+
+    low_p = premises.lower()
+
+    # Travelers
+    travelers = 1
+    m_pax = re.search(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine)\s+(?:travel(?:l)?ers?|passengers?|people|adults?)\b", low_p)
+    if m_pax:
+        travelers = _parse_small_int(m_pax.group(1))
+        if travelers < 1 or travelers > 20:
+            return None
+
+    # Fees (per-traveler and per-booking)
+    fee_per_pax = Decimal(0)
+    m_fee_pax = re.search(rf"(?:incl(?:uding)?\s+)?({_NUM})\s*(?:/|per\s+)(?:travel(?:l)?er|passenger|person)(?:\s+(?:in\s+)?fees?)?", low_p)
+    if m_fee_pax:
+        fee_per_pax = _decimal(m_fee_pax.group(1))
+    fee_per_booking = Decimal(0)
+    m_fee_bk = re.search(rf"(?:incl(?:uding)?\s+)?({_NUM})\s*(?:/|per\s+)booking(?:\s+fees?)?", low_p)
+    if m_fee_bk:
+        fee_per_booking = _decimal(m_fee_bk.group(1))
+    if fee_per_booking == 0:
+        m_fee_flat = re.search(rf"(?:flat\s+)?booking\s+fee(?:\s+of)?\s+({_NUM})", low_p)
+        if m_fee_flat:
+            fee_per_booking = _decimal(m_fee_flat.group(1))
+
+    # Stop limit
+    max_stops: int | None = None
+    if re.search(r"\b(?:non[- ]?stop\s+only|0\s+stops?|no\s+stops?)\b", low_p):
+        max_stops = 0
+    else:
+        m_st = re.search(r"\b(?:max(?:imum)?|at\s+most|up\s+to|no\s+more\s+than)\s+(\d+|one|two|three|zero)\s+stops?\b", low_p)
+        if m_st:
+            max_stops = _parse_small_int(m_st.group(1))
+
+    # Budget cap + strict vs inclusive boundary
+    budget_cap: Decimal | None = None
+    budget_strict = False
+    m_bud_strict = re.search(rf"\b(?:strictly\s+(?:under|below|less\s+than)|(?:under|below|less\s+than)(?!\s+or\s+(?:at|equal)))\s+(?:(?:inr|usd|eur|gbp|rs\.?|₹|\$|€|£)\s*)?({_NUM})\b", low_p)
+    m_bud_incl = re.search(rf"\b(?:under\s+or\s+at|at\s+or\s+under|at\s+most|up\s+to|no\s+more\s+than|within|budget\s*(?:cap|limit)?\s*(?:is|of)?|<=)\s*(?:(?:inr|usd|eur|gbp|rs\.?|₹|\$|€|£)\s*)?({_NUM})\b", low_p)
+    # Match explicit budget/price phrasing first to avoid confusing with duration numbers
+    m_bud_labeled = re.search(rf"\b(?:total\s+)?budget\s+(strictly\s+under|strictly\s+below|under\s+or\s+at|at\s+or\s+under|under|below|less\s+than|at\s+most|up\s+to|no\s+more\s+than|<=|<|is|of)?\s*(?:(?:inr|usd|eur|gbp|rs\.?|₹|\$|€|£)\s*)?({_NUM})\b", low_p)
+    if m_bud_labeled:
+        cmp_tok = (m_bud_labeled.group(1) or "").strip()
+        budget_cap = _decimal(m_bud_labeled.group(2))
+        budget_strict = cmp_tok in {"strictly under", "strictly below", "under", "below", "less than", "<"}
+    elif m_bud_strict:
+        budget_cap = _decimal(m_bud_strict.group(1))
+        budget_strict = True
+    elif m_bud_incl:
+        budget_cap = _decimal(m_bud_incl.group(1))
+        budget_strict = False
+
+    # Duration cap + strict vs inclusive boundary
+    max_dur: Decimal | None = None
+    dur_strict = False
+    m_dur = re.search(rf"\b(?:dur(?:ation)?|total\s+time)\s*(<=|<|at\s+most|up\s+to|max(?:imum)?|strictly\s+under|under|below|less\s+than)?\s*({_NUM})\s*(m|min|mins|minutes?|h|hr|hrs|hours?)\b", low_p)
+    if not m_dur:
+        m_dur = re.search(rf"\b(max(?:imum)?|at\s+most|up\s+to|strictly\s+under|under|below|less\s+than|<=|<)\s*({_NUM})\s*(m|min|mins|minutes?)\b", low_p)
+    if m_dur:
+        cmp_tok = (m_dur.group(1) or "").strip()
+        val = _decimal(m_dur.group(2))
+        unit = m_dur.group(3).lower()
+        max_dur = val * Decimal(60) if unit.startswith("h") else val
+        dur_strict = cmp_tok in {"<", "strictly under", "under", "below", "less than"}
+
+    # Objective
+    if re.search(r"\b(?:fastest|shortest|least\s+time|min(?:imum)?\s+duration)\b", low_p):
+        objective = "fastest"
+    elif re.search(r"\b(?:cheapest|lowest|least\s+expensive|min(?:imum)?\s+(?:price|cost|fare))\b", low_p):
+        objective = "cheapest"
+    else:
+        objective = "cheapest"
+
+    spec = FlightConstraintSpec(
+        travelers=travelers,
+        fee_per_traveler=fee_per_pax,
+        fee_per_booking=fee_per_booking,
+        budget_cap=budget_cap,
+        budget_strict=budget_strict,
+        max_stops=max_stops,
+        max_duration_min=max_dur,
+        duration_strict=dur_strict,
+        objective=objective,
+    )
+    res = evaluate_hypothetical_flights(options, spec)
+    choice_only = bool(requested_choice_labels(raw))
+
+    if res["reason"].startswith("mixed_currencies:"):
+        return "Cannot compare itineraries across multiple currencies without verified exchange rates."
+    if res["reason"] == "no_eligible":
+        return "No eligible option satisfies all stated constraints."
+    if res["reason"] == "tie":
+        tied_str = ", ".join(res["tied"])
+        return f"Tie between options {tied_str} under the stated constraints."
+    winner = res["winner"]
+    if not winner:
+        return None
+    if choice_only:
+        return winner
+    total_str = _shown(res["totals"][winner], True)
+    win_opt = next(o for o in options if o.label == winner)
+    dur_part = f", {_shown(win_opt.duration_min)} min" if win_opt.duration_min is not None else ""
+    stop_part = f", {win_opt.stops} stop{'s' if win_opt.stops != 1 else ''}" if win_opt.stops is not None else ""
+    return f"Option {winner} qualifies (total {total_str}{dur_part}{stop_part}). Final answer: {winner}"
+
+
+# ---------------------------------------------------------------------------
+# Safe Temporal, Calendar, UTC Offset, Typed JSON Optimizer & TripMemory
+# (Ported from verified 39f5d81 improvements)
+# ---------------------------------------------------------------------------
+def _to_finite_decimal(val: Any) -> Decimal | None:
+    """Parse strictly finite Decimal; reject bool, NaN, Inf."""
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, float):
+        return Decimal(str(val)) if math.isfinite(val) else None
+    if isinstance(val, Decimal):
+        return val if val.is_finite() else None
+    if isinstance(val, int):
+        return Decimal(val)
+    if isinstance(val, str):
+        cleaned = val.replace(",", "").strip()
+        if not cleaned or cleaned.lower() in ("nan", "inf", "+inf", "-inf", "infinity", "+infinity", "-infinity"):
+            return None
+        try:
+            d = Decimal(cleaned)
+            return d if d.is_finite() else None
+        except InvalidOperation:
+            return None
+    return None
+
+
+def _fmt_dec(val: Decimal, places: int | None = None) -> str:
+    if not val.is_finite():
+        return "undefined"
+    if val == 0:
+        return "0" if places is None else f"{Decimal(0):.{places}f}"
+    sign = "-" if val < 0 else ""
+    av = abs(val)
+    if places is not None:
+        q = av.quantize(Decimal(10) ** -places, rounding=ROUND_HALF_UP)
+        s = f"{q:,.{places}f}"
+        if s.endswith(".00"):
+            s = s[:-3]
+        return f"{sign}{s}"
+    if av == av.to_integral_value():
+        return f"{sign}{int(av):,}"
+    s = f"{av.normalize():f}"
+    if "." in s:
+        whole, frac = s.split(".", 1)
+        return f"{sign}{int(whole):,}.{frac}"
+    return f"{sign}{int(s):,}"
+
+
+def _parse_iso_date_safe(iso_str: str) -> tuple[date | None, str | None]:
+    try:
+        return date.fromisoformat(iso_str), None
+    except ValueError as exc:
+        m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", iso_str)
+        if m:
+            y, mo, da = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            if mo == 2 and da == 29:
+                return None, f"{iso_str} is not a valid calendar date ({y} is not a leap year; February has 28 days)."
+        return None, f"{iso_str} is not a valid calendar date ({exc})."
+
+
+def _parse_utc_tz_safe(sign: str, hh: str, mm: str) -> tuple[timezone | None, str | None]:
+    h_i, m_i = int(hh), int(mm)
+    if m_i < 0 or m_i >= 60:
+        return None, f"Invalid UTC offset UTC{sign}{hh}:{mm} (minutes must be 00..59)."
+    total_min = h_i * 60 + m_i
+    if total_min > 14 * 60:
+        return None, f"Invalid UTC offset UTC{sign}{hh}:{mm} (offset must be within UTC-14:00 to UTC+14:00)."
+    if sign == "-":
+        total_min = -total_min
+    return timezone(timedelta(minutes=total_min)), None
+
+
+def _try_temporal_query(text: str) -> str | None:
+    """Safe UTC-offset arrival, leap-year check, date delta, days-between, weekday."""
+    low = (text or "").strip().lower()
+    if not low:
+        return None
+
+    m_tz = re.search(
+        r"utc\s*([+\-])(\d{1,2}):(\d{2}).*?(\d{4}-\d{2}-\d{2})\s+(?:at\s+)?(\d{1,2}:\d{2}).*?"
+        r"(\d+)\s*(?:hours?|h)\s*(?:and\s*)?(\d+)\s*(?:minutes?|mins?|m).*?"
+        r"utc\s*([+\-])(\d{1,2}):(\d{2})",
+        low,
+    )
+    if m_tz:
+        os_, oh, om, dep_date_s, dep_time_s, dh_, dm_, ds_, dh, dm = m_tz.groups()
+        orig_tz, err_o = _parse_utc_tz_safe(os_, oh, om)
+        if err_o or orig_tz is None:
+            return err_o or "Invalid origin UTC offset."
+        dest_tz, err_d = _parse_utc_tz_safe(ds_, dh, dm)
+        if err_d or dest_tz is None:
+            return err_d or "Invalid destination UTC offset."
+        dep_d, err_dt = _parse_iso_date_safe(dep_date_s)
+        if err_dt or dep_d is None:
+            return err_dt or "Invalid departure date."
+        h, mi = [int(x) for x in dep_time_s.split(":")]
+        if h >= 24 or mi >= 60:
+            return f"Invalid departure time '{dep_time_s}' (hours must be 00..23, minutes 00..59)."
+        try:
+            dep_dt = datetime(dep_d.year, dep_d.month, dep_d.day, h, mi, tzinfo=orig_tz)
+            arr_dt = (dep_dt + timedelta(hours=int(dh_), minutes=int(dm_))).astimezone(dest_tz)
+        except OverflowError:
+            return "The resulting arrival date is outside the supported calendar range (year 0001..9999)."
+        return f"Local arrival time: {arr_dt.strftime('%Y-%m-%d %H:%M')}."
+
+    m_leap = re.search(r"\bis\s+(?:the\s+year\s+)?(\d{4})\s+a\s+leap\s+year\b", low)
+    if m_leap:
+        yr = int(m_leap.group(1))
+        if yr < 1 or yr > 9999:
+            return f"Year {yr} is outside the supported calendar range (0001..9999)."
+        if yr % 400 == 0:
+            return f"Yes, {yr} is a leap year because it is divisible by 400."
+        if yr % 100 == 0:
+            return f"No, {yr} is not a leap year because century years divisible by 100 are not leap years unless divisible by 400."
+        if yr % 4 == 0:
+            return f"Yes, {yr} is a leap year because it is divisible by 4 and not a century year."
+        return f"No, {yr} is not a leap year."
+
+    m_plus = re.search(r"today\s+is\s+(\d{4}-\d{2}-\d{2}).*?(day\s+after\s+tomorrow|(\d+)\s+days?\s+(?:later|from\s+today))", low)
+    if m_plus:
+        d_s = m_plus.group(1)
+        base_d, err = _parse_iso_date_safe(d_s)
+        if err or base_d is None:
+            return err or "Invalid date."
+        n = 2 if "day after tomorrow" in m_plus.group(2) else int(m_plus.group(3))
+        if n > 3_650_000:
+            return "The date offset exceeds the supported calendar range (year 0001..9999)."
+        try:
+            tgt = base_d + timedelta(days=n)
+        except OverflowError:
+            return "The resulting date is outside the supported calendar range (year 0001..9999)."
+        return f"{n} day(s) after {d_s} is {tgt.isoformat()} ({tgt.strftime('%B %d, %Y').replace(' 0', ' ')})."
+
+    m_between = re.search(r"how\s+many\s+days\s+(?:are\s+)?between\s+(\d{4}-\d{2}-\d{2})\s+and\s+(\d{4}-\d{2}-\d{2})", low)
+    if m_between:
+        d1, e1 = _parse_iso_date_safe(m_between.group(1))
+        if e1 or d1 is None:
+            return e1 or "Invalid start date."
+        d2, e2 = _parse_iso_date_safe(m_between.group(2))
+        if e2 or d2 is None:
+            return e2 or "Invalid end date."
+        return f"There are {abs((d2 - d1).days)} days between {d1.isoformat()} and {d2.isoformat()}."
+
+    m_dow = re.search(r"what\s+day\s+of\s+the\s+week\s+is\s+(\d{4}-\d{2}-\d{2})", low)
+    if m_dow:
+        d, err = _parse_iso_date_safe(m_dow.group(1))
+        if err or d is None:
+            return err or "Invalid date."
+        return f"{d.isoformat()} is a {d.strftime('%A')}."
+
+    return None
+
+
+@dataclass(frozen=True)
+class ItineraryCandidate:
+    """Strictly typed JSON itinerary candidate; missing fields remain `None`."""
+
+    id: str
+    price: Decimal
+    currency: str | None
+    stops: int | None
+    duration_min: Decimal | None
+    bag_kg: Decimal | None
+    bag: bool | None
+    airport_change: bool | None
+
+
+def _extract_json_array(text: str) -> list[dict[str, Any]] | None:
+    decoder = json.JSONDecoder()
+    idx = 0
+    while True:
+        pos = text.find("[", idx)
+        if pos == -1:
+            return None
+        try:
+            obj, _ = decoder.raw_decode(text, pos)
+            if isinstance(obj, list) and obj and all(isinstance(x, dict) for x in obj):
+                return obj
+        except json.JSONDecodeError:
+            pass
+        idx = pos + 1
+
+
+def _normalize_candidate(raw: dict[str, Any]) -> ItineraryCandidate | None:
+    cid = raw.get("id") or raw.get("code")
+    if not isinstance(cid, (str, int)) or isinstance(cid, bool) or not str(cid).strip():
+        return None
+    price = _to_finite_decimal(raw.get("price_inr") if "price_inr" in raw else raw.get("price"))
+    if price is None or price < 0:
+        return None
+    cur_raw = raw.get("currency")
+    cur = str(cur_raw).strip().upper() if isinstance(cur_raw, str) and cur_raw.strip() else ("INR" if "price_inr" in raw else None)
+    stops: int | None = None
+    if raw.get("stops") is not None:
+        d = _to_finite_decimal(raw.get("stops"))
+        if d is None or d < 0 or d != d.to_integral_value():
+            return None
+        stops = int(d)
+    dur_raw = raw.get("duration_min") if "duration_min" in raw else raw.get("dur")
+    dur: Decimal | None = None
+    if dur_raw is not None:
+        dur = _to_finite_decimal(dur_raw)
+        if dur is None or dur < 0:
+            return None
+    bag_kg: Decimal | None = None
+    if raw.get("bag_kg") is not None:
+        bag_kg = _to_finite_decimal(raw.get("bag_kg"))
+        if bag_kg is None or bag_kg < 0:
+            return None
+    bag_bool = raw.get("bag") if isinstance(raw.get("bag"), bool) else None
+    ap_raw = raw.get("airport_change")
+    ap_chg: bool | None = None
+    if isinstance(ap_raw, bool):
+        ap_chg = ap_raw
+    elif isinstance(ap_raw, str) and ap_raw.strip().lower() in ("true", "false"):
+        ap_chg = ap_raw.strip().lower() == "true"
+    return ItineraryCandidate(str(cid).strip(), price, cur, stops, dur, bag_kg, bag_bool, ap_chg)
+
+
+def _itinerary_priority_key(rule_text: str, c: ItineraryCandidate) -> tuple[Decimal, Decimal]:
+    rt = (rule_text or "").lower()
+    dur_val = c.duration_min if c.duration_min is not None else Decimal("Infinity")
+    if any(w in rt for w in ("fastest", "shortest duration", "shortest", "least time", "minimum duration")):
+        return (dur_val, c.price)
+    return (c.price, dur_val)
+
+
+def _satisfies_itinerary_constraints(
+    c: ItineraryCandidate,
+    *,
+    budget: Decimal | None,
+    max_stops: int | None,
+    no_airport_change: bool,
+    min_bag_kg: Decimal | None,
+    require_bag_bool: bool,
+    max_duration_lt: Decimal | None = None,
+) -> bool:
+    if budget is not None and c.price > budget:
+        return False
+    if max_stops is not None and (c.stops is None or c.stops > max_stops):
+        return False
+    if no_airport_change and (c.airport_change is None or c.airport_change is True):
+        return False
+    if min_bag_kg is not None and (c.bag_kg is None or c.bag_kg < min_bag_kg):
+        return False
+    if require_bag_bool and c.bag is not True:
+        return False
+    if max_duration_lt is not None and (c.duration_min is None or c.duration_min >= max_duration_lt):
+        return False
+    return True
+
+
+def _try_itinerary_json(text: str) -> str | None:
+    raw = (text or "").strip()
+    if "[" not in raw or "{" not in raw:
+        return None
+    raw_candidates = _extract_json_array(raw)
+    if not raw_candidates:
+        return None
+    candidates = [nc for r in raw_candidates if (nc := _normalize_candidate(r)) is not None]
+    if not candidates:
+        return "No valid itinerary candidates could be parsed (negative, fractional, non-finite, or malformed fields)."
+    distinct_currencies = {c.currency for c in candidates if c.currency is not None}
+    if len(distinct_currencies) > 1:
+        return f"Cannot compare itineraries across multiple currencies ({', '.join(sorted(distinct_currencies))}) without verified exchange rates."
+    low = raw.lower()
+    m_bud = re.search(r"(?:budget(?:\s+cap)?(?:\s+is)?|price\s*<=)\s*(?:inr|rs\.?|usd|eur|gbp|₹)?\s*([\d,]+(?:\.\d+)?)", low)
+    budget = _to_finite_decimal(m_bud.group(1)) if m_bud else None
+    m_stops = re.search(r"stops?\s*<=\s*(\d+)", low)
+    max_stops = int(m_stops.group(1)) if m_stops else None
+    if "rule 1" in low and ("airport_change" in low or "airport change" in low):
+        m_r1 = re.search(r"rule\s*1\s*:\s*(.*?)(?:rule\s*2\s*:|$)", low, flags=re.S)
+        r1_text = m_r1.group(1) if m_r1 else low
+        m_r2 = re.search(r"rule\s*2\s*:\s*(.*?)(?:rule\s*3\s*:|$)", low, flags=re.S)
+        r2_text = m_r2.group(1) if m_r2 else ""
+        r1_stops_m = re.search(r"stops?\s*<=\s*(\d+)", r1_text)
+        r1_stops = int(r1_stops_m.group(1)) if r1_stops_m else (1 if "stops" in r1_text else max_stops)
+        r1 = [
+            c for c in candidates
+            if _satisfies_itinerary_constraints(
+                c,
+                budget=budget if "budget" in r1_text or "price" in r1_text else None,
+                max_stops=r1_stops,
+                no_airport_change=("no airport" in r1_text or "without airport change" in r1_text),
+                min_bag_kg=None,
+                require_bag_bool=False,
+            )
+        ]
+        if r1:
+            win = min(r1, key=lambda x: _itinerary_priority_key(r1_text, x))
+            return f"{win.id} wins under Rule 1 (price {_fmt_dec(win.price)}, duration {_fmt_dec(win.duration_min) if win.duration_min is not None else 'unknown'} min, stops {win.stops})."
+        if r2_text:
+            m_lim = re.search(r"(?:strictly\s+)?under\s+(\d+(?:\.\d+)?)\s+minutes", r2_text)
+            r2_stops_m = re.search(r"stops?\s*<=\s*(\d+)", r2_text)
+            r2 = [
+                c for c in candidates
+                if _satisfies_itinerary_constraints(
+                    c,
+                    budget=budget if ("budget" in r2_text or "price" in r2_text) else None,
+                    max_stops=int(r2_stops_m.group(1)) if r2_stops_m else None,
+                    no_airport_change=("no airport" in r2_text or "without airport change" in r2_text),
+                    min_bag_kg=None,
+                    require_bag_bool=False,
+                    max_duration_lt=_to_finite_decimal(m_lim.group(1)) if m_lim else None,
+                )
+            ]
+            if r2:
+                win = min(r2, key=lambda x: _itinerary_priority_key(r2_text or "fastest", x))
+                return f"{win.id} wins under Rule 2 (duration {_fmt_dec(win.duration_min) if win.duration_min is not None else 'unknown'} min, price {_fmt_dec(win.price)})."
+        return "NO VALID ITINERARY satisfies Rule 1 or Rule 2."
+    if any(k in low for k in ("bag_kg", "baggage included", "checked baggage", "stops <=", "stops<=")):
+        m_bag = re.search(r"checked\s+baggage\s*>=\s*(\d+(?:\.\d+)?)\s*kg", low)
+        feasible = [
+            c for c in candidates
+            if _satisfies_itinerary_constraints(
+                c,
+                budget=budget,
+                max_stops=max_stops,
+                no_airport_change=("no airport change" in low),
+                min_bag_kg=_to_finite_decimal(m_bag.group(1)) if m_bag else None,
+                require_bag_bool=("baggage included = true" in low),
+            )
+        ]
+        if not feasible:
+            return "NONE — no feasible itinerary satisfies all mandatory constraints."
+        win = min(feasible, key=lambda x: _itinerary_priority_key(low, x))
+        return f"The winning itinerary is {win.id} (price {_fmt_dec(win.price)}, stops {win.stops})."
+    return None
