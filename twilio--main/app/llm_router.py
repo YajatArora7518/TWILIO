@@ -142,7 +142,16 @@ def is_unsupported_language(text: str) -> bool:
     cleaned = (text or "").strip()
     if not cleaned:
         return False
-    return bool(_UNSUPPORTED_LANG_CUES_RE.search(cleaned))
+    # Require meaningful evidence for transliterated Hindi; airport and city names
+    # can otherwise collide with single short tokens such as "se" or "ka".
+    roman_hindi = re.findall(r"[a-zA-Z]+", cleaned.lower())
+    strong = {"mujhe", "muje", "dikhao", "chahiye", "batao", "bataiye",
+              "kijiye", "dijiye", "kaunsi", "kaunsa", "kitna", "kitne",
+              "nahi", "nahin", "sasti", "sabse", "parso"}
+    non_latin = re.findall(r"[\u0900-\u097f\u0400-\u052f\u0600-\u06ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]", cleaned)
+    return bool(_UNSUPPORTED_LANG_CUES_RE.search(cleaned)
+                or (len(non_latin) >= 2 and len(non_latin) >= sum(c.isascii() and c.isalpha() for c in cleaned))
+                or (set(roman_hindi) & strong and detect_user_language(cleaned) != "en"))
 
 
 def detect_user_language(text: str) -> str:
@@ -162,11 +171,7 @@ def detect_user_language(text: str) -> str:
 
 
 def language_instruction(lang: str) -> str:
-    if lang == "hi":
-        return "Reply strictly in Hindi (Devanagari script). Keep codes, numbers, and URLs exact."
-    if lang == "hinglish":
-        return "Reply naturally in Hinglish (Roman Hindi/English mix). Keep codes, numbers, and URLs exact."
-    return "Reply strictly in English."
+    return "Reply strictly in English. Keep codes, numbers, and URLs exact."
 
 
 _ONES = (
@@ -265,10 +270,14 @@ def _speak_currency_match(match: re.Match[str]) -> str:
 
 
 def normalize_speech_text(text: str) -> str:
-    """Normalize currency amounts, durations, and route symbols for natural TTS speech."""
+    """Normalize currency amounts, durations, markdown links/URLs, and symbols for natural TTS speech."""
     if not text:
         return text
-    out = _CURRENCY_AMOUNT_RE.sub(_speak_currency_match, text)
+    out = _MARKDOWN_LINK_RE.sub(r"\1", text)
+    out = _BARE_URL_RE.sub("", out)
+    out = _HEADER_RE.sub("", out)
+    out = _BULLET_RE.sub("", out)
+    out = _CURRENCY_AMOUNT_RE.sub(_speak_currency_match, out)
     # Compact flight durations: "2h 15m" -> "2 hours and 15 minutes"
     def _hm(m: re.Match[str]) -> str:
         h, mins = int(m.group(1)), int(m.group(2))
@@ -340,7 +349,7 @@ def format_voice_chunk(chunk: str) -> str:
 
 # ── Explicit 11-intent classifier (lightweight deterministic routing hint) ──
 INTENTS_WITHOUT_TOOLS = frozenset(
-    {"GENERAL_CONVERSATION", "FLIGHT_KNOWLEDGE", "GOODBYE", "CANCEL"}
+    {"GENERAL_CONVERSATION", "FLIGHT_KNOWLEDGE", "GOODBYE", "CANCEL", "REASONING_QUERY"}
 )
 
 _FLIGHT_NUMBER_RE = re.compile(r"\b(?:[A-Z]{2}|[0-9][A-Z]|[A-Z][0-9])\s*-?\s*\d{2,4}\b", re.IGNORECASE)
@@ -401,7 +410,25 @@ _GOODBYE_RE = re.compile(
     r"(?:[\s,!.]*(?:bye|goodbye|good\s+bye|see\s+you|take\s+care|have\s+a\s+(?:good|nice|great)\s+day|thanks|thank\s+you))*[!.?\s]*$",
     re.IGNORECASE,
 )
-_CANCEL_RE = re.compile(r"^\s*(?:cancel|stop|never\s*mind|nevermind|forget\s+it|reset|start\s+over|clear\s+search|abort)[!.?\s]*$", re.IGNORECASE)
+_CANCEL_RE = re.compile(
+    r"^\s*(?:(?:please|kindly)\s+|(?:can|could|would)\s+you\s+|i\s+(?:want|would\s+like)\s+to\s+)?"
+    r"(?:cancel|stop|never\s*mind|nevermind|forget\s+it|reset|start\s+over|clear\s+search|abort"
+    r"|(?:cancel|stop|abort|clear|reset)\s+(?:(?:this|my|the|our|current)\s+){0,2}(?:flight\s+)?search)"
+    r"(?:\s*,?\s*please)?[!.?\s]*$", re.IGNORECASE,
+)
+_SELF_CONTAINED_RE = re.compile(
+    r"\b(?:hypothetical(?:ly)?|fictional|(?:made[- ]up|invented|imaginary)\s+(?:flight|airline|scenario|example|problem)|(?:reasoning|logic|logical|math|arithmetic)\s+(?:quiz|puzzle|problem|exercise|question)"
+    r"|self[- ]contained|(?:do\s+not|don['’]t|no\s+need\s+to)\s+(?:search|look\s+up|use\s+(?:the\s+)?(?:flight\s+)?tools))\b",
+    re.IGNORECASE,
+)
+
+
+def is_self_contained_reasoning(text: str) -> bool:
+    """Recognize explicit reasoning-only requests, even with an active flight search."""
+    from app.reasoning import requested_choice_labels
+    return bool(_SELF_CONTAINED_RE.search(text or "") or requested_choice_labels(text or ""))
+
+
 _KNOWLEDGE_CUE_RE = re.compile(
     r"\b(?:what\s+(?:is|are|does|do)|explain|meaning\s+of|define|difference\s+between|how\s+(?:does|do|early|long\s+before)|"
     r"layover|stopover|red[- ]eye|boarding\s+pass|check[- ]?in|baggage\s+allowance|carry[- ]?on|checked\s+bag|"
@@ -445,6 +472,8 @@ def classify_turn_intent(
         return "GOODBYE"
     if _CANCEL_RE.match(text):
         return "CANCEL"
+    if is_self_contained_reasoning(text):
+        return "REASONING_QUERY"
     if _SMS_CUE_RE.search(text):
         return "SMS_CONSENT"
 
@@ -804,7 +833,7 @@ class LLMRouter:
         self,
         *,
         messages: list[dict[str, Any]],
-        tools: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None,
         temperature: float = 0.2,
     ) -> tuple[Any, ProviderEndpoint, bool]:
         """Execute a completion with automatic fallback when `mode == 'auto'`."""
@@ -819,10 +848,10 @@ class LLMRouter:
                 kwargs: dict[str, Any] = {
                     "model": ep.model,
                     "messages": messages,
-                    "tools": tools,
-                    "tool_choice": "auto",
                     "temperature": temperature,
                 }
+                if tools is not None:
+                    kwargs.update(tools=tools, tool_choice="auto")
                 if ep.extra_body:
                     kwargs["extra_body"] = ep.extra_body
                 resp = client.chat.completions.create(**kwargs)
@@ -839,7 +868,7 @@ class LLMRouter:
         self,
         *,
         messages: list[dict[str, Any]],
-        tools: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None,
         temperature: float = 0.2,
     ) -> tuple[Any, ProviderEndpoint, bool]:
         """Async completion with automatic fallback when `mode == 'auto'`."""
@@ -854,10 +883,10 @@ class LLMRouter:
                 kwargs: dict[str, Any] = {
                     "model": ep.model,
                     "messages": messages,
-                    "tools": tools,
-                    "tool_choice": "auto",
                     "temperature": temperature,
                 }
+                if tools is not None:
+                    kwargs.update(tools=tools, tool_choice="auto")
                 if ep.extra_body:
                     kwargs["extra_body"] = ep.extra_body
                 resp = await client.chat.completions.create(**kwargs)

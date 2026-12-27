@@ -78,11 +78,13 @@ def _hour_window_param(
     d_end = int(dep_to.split(":")[0]) if dep_to else 23
     # Include the hour containing minute > 0 cleanly (capped at 23).
     if dep_to and time_to_minutes(dep_to) % 60 > 0:
-        d_end = min(23, d_end)
+        d_end = min(23, d_end + 1)
     if not arr_from and not arr_to:
         return f"{d_start},{d_end}"
     a_start = int(arr_from.split(":")[0]) if arr_from else 0
     a_end = int(arr_to.split(":")[0]) if arr_to else 23
+    if arr_to and time_to_minutes(arr_to) % 60 > 0:
+        a_end = min(23, a_end + 1)
     return f"{d_start},{d_end},{a_start},{a_end}"
 
 
@@ -244,7 +246,7 @@ def build_search_params(
     if inc_codes:
         params["include_airlines"] = ",".join(inc_codes)
         constraints_sent["include_airlines"] = inc_codes
-    elif exc_codes:
+    if exc_codes:
         params["exclude_airlines"] = ",".join(exc_codes)
         constraints_sent["exclude_airlines"] = exc_codes
 

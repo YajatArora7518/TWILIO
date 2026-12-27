@@ -475,14 +475,14 @@ class TestVoiceSessionLiveIntegration:
         )
         assert mock_res["mode"] == "mock_testing_only"
 
-    def test_gemini_async_tool_loop_and_multilingual_prompt(self, monkeypatch) -> None:
+    def test_gemini_async_tool_loop_and_english_only_prompt(self, monkeypatch) -> None:
         monkeypatch.setenv("LLM_MODEL", "gemini-3.5-flash-lite")
         engine, _ = _make_engine()
         session = VoiceSession(
             session_id="u_llm", engine=engine, mode="live", enable_deterministic_replies=False
         )
         sys_prompt = session.messages[0]["content"]
-        assert "Hindi" in sys_prompt and "Hinglish" in sys_prompt and "English" in sys_prompt
+        assert "Reply in English only" in sys_prompt
 
         step = {"n": 0}
 
@@ -540,14 +540,14 @@ class TestVoiceSessionLiveIntegration:
                     assert assistant_tool_msg["tool_calls"][0]["extra_content"]["google"]["thought_signature"] == "sig_test_123"
                     msg = SimpleNamespace(
                         role="assistant",
-                        content="DEL se BOM ki sabse sasti nonstop matching flight IndiGo 6E 201 hai (INR 5,200).",
+                        content="The cheapest matching nonstop DEL to BOM flight is IndiGo 6E 201 (INR 5,200).",
                         tool_calls=None,
                     )
                 return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
 
         fake_client = SimpleNamespace(chat=SimpleNamespace(completions=FakeCompletions()))
         reply = asyncio.run(
-            session.achat(f"Delhi se Mumbai {FUTURE_DEP} nonstop flights dikhao", client=fake_client)
+            session.achat(f"Show nonstop flights from Delhi to Mumbai on {FUTURE_DEP}", client=fake_client)
         )
         assert "IndiGo 6E 201" in reply
         assert len(session.last_search_results) == 2

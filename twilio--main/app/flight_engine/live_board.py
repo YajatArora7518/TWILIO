@@ -181,12 +181,11 @@ class LiveFlightBoard:
             st = self._sessions.get(key)
             if st is None or st.result is None:
                 return None
-            for pool in (st.result.offers, st.result.unfiltered_offers):
-                for offer in pool:
-                    if offer.offer_id == offer_id:
-                        st.selected_return = offer
-                        st.version += 1
-                        return offer
+            for offer in st.result.offers:
+                if offer.offer_id == offer_id:
+                    st.selected_return = offer
+                    st.version += 1
+                    return offer
             return None
 
     def clear(self, *, session_id: str | None = None) -> int:
@@ -230,10 +229,9 @@ class LiveFlightBoard:
         for cand_res in (res, out_res):
             if cand_res is None:
                 continue
-            for pool in (cand_res.offers, cand_res.unfiltered_offers):
-                for offer in pool:
-                    if offer.offer_id == target:
-                        return offer, cand_res, sel_out
+            for offer in cand_res.offers:
+                if offer.offer_id == target:
+                    return offer, cand_res, sel_out
         return None, res, sel_out
 
     def _serialize_state(
@@ -270,7 +268,9 @@ class LiveFlightBoard:
             }
 
         res = st.result
-        base_pool = list(res.offers) if res.offers else list(res.unfiltered_offers)
+        # Empty matching results must stay empty: the provider pool can contain
+        # flights which violate the hard constraints.
+        base_pool = list(res.offers)
         if direct_only:
             base_pool = [o for o in base_pool if o.stops == 0]
 

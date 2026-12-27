@@ -10,7 +10,7 @@ import threading
 import time
 import uuid
 from collections import deque
-from contextlib import asynccontextmanager, closing, suppress
+from contextlib import aclosing, asynccontextmanager, closing, suppress
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
 
@@ -789,6 +789,21 @@ def api_flights_send_sms(payload: DashboardSmsPayload):
         return _error_response(400, "invalid_phone", "Invalid recipient phone number format.")
     if not is_safe_http_url(payload.handoff_url):
         return _error_response(400, "invalid_url", "Invalid booking handoff URL.")
+    parsed_handoff = urlparse(payload.handoff_url.strip())
+    handoff_match = re.fullmatch(r"/book/([A-Za-z0-9_-]{8,128})", parsed_handoff.path or "")
+    if not handoff_match:
+        return _error_response(
+            400,
+            "invalid_handoff_url",
+            "SMS handoff links must reference a verified booking handoff issued by this server.",
+        )
+    handoff_rec, handoff_status = handoff_store.get(handoff_match.group(1))
+    if handoff_status != "ok" or handoff_rec is None:
+        return _error_response(
+            400,
+            "handoff_not_found_or_expired",
+            "Booking handoff link was not issued by this server or has expired. Please fetch fresh booking options.",
+        )
     body = (
         f"SkyLine Flight Handoff ({payload.route})\n"
         f"Partner: {payload.provider_name}"
@@ -935,24 +950,42 @@ def _get_ws_lock(websocket: WebSocket) -> asyncio.Lock:
     return lock
 
 
-async def _send_token(websocket: WebSocket, token: str, last: bool) -> None:
-    lock = _get_ws_lock(websocket)
-    async with lock:
-        await websocket.send_text(
-            json.dumps({"type": "text", "token": token, "last": last})
-        )
+class _TurnOutput:
+    """Fence one turn's output, including its progress message and terminal frame."""
+
+    def __init__(self, websocket: WebSocket):
+        self.websocket = websocket
+        self.lock = _get_ws_lock(websocket)
+        self.active = True
+        self.terminal = False
+
+    def invalidate(self) -> None:
+        self.active = False
+
+    async def send(self, token: str, *, last: bool) -> bool:
+        async with self.lock:
+            if not self.active or self.terminal:
+                return False
+            await self.websocket.send_text(
+                json.dumps({"type": "text", "token": token, "last": last})
+            )
+            if last:
+                self.terminal = True
+            return True
 
 
-async def _stream_text(websocket: WebSocket, text: str) -> None:
+async def _stream_text(output: _TurnOutput, text: str) -> None:
     """Stream text word-by-word as ConversationRelay tokens."""
     chunks = _chunk_text(text)
     for i, chunk in enumerate(chunks):
         is_last = i == len(chunks) - 1
-        await _send_token(websocket, chunk, last=is_last)
-        await asyncio.sleep(0.01)
+        if not await output.send(chunk, last=is_last):
+            return
+        if not is_last:
+            await asyncio.sleep(0.01)
 
 
-async def _handle_turn(websocket: WebSocket, session: VoiceSession, user_text: str) -> None:
+async def _handle_turn(output: _TurnOutput, session: VoiceSession, user_text: str) -> None:
     emitted_any = False
     progress_sent = False
 
@@ -960,39 +993,41 @@ async def _handle_turn(websocket: WebSocket, session: VoiceSession, user_text: s
         nonlocal progress_sent
         await asyncio.sleep(2.5)
         if not emitted_any:
-            progress_sent = True
             msg = (
                 "One moment please, I am preparing your answer. "
                 if session.response_format == "voice"
                 else "One moment... "
             )
-            await _send_token(websocket, msg, last=False)
+            progress_sent = await output.send(msg, last=False)
 
     progress_task = asyncio.create_task(_send_progress_if_slow())
-    try:
-        async for chunk in session.achat_stream(user_text):
-            if chunk:
-                await _send_token(websocket, chunk, last=False)
-                emitted_any = True
+
+    async def _stop_progress() -> None:
         progress_task.cancel()
         with suppress(asyncio.CancelledError):
             await progress_task
+
+    try:
+        # Close even when cancellation arrives while the generator is suspended
+        # at yield (e.g., while sending a chunk to the caller).
+        async with aclosing(session.achat_stream(user_text)) as stream:
+            async for chunk in stream:
+                if chunk:
+                    if not await output.send(chunk, last=False):
+                        return
+                    emitted_any = True
+        await _stop_progress()
         if emitted_any or progress_sent:
-            await _send_token(websocket, "", last=True)
+            await output.send("", last=True)
         else:
             await _stream_text(
-                websocket,
+                output,
                 "Sorry, I didn't get a response. Could you please say that again?",
             )
     except asyncio.CancelledError:
-        progress_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await progress_task
         raise
     except Exception as exc:
-        progress_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await progress_task
+        await _stop_progress()
         err_code, user_msg = classify_runtime_error(exc)
         secrets_to_hide = (
             os.getenv("SERPAPI_API_KEY", ""),
@@ -1005,7 +1040,32 @@ async def _handle_turn(websocket: WebSocket, session: VoiceSession, user_text: s
             f"[WS error] session={session.session_id} code={err_code} "
             f"provider={session.router.mode} model={session.router.local.model} err={safe_err}"
         )
-        await _stream_text(websocket, user_msg)
+        await _stream_text(output, user_msg)
+    finally:
+        await _stop_progress()
+
+
+def _ws_positive_seconds(name: str, default: float) -> float:
+    try:
+        value = float(os.getenv(name, str(default)))
+        if 0.0 < value < float("inf"):
+            return value
+    except ValueError:
+        pass
+    return default
+
+
+def _consume_task_result(task: asyncio.Task) -> None:
+    """Observe detached tasks' exceptions after a connection has been closed."""
+    if not task.cancelled():
+        task.exception()
+
+
+class _ActiveTurn:
+    def __init__(self, output: _TurnOutput, worker: asyncio.Task):
+        self.output = output
+        self.worker = worker
+        self.monitor: asyncio.Task | None = None
 
 
 def _dtmf_to_prompt(digit: str, session: VoiceSession) -> tuple[str | None, str | None]:
@@ -1076,45 +1136,110 @@ async def conversation_relay_ws(websocket: WebSocket):
     await websocket.accept()
     session = _build_ws_session(websocket, call_sid=bound_call_sid)
     client_ip = _get_client_ip(websocket)
-    current_task: asyncio.Task | None = None
+    current_turn: _ActiveTurn | None = None
+    closing_connection = False
+    turn_timeout = _ws_positive_seconds("WS_TURN_TIMEOUT_SECONDS", 45.0)
+    cancel_grace = _ws_positive_seconds("WS_CANCEL_GRACE_SECONDS", 0.5)
     try:
         ws_limit = max(5, int(os.getenv("WS_MAX_MSGS_PER_MIN", "60")))
     except ValueError:
         ws_limit = 60
 
-    async def cancel_current() -> None:
-        nonlocal current_task
-        if current_task and not current_task.done():
-            current_task.cancel()
-            with suppress(asyncio.CancelledError):
-                await current_task
-        current_task = None
+    async def close_stalled_connection() -> None:
+        nonlocal closing_connection
+        closing_connection = True
+        with suppress(RuntimeError, WebSocketDisconnect):
+            await websocket.close(code=1011, reason="Previous request did not stop in time.")
 
+    async def cancel_current(*, close_on_stall: bool = True) -> bool:
+        """Cancel and fence the old turn, without waiting indefinitely for a provider."""
+        nonlocal current_turn
+        turn, current_turn = current_turn, None
+        if turn is None:
+            return not closing_connection
+        turn.output.invalidate()
+        pending = {
+            task for task in (turn.monitor, turn.worker)
+            if task is not None and not task.done()
+        }
+        for task in pending:
+            if not task.cancelling():
+                task.cancel()
+        if pending:
+            _, pending = await asyncio.wait(pending, timeout=cancel_grace)
+        if pending:
+            # A cancellation-resistant worker could still mutate the VoiceSession.
+            # Never reuse that session for a new prompt.
+            if close_on_stall:
+                await close_stalled_connection()
+            return False
+        return not closing_connection
+
+    async def watch_turn(turn: _ActiveTurn) -> None:
+        done, _ = await asyncio.wait({turn.worker}, timeout=turn_timeout)
+        if done or current_turn is not turn or turn.output.terminal:
+            return
+        turn.output.invalidate()
+        turn.worker.cancel()
+        done, _ = await asyncio.wait({turn.worker}, timeout=cancel_grace)
+        if current_turn is not turn or closing_connection:
+            return
+        # Use a new fenced output only for this timed-out turn. A subsequent
+        # prompt/interrupt can invalidate it, just like ordinary responses.
+        turn.output = _TurnOutput(websocket)
+        await turn.output.send(
+            "Sorry, that request took too long. Please try again.", last=True
+        )
+        if not done and current_turn is turn:
+            await close_stalled_connection()
+
+    def start_turn(*, user_text: str | None = None, direct_reply: str | None = None) -> None:
+        nonlocal current_turn
+        output = _TurnOutput(websocket)
+        if direct_reply is not None:
+            worker = asyncio.create_task(_stream_text(output, direct_reply))
+        else:
+            worker = asyncio.create_task(_handle_turn(output, session, user_text or ""))
+        worker.add_done_callback(_consume_task_result)
+        turn = _ActiveTurn(output, worker)
+        current_turn = turn
+        turn.monitor = asyncio.create_task(watch_turn(turn))
+        turn.monitor.add_done_callback(_consume_task_result)
+
+    disconnected = False
     try:
-        while True:
+        while not closing_connection:
             raw = await websocket.receive_text()
+            if closing_connection:
+                break
             ok_rl, retry_after = rate_limiter.check("ws_msg", client_ip, limit=ws_limit, window_seconds=60.0)
             if not ok_rl:
-                await _stream_text(
-                    websocket,
-                    f"You're sending messages too quickly. Please wait {retry_after} seconds and try again.",
-                )
+                if not await cancel_current():
+                    break
+                start_turn(direct_reply=f"You're sending messages too quickly. Please wait {retry_after} seconds and try again.")
                 continue
             if len(raw) > 16_384:
-                await _stream_text(websocket, "Message is too large. Please send a shorter request.")
+                if not await cancel_current():
+                    break
+                start_turn(direct_reply="Message is too large. Please send a shorter request.")
                 continue
             try:
                 data = json.loads(raw)
             except json.JSONDecodeError:
-                await _stream_text(websocket, "Invalid message format. Please try again.")
+                if not await cancel_current():
+                    break
+                start_turn(direct_reply="Invalid message format. Please try again.")
                 continue
             if not isinstance(data, dict):
-                await _stream_text(websocket, "Invalid message payload. Please try again.")
+                if not await cancel_current():
+                    break
+                start_turn(direct_reply="Invalid message payload. Please try again.")
                 continue
             msg_type = data.get("type")
 
             if msg_type == "setup":
-                await cancel_current()
+                if not await cancel_current():
+                    break
                 caller = str(data.get("from", ""))[:40]
                 raw_sid = str(data.get("callSid") or "").strip()[:80]
                 # Lock Twilio-ticketed calls to the verified CallSid from /twiml.
@@ -1124,12 +1249,13 @@ async def conversation_relay_ws(websocket: WebSocket):
 
             elif msg_type == "prompt":
                 user_text = str(data.get("voicePrompt") or "").strip()
+                if not await cancel_current():
+                    break
                 if not user_text:
-                    await cancel_current()
-                    await _stream_text(websocket, "I didn't catch that. Could you please repeat?")
+                    start_turn(direct_reply="I didn't catch that. Could you please repeat?")
                     continue
                 if len(user_text) > 2000:
-                    await _stream_text(websocket, "Please keep your request under 2000 characters.")
+                    start_turn(direct_reply="Please keep your request under 2000 characters.")
                     continue
                 secrets_to_hide = (
                     os.getenv("SERPAPI_API_KEY", ""),
@@ -1138,29 +1264,35 @@ async def conversation_relay_ws(websocket: WebSocket):
                     os.getenv("ADMIN_API_TOKEN", ""),
                 )
                 print(f"[prompt] ({session.session_id}) {redact_secrets(user_text, secrets_to_hide)}")
-                await cancel_current()
-                current_task = asyncio.create_task(_handle_turn(websocket, session, user_text))
+                start_turn(user_text=user_text)
 
             elif msg_type == "dtmf":
                 digit = str(data.get("digit", "")).strip()
                 print(f"[dtmf] ({session.session_id}) digit={digit}")
-                await cancel_current()
+                if not await cancel_current():
+                    break
                 direct_reply, llm_prompt = _dtmf_to_prompt(digit, session)
                 if direct_reply:
-                    current_task = asyncio.create_task(_stream_text(websocket, direct_reply))
+                    start_turn(direct_reply=direct_reply)
                 elif llm_prompt:
-                    current_task = asyncio.create_task(_handle_turn(websocket, session, llm_prompt))
+                    start_turn(user_text=llm_prompt)
 
             elif msg_type == "interrupt":
                 print(f"[interrupt] ({session.session_id}) {data.get('utteranceUntilInterrupt', '')}")
-                await cancel_current()
+                if not await cancel_current():
+                    break
 
             elif msg_type == "error":
                 err_desc = redact_secrets(str(data.get("description") or data.get("message") or "unknown"), ())[:200]
                 print(f"[ws-error] ({session.session_id}) {err_desc}")
-                await cancel_current()
+                if not await cancel_current():
+                    break
 
     except WebSocketDisconnect:
-        await cancel_current()
-        _ws_send_locks.pop(id(websocket), None)
-        print(f"[ws] disconnected ({session.session_id})")
+        disconnected = True
+    finally:
+        try:
+            await cancel_current(close_on_stall=not disconnected)
+        finally:
+            _ws_send_locks.pop(id(websocket), None)
+            print(f"[ws] disconnected ({session.session_id})")

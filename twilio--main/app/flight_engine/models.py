@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import os
 import re
 from datetime import date, datetime, timezone
 from enum import Enum
 from typing import Any, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -16,6 +18,16 @@ _LANG_CODE_RE = re.compile(r"^[a-z]{2}(?:-[a-zA-Z]{2})?$")
 
 # Provider maximum total seated passengers supported by Google Flights.
 MAX_SEATED_PASSENGERS = 9
+DEFAULT_TIMEZONE = "Asia/Kolkata"
+
+
+def local_today_date(tz_name: str | None = None) -> date:
+    """Date according to the same configured timezone used by conversation guards."""
+    tz_key = (tz_name or os.getenv("APP_TIMEZONE", DEFAULT_TIMEZONE)).strip() or DEFAULT_TIMEZONE
+    try:
+        return datetime.now(ZoneInfo(tz_key)).date()
+    except (ZoneInfoNotFoundError, ValueError):
+        return datetime.now().date()
 
 
 def _normalize_hhmm(value: str | None) -> str | None:
@@ -77,8 +89,8 @@ class RankingWeights(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    price_weight: float = Field(default=0.6, ge=0.0)
-    duration_weight: float = Field(default=0.4, ge=0.0)
+    price_weight: float = Field(default=0.6, ge=0.0, allow_inf_nan=False)
+    duration_weight: float = Field(default=0.4, ge=0.0, allow_inf_nan=False)
 
     @model_validator(mode="after")
     def _ensure_nonzero_sum(self) -> "RankingWeights":
@@ -119,8 +131,10 @@ class FlightSearchRequest(BaseModel):
         description="Maximum stops allowed: 0 (nonstop), 1, 2, or None (any).",
     )
     max_budget: float | None = Field(
-        default=None, gt=0, description="Maximum total fare in the selected currency."
+        default=None, gt=0, allow_inf_nan=False, description="Maximum total fare in the selected currency."
     )
+    max_budget_exclusive: bool = Field(default=False, description="True for strictly below the budget, false for at or below.")
+    max_duration_minutes: int | None = Field(default=None, ge=0, description="Maximum elapsed minutes per flight leg, inclusive.")
     currency: str = Field(
         default="INR", description="3-letter ISO 4217 currency code (default: INR)."
     )
@@ -215,12 +229,15 @@ class FlightSearchRequest(BaseModel):
 
     @model_validator(mode="after")
     def _validate_cross_fields(self) -> "FlightSearchRequest":
-        today = date.today()
+        today = local_today_date()
         if self.departure_date < today:
             raise ValueError(
                 f"Departure date {self.departure_date.isoformat()} is in the past "
                 f"(today is {today.isoformat()})."
             )
+
+        if self.max_budget is None:
+            self.max_budget_exclusive = False
 
         # Infer trip_type when omitted.
         if self.trip_type is None:

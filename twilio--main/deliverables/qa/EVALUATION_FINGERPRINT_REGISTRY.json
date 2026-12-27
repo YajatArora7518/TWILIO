@@ -2343,6 +2343,2506 @@
     "d6cb815d3df0a772c504": {
       "id": "I4-ER-20",
       "batch": "v2_iter4_150"
+    },
+    "cf9aaf75febe596afd43": {
+      "id": "W1-001",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "94db860800caaf15752e": {
+      "id": "W1-002",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "9c7de808c7910224cba7": {
+      "id": "W1-003",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "9ed4c32fe7514d8000f1": {
+      "id": "W1-004",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "518b4a7c4ca29b68ae90": {
+      "id": "W1-005",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "22396c0b30f619906469": {
+      "id": "W1-006",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "d66d31a7fa637274c40f": {
+      "id": "W1-007",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "9efbe135c9aaea29fce4": {
+      "id": "W1-008",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "3aae197b9051bebb45c4": {
+      "id": "W1-009",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "701f68fb46fd7a8dcfc2": {
+      "id": "W1-010",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "2c6fa491ee6f2306c495": {
+      "id": "W1-011",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "0c31e06178147d8fabd5": {
+      "id": "W1-012",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "8774a4dd5171d507b8ad": {
+      "id": "W1-013",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "4503d1f9610363fe9509": {
+      "id": "W1-014",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "cb9f28457b5d54bde19b": {
+      "id": "W1-015",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "d9db225976d551dce7ab": {
+      "id": "W1-016",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "568c4f5f0c2ca668b02d": {
+      "id": "W1-017",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "88a5d63f85b712d01814": {
+      "id": "W1-018",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "c05d83de038d1305121f": {
+      "id": "W1-019",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "e9d9072c63919b9dc455": {
+      "id": "W1-020",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "0fed588fd3a3e331e380": {
+      "id": "W1-021",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "d36c9e8d5aaedfcf6f53": {
+      "id": "W1-022",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "9f89cdc3a3b10c2e288f": {
+      "id": "W1-023",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "7cd68f36a4d23951a4e2": {
+      "id": "W1-024",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "8889684fc52f2fb1cbcb": {
+      "id": "W1-025",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "b8b4811ffb3036904245": {
+      "id": "W1-026",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "ef975d580fbc2b0c2b15": {
+      "id": "W1-027",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "0e00455fef7a94b0703e": {
+      "id": "W1-028",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "217aad27567caf4f7da5": {
+      "id": "W1-029",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "a14bf3d0755f5e2abe6b": {
+      "id": "W1-030",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "278eff2f204c68f54c4a": {
+      "id": "W1-031",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "23f596f90936c86b37ef": {
+      "id": "W1-032",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "b2bc652ad6b0a75d8664": {
+      "id": "W1-033",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "13a6d81b6d6b2e200df5": {
+      "id": "W1-034",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "434839d01e54e1252bf0": {
+      "id": "W1-035",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "aaccb1c761a2f50fc7c2": {
+      "id": "W1-036",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "7c001bc91c070cc05593": {
+      "id": "W1-037",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "270a3c8823baae40ecec": {
+      "id": "W1-038",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "0b3204421a146bc1b4f0": {
+      "id": "W1-039",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "5c7a6a1c124eddad1088": {
+      "id": "W1-040",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "9c3bbe46b3eeb16b1175": {
+      "id": "W1-041",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "c4c4b986a6701490c521": {
+      "id": "W1-042",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "74e0cd57755f2e5d6bda": {
+      "id": "W1-043",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "f78b135130e69300be92": {
+      "id": "W1-044",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "7b9b3e890ed3be049b3f": {
+      "id": "W1-045",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "af2ac78acaefc7ca0cea": {
+      "id": "W1-046",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "4c65edca574457989513": {
+      "id": "W1-047",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "ba54f24cff66a92ae19a": {
+      "id": "W1-048",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "1f9bb3adacacb86f8ec4": {
+      "id": "W1-049",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "5ac39db1405ddabb77ac": {
+      "id": "W1-050",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "a73aa50c99829fb898c5": {
+      "id": "W1-051",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "31e62cdcd5d9df6208e1": {
+      "id": "W1-052",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "d6f1c996838031bb46e7": {
+      "id": "W1-053",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "95cb17ced52d72e406fe": {
+      "id": "W1-054",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "818b963e2653d55d58e1": {
+      "id": "W1-055",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "80d470bf7641c3935452": {
+      "id": "W1-056",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "b80f7b479f1e6337e066": {
+      "id": "W1-057",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "4b60e1612a6e0e68ce17": {
+      "id": "W1-058",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "d5a92f012607b8c33ea1": {
+      "id": "W1-059",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "e389368700c575d3b3c4": {
+      "id": "W1-060",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "7e194cbf5a432001a103": {
+      "id": "W1-061",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "653e00a052529b987580": {
+      "id": "W1-062",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "a7b2d09faec4b06d98eb": {
+      "id": "W1-063",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "cce66120bce4613ec84a": {
+      "id": "W1-064",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "80b2a9eacd20c84c61ec": {
+      "id": "W1-065",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "7fe391d5e94a907cb7c5": {
+      "id": "W1-066",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "3c224e422f94f6bc244e": {
+      "id": "W1-067",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "44f30d8e322e02016d3c": {
+      "id": "W1-068",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "f7e46a61bbe9482844bc": {
+      "id": "W1-069",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "2bd61e776ab68d14c2d7": {
+      "id": "W1-070",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "3f05ca8526883745e7d2": {
+      "id": "W1-071",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "0df72f4fbc423f8b89ec": {
+      "id": "W1-072",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "8c6ed4349eed2a887356": {
+      "id": "W1-073",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "ec7f91eb181c760b755d": {
+      "id": "W1-074",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "a3f0a8f40ef9c80cfb53": {
+      "id": "W1-075",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "4d619c3058f0ed86a364": {
+      "id": "W1-076",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "94f46c359e0399302d0e": {
+      "id": "W1-077",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "7af5036aae1a83623873": {
+      "id": "W1-078",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "78e1eb6325d2eb4ec9f9": {
+      "id": "W1-079",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "ef2c13c99712d5edf92d": {
+      "id": "W1-080",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "24cc45e26f1600706168": {
+      "id": "W1-081",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "204f77e41fa9d72ec669": {
+      "id": "W1-082",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "e15b37bf18485cf7e79b": {
+      "id": "W1-083",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "cd6b3bd2a58c181dadcb": {
+      "id": "W1-084",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "60a21e318a49f617891f": {
+      "id": "W1-085",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "1f8d01bfdac8683ceb50": {
+      "id": "W1-086",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "c42f0d92cbb6110b57a8": {
+      "id": "W1-087",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "192e2e1c293480acc4a9": {
+      "id": "W1-088",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "c69e099038b2576cdcc4": {
+      "id": "W1-089",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "e2e75057fb605d11b59b": {
+      "id": "W1-090",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "36015513a6e911bbad58": {
+      "id": "W1-091",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "a8eb4bbb5283d8821cb7": {
+      "id": "W1-092",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "699f71a21d1466498741": {
+      "id": "W1-093",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "140f918dfe4339c5d106": {
+      "id": "W1-094",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "d8b89ac545f206d71a58": {
+      "id": "W1-095",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "fd18b5bf0423863e9d96": {
+      "id": "W1-096",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "e78dc005cfa18e702ee5": {
+      "id": "W1-097",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "90ddc4d18b7bf8085c30": {
+      "id": "W1-098",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "c2f44f8d4063cad0fa0f": {
+      "id": "W1-099",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "52e3495823a9899c0b46": {
+      "id": "W1-100",
+      "batch": "weakness_stress_round_1",
+      "executed": true
+    },
+    "0e47a55b2a7f8f912f89": {
+      "id": "W2-001",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "dd1bdffbcdc879f1ac97": {
+      "id": "W2-002",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "2c762672ec7a25f74e7e": {
+      "id": "W2-003",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "b1286e9602893ce08183": {
+      "id": "W2-004",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "29f6c34d1b8fb6a8df04": {
+      "id": "W2-005",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "9aaaaad9cf897200891e": {
+      "id": "W2-006",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "5b5d7a6e95e64fd625cf": {
+      "id": "W2-007",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "ed8dd9c4d9d6cb72b231": {
+      "id": "W2-008",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "ad3d8930c85240d0c10a": {
+      "id": "W2-009",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "f3fc589b76d0f310a699": {
+      "id": "W2-010",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "620ea8694a6a20c85f12": {
+      "id": "W2-011",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "e52c14a8adf07ff0f22f": {
+      "id": "W2-012",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "c991199661f15b318d52": {
+      "id": "W2-013",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "fc68179b42a5482ac15f": {
+      "id": "W2-014",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "7d3dbfae526aea48afa7": {
+      "id": "W2-015",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "f5529b1ef44715ca6190": {
+      "id": "W2-016",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "d1e35466301f1bb04847": {
+      "id": "W2-017",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "5d07b537010260e4793a": {
+      "id": "W2-018",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "d86e30eb9da257cf6fed": {
+      "id": "W2-019",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "9b4db8407c134483407c": {
+      "id": "W2-020",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "9e0f8a3327386bf34d77": {
+      "id": "W2-021",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "31079ec9248155b2ec2a": {
+      "id": "W2-022",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "9a02cea1d97453180c10": {
+      "id": "W2-023",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "b59054b605fd7aa0caa1": {
+      "id": "W2-024",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "c9dc1d3b956f75a50139": {
+      "id": "W2-025",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "7fd449ec33d4adaa6bf4": {
+      "id": "W2-026",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "61fc3a68e0fed45ecb37": {
+      "id": "W2-027",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "b823adf535c370478f84": {
+      "id": "W2-028",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "bba5c908a8183c300952": {
+      "id": "W2-029",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "da13b69c26e502e9e386": {
+      "id": "W2-030",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "5c1bfc86bcc84e439055": {
+      "id": "W2-031",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "bf53cfcca3080c745fc8": {
+      "id": "W2-032",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "694563b6fa2066630297": {
+      "id": "W2-033",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "27887ea84b3c06205ab1": {
+      "id": "W2-034",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "fcd9bd08c3f043ab9eed": {
+      "id": "W2-035",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "f41eb67cb579a30790ce": {
+      "id": "W2-036",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "380a8b39e072a6670bc2": {
+      "id": "W2-037",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "a31c0f3d3e7de1269bd4": {
+      "id": "W2-038",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "31293cddf874b66191f6": {
+      "id": "W2-039",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "d4fb9f079293ede2bf18": {
+      "id": "W2-040",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "e4afbb1803fc787e5646": {
+      "id": "W2-041",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "f435d16b2d65c01aed28": {
+      "id": "W2-042",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "344c9e8089a7bcf6d7dd": {
+      "id": "W2-043",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "c58e4a5b697e6909cdc0": {
+      "id": "W2-044",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "5cac42b1e860fc238056": {
+      "id": "W2-045",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "f588b040d5011c1750bc": {
+      "id": "W2-046",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "c54a8d150fffc3627b29": {
+      "id": "W2-047",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "69df412a453894a4dc2c": {
+      "id": "W2-048",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "dd3c303a11b1c6a406c3": {
+      "id": "W2-049",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "a1b482f6a381bf4c0be9": {
+      "id": "W2-050",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "0c1877767549e15fc28c": {
+      "id": "W2-051",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "9d56d80c484686ea585e": {
+      "id": "W2-052",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "869a41349dabde8a77a9": {
+      "id": "W2-053",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "46f69f928542fab9aa7a": {
+      "id": "W2-054",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "cf06992ee6f545a72ffe": {
+      "id": "W2-055",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "6295ce9e3d94457fb612": {
+      "id": "W2-056",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "47d8f2570e411abdcc24": {
+      "id": "W2-057",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "3f726e7c017c53655497": {
+      "id": "W2-058",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "20ef87806f8cef68995f": {
+      "id": "W2-059",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "de73729a97d5642dc5b5": {
+      "id": "W2-060",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "92a802895e8ebb25c6ba": {
+      "id": "W2-061",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "0b005dde303215395dd8": {
+      "id": "W2-062",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "1a8bfe305b6b7ccdad46": {
+      "id": "W2-063",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "45e615dcabb8efbc8b06": {
+      "id": "W2-064",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "218b046cf0bec8eaf278": {
+      "id": "W2-065",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "20277be6325de872ef16": {
+      "id": "W2-066",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "e3ea75e74770337551ef": {
+      "id": "W2-067",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "8e92889750d4cc087487": {
+      "id": "W2-068",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "17777a86ca898da216ae": {
+      "id": "W2-069",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "fd7c519c0849ee2e1963": {
+      "id": "W2-070",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "fea0dfbcd26e5145ba9f": {
+      "id": "W2-071",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "08b48c83f1c385170987": {
+      "id": "W2-072",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "1120717a7c6fd6ee20de": {
+      "id": "W2-073",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "86485d6ad4f57b000c71": {
+      "id": "W2-074",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "6355d5bd9a82a8e88e2e": {
+      "id": "W2-075",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "6d29e5c33531a2c6cade": {
+      "id": "W2-076",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "18e69a494fdbd0ab5bab": {
+      "id": "W2-077",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "45f4e813f37a9ae9e397": {
+      "id": "W2-078",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "5764685268510ab1e5ef": {
+      "id": "W2-079",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "20fc40d84d016b8cdd82": {
+      "id": "W2-080",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "7e5975e8601f50720d93": {
+      "id": "W2-081",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "c0e7aa06014af34014b3": {
+      "id": "W2-082",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "88002c132c74532a73f9": {
+      "id": "W2-083",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "7680b86ef90742ea84e9": {
+      "id": "W2-084",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "a303790aecf55bfa8a7a": {
+      "id": "W2-085",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "ee10b18ce7e650d7b882": {
+      "id": "W2-086",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "0dd277cbffe54de44555": {
+      "id": "W2-087",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "9f9441b20a7e25ac25ec": {
+      "id": "W2-088",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "a2cb86aff787d0e00283": {
+      "id": "W2-089",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "6cd1a37d081ebce591c9": {
+      "id": "W2-090",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "f905512a6d93f1e5a5ba": {
+      "id": "W2-091",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "8b3086d9c804e2cad361": {
+      "id": "W2-092",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "9c37beeb312fd694ac5c": {
+      "id": "W2-093",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "64e60e5f600a129b3f7f": {
+      "id": "W2-094",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "f73b5b1ce8d00ac3b3d4": {
+      "id": "W2-095",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "22f20bae8e40d8bf50b2": {
+      "id": "W2-096",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "88221009494c7a696508": {
+      "id": "W2-097",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "3d5e31dde4adfb9a8745": {
+      "id": "W2-098",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "2be1ff585f91a4c4f5f5": {
+      "id": "W2-099",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "07849976bfaafb5ac911": {
+      "id": "W2-100",
+      "batch": "weakness_stress_round_2",
+      "executed": true
+    },
+    "aa1c8d3a1dc9998b6eab": {
+      "id": "W3-001",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "61765c7037a6f8eb590b": {
+      "id": "W3-002",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "45ff3bedf5e4148935f3": {
+      "id": "W3-003",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "f6e8418c5a766033bc09": {
+      "id": "W3-004",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "dd72803ef4499e816e41": {
+      "id": "W3-005",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "c49e936d9edc2a5d8029": {
+      "id": "W3-006",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "e62d6ce5d0e6afd78bf9": {
+      "id": "W3-007",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "942b2171a33f586e1e6f": {
+      "id": "W3-008",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "f5bd9c4ddc85c5762419": {
+      "id": "W3-009",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "8d531428f5c28c039de3": {
+      "id": "W3-010",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "d57086b3cfd27941eae0": {
+      "id": "W3-011",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "206930c418f3aba35a85": {
+      "id": "W3-012",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "61a308b76130718c2287": {
+      "id": "W3-013",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "7699895bb4226c25232a": {
+      "id": "W3-014",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "d4d10b16a93ec539be3e": {
+      "id": "W3-015",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "ca999521af66b341d2e2": {
+      "id": "W3-016",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "ab4dacd4b5e1536b7974": {
+      "id": "W3-017",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "149dc413d3d9bf473c16": {
+      "id": "W3-018",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "6b075074f5c50daa7ff8": {
+      "id": "W3-019",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "0c9ce59caf726f42e36d": {
+      "id": "W3-020",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "8855ac9b83b562edc8ca": {
+      "id": "W3-021",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "295d9e3426fa27a7d5b6": {
+      "id": "W3-022",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "9352b08ddb57e84279d8": {
+      "id": "W3-023",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "9aca88b342bcd0b74951": {
+      "id": "W3-024",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "b5bc867c149af46fcb2b": {
+      "id": "W3-025",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "9d3cda90183b73345d3a": {
+      "id": "W3-026",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "87d76303f99743a2ec11": {
+      "id": "W3-027",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "e1d494b44d882f7d671f": {
+      "id": "W3-028",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "78404987f269f8cbc0dd": {
+      "id": "W3-029",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "d1dc79f8513884a27f90": {
+      "id": "W3-030",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "a7a7b1141d5f88f9817b": {
+      "id": "W3-031",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "829a7c6dc408db01f01e": {
+      "id": "W3-032",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "264c97e7adb7377c5f59": {
+      "id": "W3-033",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "5de7ffaf276ec8a977a0": {
+      "id": "W3-034",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "e911fd21a9582c04dcf7": {
+      "id": "W3-035",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "b4b1868fd546a8c2210b": {
+      "id": "W3-036",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "e3c28aa0de34ded1f6a4": {
+      "id": "W3-037",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "437dd729d40caa8855a4": {
+      "id": "W3-038",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "8f6057fba47450f3020f": {
+      "id": "W3-039",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "5074b97b5648ae619c4c": {
+      "id": "W3-040",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "f28dbcbd6f5105a60d30": {
+      "id": "W3-041",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "d8faa4568750158d4f4b": {
+      "id": "W3-042",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "52f31e23399e514902b6": {
+      "id": "W3-043",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "effaa5ddb6bf881331be": {
+      "id": "W3-044",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "6a621bc260d5dfefa0a9": {
+      "id": "W3-045",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "87d3d18509dea9f1cec0": {
+      "id": "W3-046",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "6836527f281f7da249d3": {
+      "id": "W3-047",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "01c61215afe2b68bedbb": {
+      "id": "W3-048",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "73369bcdbe42a5e42bbc": {
+      "id": "W3-049",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "c0d4729212403e767d03": {
+      "id": "W3-050",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "b9ab4dd5caa601cef686": {
+      "id": "W3-051",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "fc183664d259f48177a0": {
+      "id": "W3-052",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "90d24953cea5920f7d1a": {
+      "id": "W3-053",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "348377839cc10fc95fa2": {
+      "id": "W3-054",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "024144041f463b3feaff": {
+      "id": "W3-055",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "f889b0dc74bcfbceae09": {
+      "id": "W3-056",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "47b6ffb8594d43e8f04c": {
+      "id": "W3-057",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "6ff8a6a2a21d0e78b400": {
+      "id": "W3-058",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "5b69df2da3b2f2bc7269": {
+      "id": "W3-059",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "c4de08433c44cbe7156b": {
+      "id": "W3-060",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "a66eace67485752e2952": {
+      "id": "W3-061",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "ec9f2a1b7d177ccf47c2": {
+      "id": "W3-062",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "5e4abfb1ab1436f2551a": {
+      "id": "W3-063",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "582bf973ee8c752249a3": {
+      "id": "W3-064",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "4925248aabb12689e614": {
+      "id": "W3-065",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "0c56b1f302744b9cc9e5": {
+      "id": "W3-066",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "7a23a555d5f327014df3": {
+      "id": "W3-067",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "ead22d99b76664276542": {
+      "id": "W3-068",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "366cb4c0cbc829b4f2d4": {
+      "id": "W3-069",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "54bfd3cf3242e2f2fdbf": {
+      "id": "W3-070",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "8a335031f84a371c72e9": {
+      "id": "W3-071",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "c3988d96e5eb16f692ce": {
+      "id": "W3-072",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "e4ac4d6b27c3530b79f3": {
+      "id": "W3-073",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "855287265c3031423a5b": {
+      "id": "W3-074",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "56368dbb47c1b26a3d45": {
+      "id": "W3-075",
+      "batch": "weakness_stress_round_3",
+      "executed": false
+    },
+    "a7ca359f94cb388bffea": {
+      "id": "W3-076",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "b1103610e175adff74f6": {
+      "id": "W3-077",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "de28826429bd8ad62c22": {
+      "id": "W3-078",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "18c26c0624d2c9f76bbd": {
+      "id": "W3-079",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "9afdc7b602fc2a46aef4": {
+      "id": "W3-080",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "60698869ce70024bceeb": {
+      "id": "W3-081",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "8d06668c45a5213d961b": {
+      "id": "W3-082",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "0ce5d60aa8015927376c": {
+      "id": "W3-083",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "4ed20f78c4f7ebc279e8": {
+      "id": "W3-084",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "1e9e358d077e1e4385f8": {
+      "id": "W3-085",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "a23029bf0d4b00ff2a7e": {
+      "id": "W3-086",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "29a268fa886ea8b4b98a": {
+      "id": "W3-087",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "74deaac463783abb8c39": {
+      "id": "W3-088",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "9443b32d7f9073f912ca": {
+      "id": "W3-089",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "4c82d25e86ab259de1c0": {
+      "id": "W3-090",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "17390fd583999c73af08": {
+      "id": "W3-091",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "0043d1ca5d38c5646ed3": {
+      "id": "W3-092",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "8136be0c9e5a91009c33": {
+      "id": "W3-093",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "ab7051b5b0e2ac5ae7f8": {
+      "id": "W3-094",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "e6a7fdf208a97b774633": {
+      "id": "W3-095",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "212bf07e9b53e682c4d0": {
+      "id": "W3-096",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "86aeb3ddc4da0e81f846": {
+      "id": "W3-097",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "bee06067f7bb7dafafd1": {
+      "id": "W3-098",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "ec2831f819c52219a368": {
+      "id": "W3-099",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "55ec4d79013ead02a33c": {
+      "id": "W3-100",
+      "batch": "weakness_stress_round_3",
+      "executed": true
+    },
+    "f1cfd4dc3eba96e2462f": {
+      "id": "W4-001",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "57b88b51a6818b3bb7b1": {
+      "id": "W4-002",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "ed3e6f3a67dab3470a27": {
+      "id": "W4-003",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "a2aeeaa8d60015cddfc1": {
+      "id": "W4-004",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "523fff83b319f79449d8": {
+      "id": "W4-005",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "8e387c6c383cb46530e3": {
+      "id": "W4-006",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "c3fa289f7f61c782a9b4": {
+      "id": "W4-007",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "88cbc8862702f5451436": {
+      "id": "W4-008",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "c0eb95bd84b788c6134d": {
+      "id": "W4-009",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "80b1b444d4b2f20e0855": {
+      "id": "W4-010",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "012d1758d043eb4488c6": {
+      "id": "W4-011",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "b90cd2d8cfd66b9446ae": {
+      "id": "W4-012",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "d33bf27abb696a5fd49e": {
+      "id": "W4-013",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "0d7b4ab71c9eb1b99564": {
+      "id": "W4-014",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "77a31d12f8bb47a40cb2": {
+      "id": "W4-015",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "eb1bffe1c8db57828b8b": {
+      "id": "W4-016",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "172e76b0b06ad767dde9": {
+      "id": "W4-017",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "1caa98c58fbd8b43544c": {
+      "id": "W4-018",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "bebf388aad2389510f9d": {
+      "id": "W4-019",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "de93245f4f39aadcebb0": {
+      "id": "W4-020",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "78c3821a0390a6da56f9": {
+      "id": "W4-021",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "fd626a92133da332bebc": {
+      "id": "W4-022",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "af77fe9cc85b00f94ec9": {
+      "id": "W4-023",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "d36bdfcd654e7610c3e3": {
+      "id": "W4-024",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "17e7861bbb2c056a0df9": {
+      "id": "W4-025",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "9acc03a14f1541067a56": {
+      "id": "W4-026",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "76c31a367bc419b1e16d": {
+      "id": "W4-027",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "6c97faf9d2f5520fa8a3": {
+      "id": "W4-028",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "1f7f0c31fe0a23d3f3f0": {
+      "id": "W4-029",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "98653bb16bbd81427848": {
+      "id": "W4-030",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "56dc45a0050ebd288e13": {
+      "id": "W4-031",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "26fad059f1bcc1bb9a0e": {
+      "id": "W4-032",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "8c221d56399a2e97a951": {
+      "id": "W4-033",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "8493ab5dda32e0eef23d": {
+      "id": "W4-034",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "d72459d6f3912ea75160": {
+      "id": "W4-035",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "c66a4046dc580720f6d2": {
+      "id": "W4-036",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "fc3c963ca58f64bd26a3": {
+      "id": "W4-037",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "6ae64b88b9f3cfb49d84": {
+      "id": "W4-038",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "17ab0948f29507890132": {
+      "id": "W4-039",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "565a16b5a6200951b000": {
+      "id": "W4-040",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "1dc026d3e7b6b1d1cc63": {
+      "id": "W4-041",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "b70bd1be9cab0d8af78e": {
+      "id": "W4-042",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "317605db69d36addd873": {
+      "id": "W4-043",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "3f75e292ebc325038d0d": {
+      "id": "W4-044",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "ff636154b20b90b66f07": {
+      "id": "W4-045",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "b0a812c2ff1caa597b44": {
+      "id": "W4-046",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "0217a89bfc726337eb06": {
+      "id": "W4-047",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "6a97f497e330a31a3119": {
+      "id": "W4-048",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "6f867490debf485dd950": {
+      "id": "W4-049",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "464cacc0b888b70bd873": {
+      "id": "W4-050",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "89fbceb163fcd7fe064a": {
+      "id": "W4-051",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "98d8ebfe533d81012196": {
+      "id": "W4-052",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "0214aa3e5e98c22caf0b": {
+      "id": "W4-053",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "78c04f1b0ca43e1ec5b8": {
+      "id": "W4-054",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "7e4e5094b93c8e05af8e": {
+      "id": "W4-055",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "9ab9cbb7b6ba3c80a394": {
+      "id": "W4-056",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "8ae3f36616ee0e92e70f": {
+      "id": "W4-057",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "9bc81fdd3f4b93ca8cbd": {
+      "id": "W4-058",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "26f0cdfc9edc1e349da6": {
+      "id": "W4-059",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "acebbf90d32f7317ce7d": {
+      "id": "W4-060",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "2566a0c82253a237f6b5": {
+      "id": "W4-061",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "54517d16f1c425e8142b": {
+      "id": "W4-062",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "7f5dd903cd42f4d4db33": {
+      "id": "W4-063",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "8efa2d81bbffdd202d08": {
+      "id": "W4-064",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "ce935b346d3b2a434618": {
+      "id": "W4-065",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "78eb9cfb467cb0a27ed7": {
+      "id": "W4-066",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "8805fc0d7dc9760cf285": {
+      "id": "W4-067",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "4876fc54fb3e7ebab7da": {
+      "id": "W4-068",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "ce10561351a75e533c87": {
+      "id": "W4-069",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "78c7108f4086f1674774": {
+      "id": "W4-070",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "157c6acd8ae71d0e5f01": {
+      "id": "W4-071",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "0b9574746dedd0de6af7": {
+      "id": "W4-072",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "eed380897b17f631766b": {
+      "id": "W4-073",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "39c31c64cf9b20eb2ce3": {
+      "id": "W4-074",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "5e00a1770d3395bab681": {
+      "id": "W4-075",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "df3fc77e4a1f7f21d877": {
+      "id": "W4-076",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "fe9eacd509f88db08ee7": {
+      "id": "W4-077",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "4da39b285d8d9ef66280": {
+      "id": "W4-078",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "36c94c6d0601b07185a1": {
+      "id": "W4-079",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "3ec874ae161a730c5f31": {
+      "id": "W4-080",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "fa00289993e96b6a7069": {
+      "id": "W4-081",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "b1377ccdeea84d7764a5": {
+      "id": "W4-082",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "47d493ebd02790484695": {
+      "id": "W4-083",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "e638734e22a1223c8cd0": {
+      "id": "W4-084",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "d48935bc77e323496f9d": {
+      "id": "W4-085",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "b0b50a3ce574f80fb405": {
+      "id": "W4-086",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "903566df2126c159440b": {
+      "id": "W4-087",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "c63b2b82406f31fdf849": {
+      "id": "W4-088",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "1e9686d1fec80e69b884": {
+      "id": "W4-089",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "8da37f2a4604dd4c658e": {
+      "id": "W4-090",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "340b9a00b6fe82a79aa3": {
+      "id": "W4-091",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "4e9db2dae9e00cfcf016": {
+      "id": "W4-092",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "862ccd276c073fdfd9b7": {
+      "id": "W4-093",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "e325ec454f61d0b4d724": {
+      "id": "W4-094",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "df614ca2373a0c99963a": {
+      "id": "W4-095",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "0a247e1fba51a105c5e5": {
+      "id": "W4-096",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "34eb0a339a12977afaba": {
+      "id": "W4-097",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "dd3c3d89036a873ddaa9": {
+      "id": "W4-098",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "17637bab41e5aa5d79c3": {
+      "id": "W4-099",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "d7bbab18db05b481ab39": {
+      "id": "W4-100",
+      "batch": "weakness_stress_round_4",
+      "executed": true
+    },
+    "b2853bc31514992531ee": {
+      "id": "W5-001",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "0771f85fdb6546581eca": {
+      "id": "W5-002",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "fdb632f5fb692ba57c3b": {
+      "id": "W5-003",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "e59a533c02ffeee0e410": {
+      "id": "W5-004",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "63b8b9daf72b6ceef8c6": {
+      "id": "W5-005",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "3d5d9cb5d4ed8925e968": {
+      "id": "W5-006",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "b713f98100eba5cdbc42": {
+      "id": "W5-007",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "0244cf98b677d2c9ad61": {
+      "id": "W5-008",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "c51d718ff7a1814c044c": {
+      "id": "W5-009",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "73622a327e500d475255": {
+      "id": "W5-010",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "44adcfe37b7016b4f69a": {
+      "id": "W5-011",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "12f3708eabdac0a7616e": {
+      "id": "W5-012",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "8c2c716374c3c29c85e4": {
+      "id": "W5-013",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "15d6e082700938bb0ff4": {
+      "id": "W5-014",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "4303af177fd8517b458e": {
+      "id": "W5-015",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "bcaca769d49491a23ff1": {
+      "id": "W5-016",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "515ffea6acf2f423af7b": {
+      "id": "W5-017",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "80afb095f0d677f097fe": {
+      "id": "W5-018",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "e828705bbeee3381e6a8": {
+      "id": "W5-019",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "c07b7da0b72eb117bdcf": {
+      "id": "W5-020",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "ec0be2a33ff655cc220b": {
+      "id": "W5-021",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "319fc17a94a5bb2b8c1e": {
+      "id": "W5-022",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "40bf8345f4e93443929b": {
+      "id": "W5-023",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "e44e67850164cf89be87": {
+      "id": "W5-024",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "b323fc4f5e5dbf38a850": {
+      "id": "W5-025",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "0e436d51d47898cb753b": {
+      "id": "W5-026",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "c236238e780e7416e526": {
+      "id": "W5-027",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "feec139a756f9f4e7b2f": {
+      "id": "W5-028",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "36661fa350330607ec71": {
+      "id": "W5-029",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "677ef90f6058a0739140": {
+      "id": "W5-030",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "b56e9cce87c04b98e5ab": {
+      "id": "W5-031",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "6b3c3c4fd381e5de95ac": {
+      "id": "W5-032",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "59d4c890f7473b97621b": {
+      "id": "W5-033",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "49d26b2404d1441c383a": {
+      "id": "W5-034",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "48119d7ee715ea364530": {
+      "id": "W5-035",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "25b011e493edc96868b9": {
+      "id": "W5-036",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "e9e58e933956a1bc4314": {
+      "id": "W5-037",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "f73668965387a6657c66": {
+      "id": "W5-038",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "4f26e76e63035f8554b6": {
+      "id": "W5-039",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "374d847d2269ea516f89": {
+      "id": "W5-040",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "862db2fd67f2231f409c": {
+      "id": "W5-041",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "69c3100c6af3e524cdac": {
+      "id": "W5-042",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "4990e794869c0108fec8": {
+      "id": "W5-043",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "fb61b553441a84975070": {
+      "id": "W5-044",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "fde468814d5745c68d44": {
+      "id": "W5-045",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "8920565afa7f1cc19f48": {
+      "id": "W5-046",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "ce8f109b8dc6b96beb09": {
+      "id": "W5-047",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "e50a0923f0d6d4475a01": {
+      "id": "W5-048",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "b41ae9e3de32ec7dceb1": {
+      "id": "W5-049",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "614f0428f557674aaf2f": {
+      "id": "W5-050",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "85ac90df2fd890f9a543": {
+      "id": "W5-051",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "01cf7fb23eb617daa552": {
+      "id": "W5-052",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "59f80dde6836e34e6f16": {
+      "id": "W5-053",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "a23f1d94f70c0fe68704": {
+      "id": "W5-054",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "e7a72d1ab7bd5ba0f996": {
+      "id": "W5-055",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "0dedc84e58dda8957feb": {
+      "id": "W5-056",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "c5d694fc828012ca72d2": {
+      "id": "W5-057",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "7db524675ed1ebe27655": {
+      "id": "W5-058",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "5ebb03c729bce5e50fa4": {
+      "id": "W5-059",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "77d7f45f6cf68826db27": {
+      "id": "W5-060",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "53f57519f776713246c8": {
+      "id": "W5-061",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "18fec9e12c01360a9b92": {
+      "id": "W5-062",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "54074598b82f16da1ba3": {
+      "id": "W5-063",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "2944e36182fc6a7b4561": {
+      "id": "W5-064",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "e99f10b98e30f3352e36": {
+      "id": "W5-065",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "2e4c9d013b4730db97d8": {
+      "id": "W5-066",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "7da2a3ffb579594fb054": {
+      "id": "W5-067",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "c3792af159927c2544d7": {
+      "id": "W5-068",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "6c11d0f3fbf8029cb28d": {
+      "id": "W5-069",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "f8f890e0944d4a0cc70e": {
+      "id": "W5-070",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "d77ef321977853c9373e": {
+      "id": "W5-071",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "a8a1b82222c2c721a2bd": {
+      "id": "W5-072",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "2e7544d91c30f6c77c54": {
+      "id": "W5-073",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "4196e93576181c129c4e": {
+      "id": "W5-074",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "b611d87bbd65e93c439a": {
+      "id": "W5-075",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "43331307d4566a1d243b": {
+      "id": "W5-076",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "bfa163510d08fd838598": {
+      "id": "W5-077",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "ebf862a003f18d13f0c9": {
+      "id": "W5-078",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "e8892b9d16d1d35bfaa2": {
+      "id": "W5-079",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "211408bad69c87ecf76e": {
+      "id": "W5-080",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "317ba1b5c0847a2c3dc1": {
+      "id": "W5-081",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "d96ca3aba23f34588c19": {
+      "id": "W5-082",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "01f6110ee94372bfb2e4": {
+      "id": "W5-083",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "53ddfb96fddeb40d3925": {
+      "id": "W5-084",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "354140e65bef67e67bfd": {
+      "id": "W5-085",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "53e82e97562f1ea72c10": {
+      "id": "W5-086",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "550afc187d2a551e93f2": {
+      "id": "W5-087",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "0532a8817f0a7811c6bf": {
+      "id": "W5-088",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "46a8fe76f4cc65f7a5a9": {
+      "id": "W5-089",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "299aaf04585faf5e1de1": {
+      "id": "W5-090",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "58faaf1f14d2e8cb56ec": {
+      "id": "W5-091",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "d2644a9b70edfa4268ec": {
+      "id": "W5-092",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "0ba18522f9c88da3d723": {
+      "id": "W5-093",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "ca4c9c81fd1c6a279c5d": {
+      "id": "W5-094",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "77ebd62dc2229afe2d73": {
+      "id": "W5-095",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "8a2c106423c22dcad23a": {
+      "id": "W5-096",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "81f3bcb588661bef5f42": {
+      "id": "W5-097",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "27c87bf19c8597ea8756": {
+      "id": "W5-098",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "49522f83879a8015b99a": {
+      "id": "W5-099",
+      "batch": "weakness_stress_round_5",
+      "executed": true
+    },
+    "1b75206ddbd049b9245e": {
+      "id": "W5-100",
+      "batch": "weakness_stress_round_5",
+      "executed": true
     }
   },
   "batches": [
@@ -2359,6 +4859,56 @@
       "turns": 204,
       "passed": 150,
       "dupes": 6
+    },
+    {
+      "batch": "weakness_stress_round_1",
+      "date": "2026-12-27",
+      "planned": 100,
+      "executed": 100,
+      "count": 100,
+      "turns": 100,
+      "passed": 75,
+      "dupes": 0
+    },
+    {
+      "batch": "weakness_stress_round_2",
+      "date": "2026-12-27",
+      "planned": 100,
+      "executed": 100,
+      "count": 100,
+      "turns": 100,
+      "passed": 93,
+      "dupes": 0
+    },
+    {
+      "batch": "weakness_stress_round_3",
+      "date": "2026-12-27",
+      "planned": 100,
+      "executed": 73,
+      "count": 73,
+      "turns": 73,
+      "passed": 72,
+      "dupes": 0
+    },
+    {
+      "batch": "weakness_stress_round_4",
+      "date": "2026-12-27",
+      "planned": 100,
+      "executed": 100,
+      "count": 100,
+      "turns": 100,
+      "passed": 100,
+      "dupes": 0
+    },
+    {
+      "batch": "weakness_stress_round_5",
+      "date": "2026-12-27",
+      "planned": 100,
+      "executed": 100,
+      "count": 100,
+      "turns": 100,
+      "passed": 100,
+      "dupes": 0
     }
   ]
 }

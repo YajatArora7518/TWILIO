@@ -351,7 +351,8 @@ class TestConversationIntelligenceAndLatency:
         assert sess.last_turn_metrics["fast_path"] is True
 
         hi_reply = sess.chat("Sabse sasti flight kaunsi hai?", client=crash_client)
-        assert "sabse sasti" in hi_reply.lower() and "IndiGo" in hi_reply
+        assert "English only" in hi_reply and "IndiGo" not in hi_reply
+        assert sess.last_turn_metrics["tool_calls"] == 0
 
         fast_reply = sess.chat("fastest flight?", client=crash_client)
         assert "Air India" in fast_reply and "6,500" in fast_reply
