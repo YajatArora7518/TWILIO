@@ -127,10 +127,36 @@ def resolve_relative_date(text: str, reference_date: date | None = None) -> date
         return None
     if re.search(r"\b(?:day\s+after\s+tomorrow|parso)\b", low):
         return ref + timedelta(days=2)
-    if re.search(r"\b(?:tomorrow|kal)\b", low):
+    if re.search(r"\b(?:tomorrow|tom|kal)\b", low):
         return ref + timedelta(days=1)
     if re.search(r"\b(?:today|aaj)\b", low):
         return ref
+    _months = {
+        "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+        "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6,
+        "jul": 7, "july": 7, "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+        "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+    }
+    m_dm = re.search(
+        r"\b(?P<day>\d{1,2})(?:st|nd|rd|th)?\s*(?P<mon>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b",
+        low,
+    )
+    if not m_dm:
+        m_dm = re.search(
+            r"\b(?P<mon>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*(?P<day>\d{1,2})(?:st|nd|rd|th)?\b",
+            low,
+        )
+    if m_dm:
+        day_i = int(m_dm.group("day"))
+        mon_i = _months.get(m_dm.group("mon"))
+        if mon_i and 1 <= day_i <= 31:
+            try:
+                cand = date(ref.year, mon_i, day_i)
+                if cand < ref:
+                    cand = date(ref.year + 1, mon_i, day_i)
+                return cand
+            except ValueError:
+                return None
     m_next = re.search(r"\bnext\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|wed|thu|fri|sat|sun)\b", low)
     if m_next:
         target_wd = _WEEKDAYS[m_next.group(1)]

@@ -757,6 +757,9 @@ class VoiceSession:
         self.context_builder = DynamicContextBuilder()
         self.trip_memory = StructuredTripMemory()
         self.recovery_manager = RecoveryManager(max_attempts=1)
+        from app.domain_policy import DomainPolicyEngine
+        self.domain_policy = DomainPolicyEngine()
+        self._verified_urls: set[str] = set()
         self.last_arch_telemetry: dict[str, Any] = {}
 
         mode_label = (
@@ -783,7 +786,11 @@ class VoiceSession:
         return LIVE_TOOLS if self.mode == "live" else MOCK_TOOLS
 
     def _finalize_reply(self, text: str) -> str:
+        from app.domain_policy import ground_booking_urls
         reply = (text or "").strip()
+        reply, stripped = ground_booking_urls(reply, self._verified_urls)
+        if stripped and self.last_arch_telemetry is not None:
+            self.last_arch_telemetry["stripped_unverified_urls"] = stripped
         if self.response_format == "voice":
             return format_for_voice(reply)
         return reply
@@ -1463,6 +1470,19 @@ class VoiceSession:
                      "I'm your English-speaking flight search assistant in simulated testing mode. I can compare mock flights, but I cannot purchase tickets or issue PNRs.")
         else:
             reply = try_reasoning_reply(user_text, self.reasoning_state)
+            if reply is None and not is_self_contained_reasoning(user_text):
+                sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+                last_asst = next((m.get("content", "") for m in reversed(self.messages) if m.get("role") == "assistant"), "")
+                dom = self.domain_policy.classify(
+                    user_text,
+                    has_active_trip=bool(self.reasoning_state.deadline or self.trip_memory.origin or self.trip_memory.destination),
+                    has_pending_clarification=bool(detect_pending_clarification(last_asst)),
+                    has_active_results=bool(sr and sr.offers),
+                )
+                if dom == "OUT_OF_SCOPE":
+                    reply = self.domain_policy.redirect_message()
+                elif dom == "HUMAN_SUPPORT_REQUEST":
+                    reply = self.domain_policy.human_support_message()
         if reply is None:
             return None
         self.messages.extend([{"role": "user", "content": user_text},

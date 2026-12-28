@@ -355,8 +355,9 @@ INTENTS_WITHOUT_TOOLS = frozenset(
 _FLIGHT_NUMBER_RE = re.compile(r"\b(?:[A-Z]{2}|[0-9][A-Z]|[A-Z][0-9])\s*-?\s*\d{2,4}\b", re.IGNORECASE)
 _ROUTE_CUE_RE = re.compile(r"\b(?:from\s+[a-z]{2,}\s+to\s+[a-z]{2,}|flights?\s+(?:from|to|between|on)|fly(?:ing)?\s+(?:from|to))\b", re.IGNORECASE)
 _DATE_CUE_RE = re.compile(
-    r"\b(?:20\d{2}-\d{2}-\d{2}|tomorrow|today|day\s+after\s+tomorrow|next\s+(?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
-    r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|kal|parso|aaj)\b",
+    r"\b(?:20\d{2}-\d{2}-\d{2}|tomorrow|tom|today|day\s+after\s+tomorrow|next\s+(?:week|month|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)|"
+    r"\d{1,2}\s*(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)|"
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*\d{0,2}|kal|parso|aaj)\b",
     re.IGNORECASE,
 )
 _BOOKING_CUE_RE = re.compile(r"\b(?:book(?:ing)?|booking\s+link|buy|purchase|checkout|reserve|reservation|handoff|partner\s+link|url|link\s+for)\b", re.IGNORECASE)
