@@ -1,0 +1,13 @@
+{
+  "dataset_version": "V8_CORRECTIVE_V2",
+  "total_rows": 1539,
+  "train_rows": 1385,
+  "dev_rows": 154,
+  "artificial_variant_tags": 0,
+  "tool_call_turns": 1147,
+  "malformed_tool_args": 0,
+  "files": {
+    "datasets/v8_corrective_v2_train.jsonl": "dc3fcaae8476f5069b977edfdd2cf1be10bf951e4db1467170011f4dd52859a9",
+    "datasets/v8_corrective_v2_dev.jsonl": "d4f840165c2424f213a59271366d259644097fc381e5c1d80d02e8c296383ea0"
+  }
+}

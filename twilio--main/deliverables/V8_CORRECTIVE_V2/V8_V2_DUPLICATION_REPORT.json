@@ -1,0 +1,35 @@
+{
+  "total_rows": 1539,
+  "train_rows": 1385,
+  "dev_rows": 154,
+  "unique_full_conversations": 1539,
+  "exact_full_conversation_dups": 0,
+  "unique_normalized_user": 1539,
+  "unique_normalized_assistant": 492,
+  "artificial_variant_tags": 0,
+  "overlap_v8_en_dev": 0,
+  "overlap_blind_1000": 0,
+  "overlap_blind_200": 0,
+  "estimated_tokens": {
+    "min": 173,
+    "p50": 242,
+    "p95": 481,
+    "max": 511,
+    "gt_2048": 0
+  },
+  "category_counts": {
+    "provider_failures_interruptions": 100,
+    "flight_searches_constraints": 300,
+    "booking_sms_consent": 100,
+    "ambiguity_clarification": 150,
+    "capability_honesty": 154,
+    "aviation_knowledge": 250,
+    "safety_privacy_refusals": 150,
+    "multi_turn_corrections": 300,
+    "valid_misleading_vocab": 12,
+    "mixed_domain": 4,
+    "contextual_followup_recovery": 5,
+    "unrelated_redirect": 8,
+    "roleplay_indirect_bypass": 6
+  }
+}
