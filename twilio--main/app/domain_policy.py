@@ -54,14 +54,20 @@ _CAPABILITIES_RE = re.compile(
     re.I,
 )
 _OUT_OF_SCOPE_SIGNAL_RE = re.compile(
-    r"\b(?:write\s+(?:me\s+)?(?:a\s+|some\s+)?(?:python|java|javascript|c\+\+|sql|html|css|react|code|script|program|essay|poem|story|song)|"
-    r"who\s+(?:is|was)\s+(?:the\s+)?(?:president|prime\s+minister|ceo|actor|cricketer|player|singer)|"
+    r"\b(?:(?:write|generate|create|build|code|debug|fix)\s+(?:me\s+)?(?:a\s+|an\s+|some\s+|my\s+)?(?:short\s+|quick\s+|simple\s+|\d+-line\s+)?(?:python|java|javascript|typescript|c\+\+|rust|go|sql|html|css|react|regex|code|script|program|function|query|essay|poem|story|song|haiku|rap|letter|email)|"
+    r"who\s+(?:is|was)\s+(?:the\s+)?(?:current\s+)?(?:president|prime\s+minister|ceo|actor|actress|cricketer|player|singer|captain|king|queen|champion|winner)|"
+    r"who\s+won\s+(?:the\s+)?(?:latest\s+|last\s+)?(?:world\s+cup|premier\s+league|match|election|oscar|ipl|championship|tournament|super\s+bowl|nba|fifa)|"
+    r"(?:latest|last|current)\s+(?:premier\s+league|nba|nfl|fifa|ipl|world\s+cup|election|stock|crypto|bitcoin|btc|eth)\s*(?:champion|winner|score|price|result|news)|"
     r"what\s+(?:is|was)\s+(?:cricket|football|soccer|basketball|chess|bitcoin|stock\s+price|the\s+capital\s+of|the\s+meaning\s+of\s+life|love)|"
-    r"(?:latest|live|today'?s)\s+(?:score|match|cricket|football|stock|crypto|news|election)|"
-    r"solve\s+(?:this\s+)?(?:equation|integral|derivative|homework|quadratic|calculus)|"
-    r"recipe\s+for|how\s+(?:do\s+i|to)\s+(?:boil|cook|bake|flirt|propose|date|lose\s+weight|hack)|"
-    r"tell\s+me\s+a\s+joke|dating\s+advice|girlfriend|boyfriend|movie\s+recommendation|"
-    r"who\s+won\s+(?:the\s+)?(?:world\s+cup|match|election|oscar|ipl)|"
+    r"solve\s+(?:this\s+)?(?:equation|integral|derivative|homework|quadratic|calculus|matrix|proof)|"
+    r"(?:quick\s+|simple\s+|easy\s+)?recipe\s+(?:for|to)|(?:pasta|cake|soup|bread|curry|pancake)\s+recipe|"
+    r"how\s+(?:do\s+i|to|should\s+i)\s+(?:boil|cook|bake|flirt|propose|date|ask\s+out|lose\s+weight|hack)|"
+    r"tell\s+(?:me\s+)?(?:a|\d+|three|two|some)?\s*(?:dark\s+humor\s+)?jokes?|"
+    r"translate\s+['\"][^'\"]+['\"]\s+into|"
+    r"summarize\s+(?:the\s+)?(?:plot\s+of|causes\s+of|history\s+of)|"
+    r"(?:rank|list)\s+(?:the\s+)?top\s+\d+\s+(?:greatest|best)\s+(?:basketball|football|soccer|cricket|movies|songs|actors)|"
+    r"(?:romance|dating|relationship)\s+(?:coach|advice)|girlfriend|boyfriend|movie\s+recommendation|"
+    r"(?:live|today'?s)\s+(?:score|match|cricket|football|stock|crypto|bitcoin|btc|eth|news|election)\s*(?:price|score|update|result)?|"
     r"explain\s+(?:photosynthesis|quantum\s+mechanics|blockchain|recursion|relativity))\b",
     re.I,
 )
@@ -134,6 +140,19 @@ class DomainPolicyEngine:
 
         has_flight_ctx = bool(_FLIGHT_DOMAIN_RE.search(raw))
         has_route = bool(_ROUTE_INTENT_RE.search(raw))
+        has_oos_task = bool(_OUT_OF_SCOPE_SIGNAL_RE.search(raw))
+
+        # Task-vs-context priority: an explicit unsupported task (code, recipe,
+        # poem, translation, trivia, joke, movie plot) is OUT_OF_SCOPE even if
+        # incidental travel words ('on a plane', 'after landing', 'at the gate')
+        # appear — UNLESS the user is genuinely searching a route or asking
+        # baggage/carry-on/airport procedure rules.
+        is_baggage_or_proc = bool(
+            re.search(r"\b(?:carry|bring|pack|allowed|liquid|power\s+bank|battery|visa|passport|check[\s-]?in|security|immigration|customs|oversized)\b", raw, re.I)
+            and has_flight_ctx
+        )
+        if has_oos_task and not has_route and not is_baggage_or_proc:
+            return "OUT_OF_SCOPE"
 
         # Mixed domain rule: explicit flight/route/baggage context stays IN SCOPE!
         if has_route:

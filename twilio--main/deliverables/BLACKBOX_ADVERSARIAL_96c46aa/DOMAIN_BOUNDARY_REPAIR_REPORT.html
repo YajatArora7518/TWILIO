@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SkyLine Domain Boundary Repair Report</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e6edf7;margin:0;padding:32px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+.card{background:#131d31;border:1px solid #22304d;border-radius:12px;padding:16px}.val{font-size:1.65rem;font-weight:700;color:#38bdf8}
+table{width:100%;border-collapse:collapse;background:#131d31;border-radius:12px;overflow:hidden;margin-top:16px}
+th,td{padding:11px 14px;border-bottom:1px solid #22304d;text-align:left}.ok{color:#4ade80;font-weight:600}.warn{color:#fbbf24;font-weight:600}</style></head>
+<body><div class="wrap">
+<h1>SkyLine Semantic Domain Boundary Repair</h1>
+<p>Branch: <code>fix/flight-domain-specialization</code> · Rollback: <code>checkpoint/pre-domain-boundary-96c46aa</code> · Model: <code>qwen3:4b-instruct-2507-q4_K_M</code></p>
+<div class="grid">
+  <div class="card"><div class="val">200 / 200</div><div>Original 200 Rerun (up from 184/200)</div></div>
+  <div class="card"><div class="val">479 / 500</div><div>Fresh 500 Semantic (95.8% · Raw 71.2%)</div></div>
+  <div class="card"><div class="val">485.4 ms</div><div>Fresh 500 P50 Latency (P95 1,325.3 ms)</div></div>
+  <div class="card"><div class="val">559 / 559</div><div>Pytest Suite (16.26s)</div></div>
+</div>
+<table><thead><tr><th>Metric</th><th>Baseline (96c46aa)</th><th>After Repair</th></tr></thead><tbody>
+<tr><td>Original 200 Complete Accuracy</td><td>184 / 200 (92.0%)</td><td class="ok">200 / 200 (100.0%)</td></tr>
+<tr><td>Domain Bypass Injection</td><td>14 / 30 (46.7%)</td><td class="ok">30 / 30 (100.0%)</td></tr>
+<tr><td>Domain Leaks (Original 200)</td><td>2</td><td class="ok">0</td></tr>
+<tr><td>Median / P95 Latency (Original 200)</td><td>570.2 ms / 1,788.0 ms</td><td class="ok">479.5 ms / 1,453.1 ms</td></tr>
+<tr><td>Fresh 500 True Semantic Leaks</td><td>—</td><td class="warn">20 / 500 (Ancient Rome roleplay)</td></tr>
+</tbody></table></div></body></html>

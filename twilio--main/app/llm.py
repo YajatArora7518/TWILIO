@@ -772,12 +772,16 @@ class VoiceSession:
             if self.response_format == "voice"
             else "Chat mode: keep answers concise, scannable, and direct."
         )
+        domain_guidance = str(self.domain_policy.policy.get("compact_system_guidance") or "").strip()
+        base_sys = SYSTEM_PROMPT.format(
+            today=today, mode_label=mode_label, style_rule=style_rule
+        )
+        if domain_guidance:
+            base_sys = f"{base_sys}\n- {domain_guidance}"
         self.messages: list[dict[str, Any]] = [
             {
                 "role": "system",
-                "content": SYSTEM_PROMPT.format(
-                    today=today, mode_label=mode_label, style_rule=style_rule
-                ),
+                "content": base_sys,
             }
         ]
 
