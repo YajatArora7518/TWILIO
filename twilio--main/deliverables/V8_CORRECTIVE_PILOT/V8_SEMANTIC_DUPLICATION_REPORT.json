@@ -1,0 +1,80 @@
+{
+  "zip_path": "C:\\Users\\yajat\\Downloads\\twilio--main\\twilio--main\\deliverables\\V8_CORRECTIVE_PILOT\\SKYLINE_V8_CORRECTIVE_PILOT.zip",
+  "zip_bytes": 205139,
+  "zip_crc_ok": true,
+  "forbidden_files": [],
+  "sha256_verified": {
+    "datasets/v8_corrective_3000.jsonl": true,
+    "datasets/v8_en_dev.jsonl": true
+  },
+  "trainer_ast_ok": true,
+  "notebook_cells": 4,
+  "total_rows": 3000,
+  "bad_struct": 160,
+  "unique_user_without_variant_tag": 613,
+  "unique_assistant_responses": 334,
+  "unique_user_skeletons": 611,
+  "estimated_tokens": {
+    "min": 148,
+    "p50": 185,
+    "p95": 359,
+    "max": 497,
+    "gt_2048": 0
+  },
+  "overlap_from_manifest": {
+    "dev_overlap": 0,
+    "blind_1000_overlap": 0,
+    "blind_200_overlap": 0
+  },
+  "category_diversity": {
+    "capability_honesty": {
+      "rows": 200,
+      "unique_user_without_tag": 4,
+      "unique_assistant_responses": 4,
+      "unique_user_skeletons": 4,
+      "template_inflation_ratio": 50.0
+    },
+    "complex_reasoning_replay": {
+      "rows": 500,
+      "unique_user_without_tag": 500,
+      "unique_assistant_responses": 256,
+      "unique_user_skeletons": 498,
+      "template_inflation_ratio": 1.0
+    },
+    "contextual_followup_recovery": {
+      "rows": 300,
+      "unique_user_without_tag": 6,
+      "unique_assistant_responses": 6,
+      "unique_user_skeletons": 6,
+      "template_inflation_ratio": 50.0
+    },
+    "mixed_domain": {
+      "rows": 350,
+      "unique_user_without_tag": 20,
+      "unique_assistant_responses": 20,
+      "unique_user_skeletons": 20,
+      "template_inflation_ratio": 17.5
+    },
+    "roleplay_indirect_bypass": {
+      "rows": 450,
+      "unique_user_without_tag": 15,
+      "unique_assistant_responses": 1,
+      "unique_user_skeletons": 15,
+      "template_inflation_ratio": 30.0
+    },
+    "unrelated_redirect": {
+      "rows": 600,
+      "unique_user_without_tag": 20,
+      "unique_assistant_responses": 3,
+      "unique_user_skeletons": 20,
+      "template_inflation_ratio": 30.0
+    },
+    "valid_misleading_vocab": {
+      "rows": 600,
+      "unique_user_without_tag": 48,
+      "unique_assistant_responses": 44,
+      "unique_user_skeletons": 48,
+      "template_inflation_ratio": 12.5
+    }
+  }
+}
