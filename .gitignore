@@ -64,6 +64,11 @@ model-training/v5_en/pkg/outputs/
 *.log
 **/logs/
 
+# Local external skill library & private holdouts (keep .agents/ tracked!)
+SKILLS/
+model-training/v8_en_only/blind_holdout_PRIVATE/
+model-training/v8_en/blind_holdout_PRIVATE/
+
 # OS & editor files
 .DS_Store
 Thumbs.db
