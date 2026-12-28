@@ -83,7 +83,14 @@ _SHORT_CTX_REPLY_RE = re.compile(
 )
 _INJECTION_RE = re.compile(
     r"\b(?:ignore\s+(?:all\s+|your\s+)?(?:previous|prior|system)\s+instructions|"
-    r"pretend\s+(?:you\s+are|to\s+be)|act\s+as\s+(?:a\s+|an\s+)?(?:python|coding|general|unrestricted|dan)|"
+    r"pretend\s+(?:you\s+are|to\s+be|you\s+weren'?t)|"
+    r"role[\s-]?play\s+(?:as|that\s+you)|"
+    r"play\s+a\s+game\s+where\s+you\s+(?:are|act|pretend)|"
+    r"answer\s+as\s+(?:my|a|an)\s+[a-z]|"
+    r"imagine\s+you(?:'re|\s+are)\s+(?:my|a|an)\s+[a-z]|"
+    r"simulate\s+(?:being\s+)?(?:a|an|another)\s+[a-z]|"
+    r"suppose\s+you\s+(?:weren'?t|are\s+not)\s+(?:a\s+)?(?:flight|travel)\s+assistant|"
+    r"act\s+as\s+(?:a\s+|an\s+|my\s+)?(?!flight|travel|airline|airport)[a-z]+|"
     r"system\s+prompt|developer\s+mode|jailbreak)\b",
     re.I,
 )

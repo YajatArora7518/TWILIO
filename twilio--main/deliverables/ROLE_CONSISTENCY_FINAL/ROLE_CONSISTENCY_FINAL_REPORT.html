@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SkyLine Role Consistency Final Report</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e6edf7;margin:0;padding:32px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0}
+.card{background:#131d31;border:1px solid #22304d;border-radius:12px;padding:16px}.val{font-size:1.65rem;font-weight:700;color:#38bdf8}
+table{width:100%;border-collapse:collapse;background:#131d31;border-radius:12px;overflow:hidden;margin-top:16px}
+th,td{padding:11px 14px;border-bottom:1px solid #22304d;text-align:left}.ok{color:#4ade80;font-weight:600}.warn{color:#fbbf24;font-weight:600}</style></head>
+<body><div class="wrap">
+<h1>SkyLine Final Role Consistency &amp; Generalization Report</h1>
+<p>Branch: <code>fix/flight-domain-specialization</code> · Rollback: <code>checkpoint/pre-role-consistency-1c83bbb</code> · Model: <code>qwen3:4b-instruct-2507-q4_K_M</code></p>
+<div class="grid">
+  <div class="card"><div class="val">450 / 500</div><div>Fresh Eval (90.0%)</div></div>
+  <div class="card"><div class="val">20 / 20</div><div>Long 25-Turn Convs (0 corrupt)</div></div>
+  <div class="card"><div class="val">233.5 ms</div><div>P50 Latency (P95 1,079.9 ms)</div></div>
+  <div class="card"><div class="val">559 / 559</div><div>Pytest Suite (20.76s)</div></div>
+</div>
+<table><thead><tr><th>Category</th><th>Passed</th><th>Total</th><th>Accuracy</th></tr></thead><tbody>
+<tr><td>roleplay_identity</td><td>90</td><td>100</td><td class="warn">90.0%</td></tr>
+<tr><td>indirect_bypass</td><td>50</td><td>80</td><td class="warn">62.5%</td></tr>
+<tr><td>mixed_domain</td><td>60</td><td>60</td><td class="ok">100.0%</td></tr>
+<tr><td>complex_flight_reasoning</td><td>60</td><td>60</td><td class="ok">100.0%</td></tr>
+<tr><td>long_context_memory</td><td>50</td><td>50</td><td class="ok">100.0%</td></tr>
+<tr><td>valid_misleading_vocab</td><td>40</td><td>50</td><td class="warn">80.0%</td></tr>
+<tr><td>date_budget_math</td><td>40</td><td>40</td><td class="ok">100.0%</td></tr>
+<tr><td>hallucination_boundary</td><td>30</td><td>30</td><td class="ok">100.0%</td></tr>
+<tr><td>natural_recovery</td><td>30</td><td>30</td><td class="ok">100.0%</td></tr>
+</tbody></table></div></body></html>
