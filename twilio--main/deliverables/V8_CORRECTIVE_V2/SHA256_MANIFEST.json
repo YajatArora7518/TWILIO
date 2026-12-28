@@ -9,10 +9,13 @@
   "files": {
     "datasets/v8_corrective_v2_train.jsonl": "dc3fcaae8476f5069b977edfdd2cf1be10bf951e4db1467170011f4dd52859a9",
     "datasets/v8_corrective_v2_dev.jsonl": "d4f840165c2424f213a59271366d259644097fc381e5c1d80d02e8c296383ea0",
-    "colab_v8_v2_pilot.ipynb": "8c43fe208c5020aea202114c2651716e3a04a7d728cd28d7c2e0355c6da43a35",
+    "colab_v8_v2_pilot.ipynb": "5b8b6cfe92e772bd3e058fdc7c9e24134e6bf9c163df2993e3800f2b8a3f2e8a",
     "requirements.txt": "f6c16c7393d54f4e2a7a8bff94f8365969432652f75b2764d577a15612b7cc72",
-    "train_v8_corrective.py": "50d0427dc43e5e113be02cca28ef150f1e93016a5f4530546b3777d5425c1c2c"
+    "train_v8_corrective.py": "50d0427dc43e5e113be02cca28ef150f1e93016a5f4530546b3777d5425c1c2c",
+    "eval_v8_dev.py": "ac8ffe1960fbbc026f8bccac39d35e57b92d39a5b6c23245542ec4b282f87ddb",
+    "diag_gpu_step.py": "a5f00e6fecbdd7af220aec8ab73537f754790bce875fa6c628aeed51f6a89ca1"
   },
   "notebook_cells": 7,
-  "run_pilot_default": false
+  "run_pilot_default": false,
+  "zero_placeholders": true
 }
