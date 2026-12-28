@@ -25,7 +25,7 @@ def main() -> None:
         raise RuntimeError("STOP: External CUDA GPU required (never run on laptop GPU).")
 
     cfg = json.loads(Path("pilot_config_r8.json").read_text(encoding="utf-8"))
-    use_bf16 = torch.cuda.is_bf16_supported()
+    use_bf16 = torch.cuda.is_bf16_supported(including_emulation=False)
     tok = AutoTokenizer.from_pretrained(cfg["base_model"])
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token

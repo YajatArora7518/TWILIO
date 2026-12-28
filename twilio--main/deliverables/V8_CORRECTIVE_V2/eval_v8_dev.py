@@ -149,7 +149,7 @@ def run_eval(dev_file: Path, output_file: Path, *, base_model: str, adapter_dir:
 
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA GPU required for real model evaluation (use --mock for CPU unit tests).")
-        use_bf16 = torch.cuda.is_bf16_supported()
+        use_bf16 = torch.cuda.is_bf16_supported(including_emulation=False)
         tok = AutoTokenizer.from_pretrained(base_model)
         if tok.pad_token is None:
             tok.pad_token = tok.eos_token

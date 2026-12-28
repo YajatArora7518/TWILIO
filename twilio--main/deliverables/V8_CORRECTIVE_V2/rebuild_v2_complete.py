@@ -24,7 +24,7 @@ def build_notebook() -> dict:
             "subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', 'requirements.txt'], check=True)\n",
             "import torch, transformers, peft, bitsandbytes, accelerate\n",
             "assert torch.cuda.is_available(), 'STOP: External CUDA GPU required (do NOT run on laptop GPU).'\n",
-            "print(f'Python={platform.python_version()} GPU={torch.cuda.get_device_name(0)} BF16={torch.cuda.is_bf16_supported()}')\n",
+            "print(f'Python={platform.python_version()} GPU={torch.cuda.get_device_name(0)} NativeBF16={torch.cuda.is_bf16_supported(including_emulation=False)}')\n",
             "print(f'torch={torch.__version__} transformers={transformers.__version__} peft={peft.__version__} bnb={bitsandbytes.__version__} accelerate={accelerate.__version__}')\n",
             "man = json.loads(Path('SHA256_MANIFEST.json').read_text(encoding='utf-8'))\n",
             "for rel, exp in man['files'].items():\n",
@@ -56,7 +56,7 @@ def build_notebook() -> dict:
             "    if any(m.get('tool_calls') for m in r['messages']):\n",
             "        tc_checked += 1\n",
             "        dec = tok.decode(sup)\n",
-            "        assert 'tool_call' in dec or 'search_live_flights' in dec or 'get_booking_options' in dec or 'select_return_flights' in dec or len(sup) > 0, f'Row {i}: tool call not supervised!'\n",
+            "        assert any(k in dec for k in ('<tool_call>', 'search_live_flights', 'get_booking_options', 'select_return_flights')), f'STOP: Row {i} tool-call target not supervised! dec={dec[:120]!r}'\n",
             "print(f'FULL_AUDIT ({len(rows)} rows): zero_sup={zero_sup} truncated={truncated} missing_eos={missing_eos} tc_rows={tc_checked}')\n",
             "assert zero_sup == 0, 'STOP: Found rows with zero supervised tokens!'\n",
             "rep_tc = next(r for r in rows if any(m.get('tool_calls') for m in r['messages']))\n",
@@ -181,6 +181,7 @@ def main() -> None:
     files["colab_v8_v2_pilot.ipynb"] = json.dumps(nb, indent=2).encode("utf-8")
     files["eval_v8_dev.py"] = (HERE / "eval_v8_dev.py").read_bytes()
     files["diag_gpu_step.py"] = (HERE / "diag_gpu_step.py").read_bytes()
+    files["train_v8_corrective.py"] = (HERE / "train_v8_corrective.py").read_bytes()
 
     man = json.loads(files["SHA256_MANIFEST.json"].decode("utf-8"))
     for k in ("datasets/v8_corrective_v2_train.jsonl", "datasets/v8_corrective_v2_dev.jsonl", "colab_v8_v2_pilot.ipynb", "eval_v8_dev.py", "diag_gpu_step.py", "train_v8_corrective.py", "requirements.txt"):
