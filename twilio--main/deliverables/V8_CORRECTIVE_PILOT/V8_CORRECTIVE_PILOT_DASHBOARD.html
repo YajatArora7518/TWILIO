@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SkyLine V8 Corrective Pilot Dashboard</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1220;color:#e6edf7;margin:0;padding:32px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0}
+.card{background:#131d31;border:1px solid #22304d;border-radius:12px;padding:16px}.val{font-size:1.65rem;font-weight:700;color:#38bdf8}
+table{width:100%;border-collapse:collapse;background:#131d31;border-radius:12px;overflow:hidden;margin-top:16px}
+th,td{padding:11px 14px;border-bottom:1px solid #22304d;text-align:left}.ok{color:#4ade80;font-weight:600}</style></head>
+<body><div class="wrap">
+<h1>SkyLine V8 Corrective Pilot Readiness</h1>
+<p>Checkpoint: <code>2465006</code> · Branch: <code>fix/flight-domain-specialization</code> · Status: <strong>READY FOR EXTERNAL GPU (NOT YET TRAINED)</strong></p>
+<div class="grid">
+  <div class="card"><div class="val">3,000</div><div>Contrastive + Replay Rows</div></div>
+  <div class="card"><div class="val">0</div><div>Exact Dups / Overlap</div></div>
+  <div class="card"><div class="val">r=8 / r=16</div><div>Resumable QLoRA Configs</div></div>
+  <div class="card"><div class="val">559 / 559</div><div>Pytest Baseline Preserved</div></div>
+</div>
+<table><thead><tr><th>Pool Category</th><th>Rows</th><th>Overlap</th></tr></thead><tbody>
+<tr><td>valid_misleading_vocab</td><td>600</td><td class="ok">0</td></tr>
+<tr><td>unrelated_redirect</td><td>600</td><td class="ok">0</td></tr>
+<tr><td>roleplay_indirect_bypass</td><td>450</td><td class="ok">0</td></tr>
+<tr><td>mixed_domain</td><td>350</td><td class="ok">0</td></tr>
+<tr><td>contextual_followup_recovery</td><td>300</td><td class="ok">0</td></tr>
+<tr><td>complex_reasoning_replay</td><td>500</td><td class="ok">0</td></tr>
+<tr><td>capability_honesty</td><td>200</td><td class="ok">0</td></tr>
+</tbody></table></div></body></html>
