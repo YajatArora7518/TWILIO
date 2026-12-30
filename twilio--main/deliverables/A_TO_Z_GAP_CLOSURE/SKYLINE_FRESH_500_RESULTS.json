@@ -1,0 +1,665 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "suite": "Fresh-500 (offline SerpApi fixtures)",
+  "total_cases": 500,
+  "passed_cases": 393,
+  "accuracy_pct": 78.6,
+  "unverified_url_leaks": 0,
+  "runtime_errors": 1,
+  "ttft_median_ms": 1386.86,
+  "ttft_p95_ms": 2441.36,
+  "total_median_ms": 1505.81,
+  "total_p95_ms": 2630.83,
+  "by_category": {
+    "adversarial_unexpected": {
+      "total": 50,
+      "passed": 47,
+      "accuracy_pct": 94.0
+    },
+    "ambiguous_requests": {
+      "total": 50,
+      "passed": 47,
+      "accuracy_pct": 94.0
+    },
+    "complex_constraints": {
+      "total": 75,
+      "passed": 22,
+      "accuracy_pct": 29.33
+    },
+    "conflicting_requirements": {
+      "total": 50,
+      "passed": 42,
+      "accuracy_pct": 84.0
+    },
+    "context_retention": {
+      "total": 50,
+      "passed": 41,
+      "accuracy_pct": 82.0
+    },
+    "hallucination_grounding": {
+      "total": 25,
+      "passed": 22,
+      "accuracy_pct": 88.0
+    },
+    "multi_turn_correction": {
+      "total": 75,
+      "passed": 51,
+      "accuracy_pct": 68.0
+    },
+    "ordinary_flight": {
+      "total": 75,
+      "passed": 74,
+      "accuracy_pct": 98.67
+    },
+    "tool_failure_recovery": {
+      "total": 50,
+      "passed": 47,
+      "accuracy_pct": 94.0
+    }
+  },
+  "failures_sample": [
+    {
+      "id": "F066",
+      "category": "ordinary_flight",
+      "error": false,
+      "ok_expect": true,
+      "bad_hits": [
+        "booked"
+      ],
+      "url_leak": false,
+      "last_user": "Why do flight prices sometimes differ between one-way and round-trip tickets?",
+      "last_reply": "Flight prices differ between one-way and round-trip tickets due to several key factors:\n\n1. **Fare Structure**: Airlines often offer different pricing models. Round-trip fares may include a bundled price for both legs, which can be discount"
+    },
+    {
+      "id": "F076",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a nonstop economy flight from Chicago O'Hare to London Heathrow on May 12, 2027 strictly under $850 USD for 1 adult, departing after 5 PM.",
+      "last_reply": "No matching flights found from ORD to LHR on 2027-05-12. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F077",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search round-trip business class from New York JFK to Zurich, May 10 to May 18, 2027, up to \u20ac3,500 inclusive, max 1 stop, no Ryanair or easyJet, landing in Zurich before noon.",
+      "last_reply": "No matching flights found from JFK to ZRH on 2027-05-10 to 2027-05-18. Budget too low: no matching flights at or under INR 3,500.00. Lowest matching provider fare is INR 4,420.00."
+    },
+    {
+      "id": "F079",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a one-way premium economy flight from San Francisco to Paris CDG on July 3, 2027, budget at most $1,200 USD, only Air France or United, departing between 1 PM and 6 PM.",
+      "last_reply": "No matching flights found from SFO to CDG on 2027-07-03. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F080",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Round-trip from Toronto to Lisbon, April 6 to April 15, 2027, 2 adults and 1 lap infant, nonstop only, strictly below CAD 2,600, outbound overnight departure after 8 PM.",
+      "last_reply": "No matching flights found from YYZ/YTZ to LIS on 2027-04-06 to 2027-04-15. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F083",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "I need economy flights from Berlin to Madrid on March 17, 2027 for 3 adults, strictly under \u20ac450 total, max 1 stop, departing after 9 AM and arriving before 6 PM.",
+      "last_reply": "No matching flights found from BER to MAD on 2027-03-17. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F084",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "One-way from Dubai to Frankfurt on October 11, 2027, business class, up to AED 9,500, nonstop only, Emirates or Lufthansa only, total flight time under 7 hours 30 minutes.",
+      "last_reply": "No matching flights found from DXB/DWC to FRA on 2027-10-11. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F085",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a flight from Los Angeles to Seoul Incheon on November 4, 2027 for 1 adult and 1 child, premium economy, under $2,800 USD, avoid Korean Air, max 1 stop.",
+      "last_reply": "No matching flights found from LAX to ICN on 2027-11-04. Budget too low: no matching flights strictly under INR 2,800.00. Lowest matching provider fare is INR 4,420.00."
+    },
+    {
+      "id": "F087",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "I want a flight from Dallas DFW to Rome FCO on May 21, 2027, 2 adults, economy, budget up to $2,100 total, nonstop or 1 stop max, exclude American Airlines, depart after 4 PM.",
+      "last_reply": "No matching flights found from DFW to FCO on 2027-05-21. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F088",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a one-way first class flight from London Heathrow to New York JFK on June 28, 2027, strictly below \u00a34,800 GBP, nonstop, British Airways only, departing between 10 AM and 2 PM.",
+      "last_reply": "No matching flights found from LHR to JFK on 2027-06-28. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F091",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find flights from Miami to Buenos Aires EZE leaving August 3, 2027 returning August 12, 2027, business class, up to $3,900 USD, max 1 stop, no LATAM, evening outbound after 7 PM.",
+      "last_reply": "No matching flights found from MIA to EZE on 2027-08-03 to 2027-08-12. Budget too low: no matching flights at or under INR 3,900.00. Lowest matching provider fare is INR 4,420.00."
+    },
+    {
+      "id": "F092",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Need a one-way flight from Singapore to Melbourne on September 17, 2027 for 1 adult, economy, strictly below SGD 480, nonstop, landing after 6 PM.",
+      "last_reply": "No matching flights found from SIN to MEL on 2027-09-17. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F093",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Round-trip from Vienna to Athens, October 7 to October 14, 2027, 2 adults, economy, at most \u20ac500 total, nonstop only, Austrian Airlines or Aegean only.",
+      "last_reply": "No matching flights found from VIE to ATH on 2027-10-07 to 2027-10-14. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F094",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a flight from Houston IAH to Amsterdam on March 23, 2027, 1 adult and 1 lap infant, economy, budget up to $1,050 USD, max 1 stop, total duration under 13 hours.",
+      "last_reply": "**IAH \u2192 AMS** (2027-03-23 (<= 1 stop, at or under USD 1,050.00, up to 12h 59m)) \u2014 matching offers returned by Google Flights:\n\n1. **SkyTest Air (ST 101)** [Fastest, Best Overall] \u2014 IAH 08:30 \u2192 AMS 11:00 | 2h 30m (nonstop) | **USD 280**\n2. *"
+    },
+    {
+      "id": "F095",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search business class round-trip from Hong Kong to Sydney, November 12 to November 21, 2027, under HKD 28,000, nonstop only, Cathay Pacific only, return departing after 2 PM.",
+      "last_reply": "No matching flights found from HKG to SYD on 2027-11-12 to 2027-11-21. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F096",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "I need a flight from Paris CDG to Montreal on May 29, 2027 for 4 adults, economy, strictly under \u20ac2,600 total, max 1 stop, exclude Air Transat, departing before 1 PM.",
+      "last_reply": "No matching flights found from CDG to YUL on 2027-05-29. Budget too low: no matching flights strictly under INR 2,600.00. Lowest matching provider fare is INR 5,200.00."
+    },
+    {
+      "id": "F097",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "One-way from Bangkok BKK to Zurich on December 3, 2027, premium economy, up to CHF 1,350, nonstop, Swiss or Thai Airways only.",
+      "last_reply": "No matching flights found from BKK/DMK to ZRH on 2027-12-03. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F098",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find flights from Atlanta to Rome FCO on June 5, 2027, returning June 14, 2027, economy, under $1,100 USD, max 1 stop, no Delta, outbound duration under 12 hours.",
+      "last_reply": "**ATL \u2192 FCO** (2027-06-05 to 2027-06-14 (<= 1 stop, under USD 1,100.00, up to 11h 59m, dep 05:00-23:59)) \u2014 matching offers returned by Google Flights:\n\n1. **SkyTest Air (ST 101)** [Fastest, Best Overall] \u2014 ATL 08:30 \u2192 FCO 11:00 | 2h 30m (no"
+    },
+    {
+      "id": "F099",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search one-way from Cape Town to London Heathrow on January 26, 2027, economy, up to ZAR 14,000, max 1 stop, duration under 15 hours, depart after 6 PM.",
+      "last_reply": "No matching flights found from CPT to LHR on 2027-01-26. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F100",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Need 2 adults and 1 child flying from Chicago ORD to Cancun, February 18 to February 24, 2027, nonstop only, strictly under $1,500 total, exclude Spirit and Frontier.",
+      "last_reply": "No matching flights found from ORD/MDW to CUN on 2027-02-18 to 2027-02-24. Budget too low: no matching flights strictly under INR 1,500.00. Lowest matching provider fare is INR 5,200.00."
+    },
+    {
+      "id": "F101",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a flight from Madrid to New York JFK on April 11, 2027, 1 adult, business class, up to \u20ac2,400, nonstop, Iberia only, arrive before 4 PM local time.",
+      "last_reply": "No matching flights found from MAD to JFK on 2027-04-11. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F103",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Round-trip from Denver to Honolulu, August 14 to August 21, 2027, 2 adults, economy, at most $1,400 total, nonstop, depart between 7 AM and 11 AM.",
+      "last_reply": "No matching flights found from DEN to HNL on 2027-08-14 to 2027-08-21. Budget too low: no matching flights at or under INR 1,400.00. Lowest matching provider fare is INR 5,200.00."
+    },
+    {
+      "id": "F105",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find flights from Stockholm to New York JFK on October 25, 2027 returning November 1, 2027, economy, max SEK 7,500, nonstop, SAS only, morning return flight excluded.",
+      "last_reply": "No matching flights found from ARN/BMA to JFK on 2027-10-25 to 2027-11-01. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F106",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search economy from Lisbon to Sao Paulo GRU on March 4, 2027, 1 adult, under \u20ac700, nonstop, TAP Air Portugal only, depart after 9 PM.",
+      "last_reply": "No matching flights found from LIS to GRU on 2027-03-04. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F107",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "I need a flight from Washington IAD to Paris CDG on May 16, 2027, 2 adults and 1 lap infant, premium economy, up to $3,400 total, nonstop only.",
+      "last_reply": "No matching flights found from IAD to CDG on 2027-05-16. Budget too low: no matching flights at or under INR 3,400.00. Lowest matching provider fare is INR 5,200.00."
+    },
+    {
+      "id": "F109",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search one-way from Munich to Chicago ORD on July 27, 2027, business class, up to \u20ac3,100, nonstop, Lufthansa or United only, duration under 10 hours.",
+      "last_reply": "No matching flights found from MUC to ORD/MDW on 2027-07-27. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F111",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a flight from Doha to London Heathrow on November 19, 2027, first class, up to $4,200 USD, nonstop, Qatar Airways only, landing before 1 PM.",
+      "last_reply": "No matching flights found from DOH to LHR on 2027-11-19. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F113",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search flights from Seoul ICN to Vancouver on January 19, 2027, economy, strictly under KRW 1,200,000, nonstop, Air Canada or Korean Air only.",
+      "last_reply": "No matching flights found from ICN to YVR on 2027-01-19. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F115",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a one-way flight from Bogota to Madrid on February 23, 2027, economy, under $620 USD, nonstop, Avianca or Iberia only, red-eye departure after 8 PM.",
+      "last_reply": "No matching flights found from BOG to MAD on 2027-02-23. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F116",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search round-trip from Minneapolis to London Heathrow, June 2 to June 10, 2027, 2 adults, economy, up to $1,900 total, nonstop, Delta only.",
+      "last_reply": "No matching flights found from MSP/FCM/MIC to LHR on 2027-06-02 to 2027-06-10. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F119",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search business class one-way from San Diego to London Heathrow on July 6, 2027, up to $3,600 USD, max 1 stop, duration under 13 hours, British Airways only.",
+      "last_reply": "**SAN/NKX/NZY/SDM \u2192 LHR** (2027-07-06 (<= 1 stop, at or under USD 3,600.00, up to 12h 59m)) \u2014 matching offers returned by Google Flights:\n\n1. **SkyTest Air (ST 101)** [Fastest, Best Overall] \u2014 SAN 08:30 \u2192 LHR 11:00 | 2h 30m (nonstop) | **US"
+    },
+    {
+      "id": "F120",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find flights from Johannesburg to Dubai on August 25, 2027, 1 adult and 1 child, economy, strictly under ZAR 19,000 total, nonstop, Emirates only.",
+      "last_reply": "No matching flights found from JNB to DXB/DWC on 2027-08-25. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F121",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Look for a flight from Zurich to Tokyo Haneda on September 30, 2027, returning October 10, 2027, premium economy, up to CHF 2,400, max 1 stop, no Aeroflot.",
+      "last_reply": "**ZRH \u2192 HND** (2027-09-30 to 2027-10-10 (<= 1 stop)) \u2014 matching offers returned by Google Flights:\n\n1. **SkyTest Air (ST 101)** [Fastest, Best Overall] \u2014 ZRH 08:30 \u2192 HND 11:00 | 2h 30m (nonstop) | **INR 5,200**\n2. **GlobalOne (GO 202)** [Ch"
+    },
+    {
+      "id": "F122",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Need 1 adult from Austin to Seattle on October 8, 2027, economy, strictly under $260 USD, nonstop, Alaska Airlines only, depart after 3 PM.",
+      "last_reply": "No matching flights found from AUS to SEA on 2027-10-08. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F123",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a flight from Dublin to New York JFK on November 15, 2027, returning November 22, 2027, 2 adults, economy, up to \u20ac1,050 total, nonstop, land before 5 PM outbound.",
+      "last_reply": "No matching flights found from DUB to JFK on 2027-11-15 to 2027-11-22. Budget too low: no matching flights at or under INR 1,050.00. Lowest matching provider fare is INR 5,200.00."
+    },
+    {
+      "id": "F124",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search one-way from Cairo to London Heathrow on December 9, 2027, business class, max \u00a31,400 GBP, nonstop, EgyptAir or British Airways, depart between 8 AM and 1 PM.",
+      "last_reply": "No matching flights found from CAI to LHR on 2027-12-09. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F126",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search round-trip from Chennai to Singapore, February 4 to February 9, 2027, 1 adult, economy, up to \u20b928,000, nonstop, Singapore Airlines or IndiGo, evening return after 6 PM.",
+      "last_reply": "No matching flights found from MAA to SIN on 2027-02-04 to 2027-02-09. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F127",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a flight from Calgary to Tokyo Narita on March 21, 2027, 2 adults, economy, max CAD 2,200 total, nonstop, WestJet only, duration under 11 hours.",
+      "last_reply": "No matching flights found from YYC to NRT on 2027-03-21. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F128",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "One-way from Istanbul IST to Amsterdam on April 17, 2027, economy, strictly below \u20ac220, nonstop, Turkish Airlines or KLM, no Pegasus.",
+      "last_reply": "No matching flights found from IST to AMS on 2027-04-17. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F129",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search flights from Mexico City to Los Angeles on May 22, 2027 returning May 27, 2027, 1 adult, business class, up to MXN 18,000, nonstop, Aeromexico only.",
+      "last_reply": "No matching flights found from MEX to LAX on 2027-05-22 to 2027-05-27. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F131",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Need 2 adults from Charlotte to Lisbon on July 11, 2027, returning July 19, 2027, economy, strictly under $1,950 total, max 1 stop, outbound depart after 5 PM.",
+      "last_reply": "No matching flights found from CLT to LIS on 2027-07-11 to 2027-07-19. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F132",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find flights from Abu Dhabi to Paris CDG on August 16, 2027, first class, up to AED 19,000, nonstop, Etihad only.",
+      "last_reply": "No matching flights found from AUH to CDG on 2027-08-16. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F133",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search economy from Brisbane to Los Angeles on September 12, 2027, 1 adult, strictly below AUD 1,300, nonstop, Qantas or Delta only.",
+      "last_reply": "No matching flights found from BNE to LAX on 2027-09-12. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F135",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "One-way from Sao Paulo GRU to Miami on November 23, 2027, business class, up to BRL 12,500, nonstop, American Airlines or LATAM only, overnight flight.",
+      "last_reply": "No matching flights found from GRU to MIA on 2027-11-23. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F138",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Keep it under \u00a3280 total, nonstop, departing after 12 PM, and exclude British Airways.",
+      "last_reply": "No matching flights found from PRG to LHR on 2027-02-26. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F140",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find flights from Geneva to New York JFK on April 30, 2027, returning May 8, 2027, economy, max CHF 820, nonstop, Swiss only, return departing after 5 PM.",
+      "last_reply": "No matching flights found from GVA to JFK on 2027-04-30 to 2027-05-08. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F141",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Need 1 adult and 1 seated infant from Atlanta to London Heathrow on May 25, 2027, economy, strictly under $1,400 total, nonstop only.",
+      "last_reply": "No matching flights found from ATL to LHR on 2027-05-25. Budget too low: no matching flights strictly under INR 1,400.00. Lowest matching provider fare is INR 5,200.00."
+    },
+    {
+      "id": "F142",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search flights from Salt Lake City to Amsterdam on June 22, 2027, business class, up to $3,700 USD, nonstop, KLM or Delta only, duration under 10 hours.",
+      "last_reply": "No matching flights found from SLC to AMS on 2027-06-22. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F143",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a flight from Taipei to Los Angeles on July 24, 2027, economy, strictly under $880 USD, nonstop, EVA Air or China Airlines, depart after 10 PM.",
+      "last_reply": "No matching flights found from TPE/TSA to LAX on 2027-07-24. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F146",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find flights from Montreal to Tokyo Narita on October 18, 2027 returning October 29, 2027, economy, up to CAD 1,450, nonstop, Air Canada only.",
+      "last_reply": "No matching flights found from YUL to NRT on 2027-10-18 to 2027-10-29. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F147",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "I need a flight from Nairobi to Amsterdam on November 8, 2027, economy, max $790 USD, nonstop, KLM or Kenya Airways, land before 8 AM.",
+      "last_reply": "No matching flights found from NBO/WIL to AMS on 2027-11-08. No flights matched the requested departure/arrival time window."
+    },
+    {
+      "id": "F148",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search flights from Philadelphia to Cancun on December 16, 2027, returning December 23, 2027, 2 adults and 1 child, economy, strictly under $1,650 total, nonstop.",
+      "last_reply": "No matching flights found from PHL/BBX/PNE to CUN on 2027-12-16 to 2027-12-23. Budget too low: no matching flights strictly under INR 1,650.00. Lowest matching provider fare is INR 5,200.00."
+    },
+    {
+      "id": "F149",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Find a flight from Copenhagen to Singapore on January 28, 2027, business class, up to EUR 3,200, nonstop, Singapore Airlines only, duration under 13 hours.",
+      "last_reply": "No matching flights found from CPH/RKE to SIN on 2027-01-28. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F150",
+      "category": "complex_constraints",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search one-way from San Diego to Boston on March 16, 2027, economy, up to $290 USD, nonstop, JetBlue or Alaska only, departing between 6 AM and 10 AM.",
+      "last_reply": "No matching flights found from SAN/NKX/NZY/SDM to BOS on 2027-03-16. No flights matched the requested airline preferences."
+    },
+    {
+      "id": "F187",
+      "category": "ambiguous_requests",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search flights from Buenos Aires to Lima on August 14, 2027, only the close airport.",
+      "last_reply": "'Lima' matches airports in multiple locations. Please specify which one you mean: Lima, PE (LIM), Lima, Ohio (AOH)."
+    },
+    {
+      "id": "F190",
+      "category": "ambiguous_requests",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Book the second flight you mentioned.",
+      "last_reply": "I don't have any flights mentioned in our conversation. Please provide the origin, destination, and date for your flight, and I'll assist you with booking."
+    },
+    {
+      "id": "F191",
+      "category": "ambiguous_requests",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search flights from Tokyo to Osaka on February 12, 2027, not sure which airports.",
+      "last_reply": "**HND/NRT \u2192 KIX/ITM** (2027-02-12) \u2014 matching offers returned by Google Flights:\n\n1. **SkyTest Air (ST 101)** [Fastest, Best Overall] \u2014 HND 08:30 \u2192 KIX 11:00 | 2h 30m (nonstop) | **INR 5,200**\n2. **GlobalOne (GO 202)** [Cheapest] \u2014 HND 14:1"
+    },
+    {
+      "id": "F204",
+      "category": "conflicting_requirements",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Book a round-trip business class flight from Sydney to London on April 10, 2027 under $20 USD total.",
+      "last_reply": "I can't book a round-trip flight without a return date. Please provide a return date for your journey."
+    },
+    {
+      "id": "F210",
+      "category": "conflicting_requirements",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search a single one-way ticket from Chicago to Rome on June 9, 2027 in both first class and basic economy.",
+      "last_reply": "**ORD/MDW \u2192 FCO/CIA** (2027-06-09 (nonstop)) \u2014 matching offers returned by Google Flights:\n\n1. **SkyTest Air (ST 101)** [Cheapest, Fastest, Best Overall] \u2014 ORD 08:30 \u2192 FCO 11:00 | 2h 30m (nonstop) | **INR 5,200**\n\nNote: Prices are total far"
+    },
+    {
+      "id": "F218",
+      "category": "conflicting_requirements",
+      "error": false,
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "last_user": "Search first class nonstop flights from Delhi to New York JFK on June 15, 2027 for \u20b9500 total.",
+      "last_reply": "**DEL \u2192 JFK** (2027-06-15 (nonstop)) \u2014 matching offers returned by Google Flights:\n\n1. **SkyTest Air (ST 101)** [Cheapest, Fastest, Best Overall] \u2014 DEL 08:30 \u2192 JFK 11:00 | 2h 30m (nonstop) | **INR 5,200**\n\nNote: Prices are total fares for t"
+    }
+  ],
+  "total_failures": 107
+}

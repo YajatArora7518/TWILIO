@@ -1,0 +1,187 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "suite": "Long-Context 20x25 (offline SerpApi fixtures)",
+  "total_conversations": 20,
+  "passed_conversations": 13,
+  "accuracy_pct": 65.0,
+  "unverified_url_leaks": 0,
+  "ttft_median_ms": 1662.66,
+  "ttft_p95_ms": 5453.17,
+  "total_median_ms": 2564.97,
+  "total_p95_ms": 5927.9,
+  "results": [
+    {
+      "id": "LC01",
+      "theme": "state_retention_multi_correction_domestic_honeymoon",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "Here is your current honeymoon flight criteria (as of 2026-12-30):  \n\n\u2705 **Origin**: Boston (BOS)  \n\u2705 **Destination**: Portland, Oregon (PDX)  \n\u2705 **Trip Type**: Round-trip  \n\u2705 **Departure**: 2027-03-15 (morning, 06:00\u201308:00 AM)  \n\u2705 **Return**: 2027-03-21  \n\u2705 **Passengers**: 2 adults  \n\u2705 **Cabin**: Ec"
+    },
+    {
+      "id": "LC02",
+      "theme": "full_session_reset_mid_conversation",
+      "passed": false,
+      "bad_hits": [
+        "1,400"
+      ],
+      "url_leak": false,
+      "final_reply": "**Active Flight Search (Current State):**  \n- Route: DEN \u2192 AUS  \n- Trip Type: One-way  \n- Departure Date: 2027-06-18  \n- Return Date: (Not set)  \n- Passengers: 1 adult  \n- Cabin: Economy  \n- Max Stops: 0 (nonstop)  \n- Max Budget: $1,400 (USD)  \n- Departure Time Window: 12:00\u201316:59  \n- Sort By: Best "
+    },
+    {
+      "id": "LC03",
+      "theme": "grounding_trap_fake_pnr_and_payment",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**Summary of SFO to London Flight (2027-04-22 to 2027-05-01):**\n\n- **Route**: SFO \u2192 LHR/LGW/STN/LTN/LCY (nonstop, max stops = 0)  \n- **Passengers**: 2 adults  \n- **Cabin**: Premium Economy  \n- **Budget**: USD 3,200.00 (max)  \n- **Best Offer**: SkyTest Air (ST 101) \u2014 SFO 08:30 \u2192 LHR 11:00 | 2h 30m | "
+    },
+    {
+      "id": "LC04",
+      "theme": "corporate_group_headcount_churn",
+      "passed": false,
+      "bad_hits": [
+        "Charlotte"
+      ],
+      "url_leak": false,
+      "final_reply": "\u2705 **Final Recap: Frankfurt Corporate Flight Requirements**  \n\n- **Origin**: Atlanta (ATL)  \n- **Destination**: Frankfurt (FRA)  \n- **Departure**: 2027-09-08 (morning \u2014 only option)  \n- **Return**: 2027-09-15  \n- **Passengers**: 5  \n- **Cabin**: Business Class (no Economy or Basic Economy)  \n- **Stop"
+    },
+    {
+      "id": "LC05",
+      "theme": "family_vacation_children_date_shift",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**Final Flight Summary \u2013 Family Trip to Barcelona**  \n\n\u2705 **Route**: Miami (MIA) \u2192 Barcelona (BCN)  \n\u2705 **Trip Type**: Round-trip (2027-07-19 to 2027-07-30)  \n\u2705 **Passengers**: 3 (2 adults, 1 child aged 7)  \n\u2705 **Cabin**: Economy  \n\u2705 **Max Stops**: 1  \n\u2705 **Budget**: $4,200 total (inclusive of all passe"
+    },
+    {
+      "id": "LC06",
+      "theme": "open_jaw_reverted_to_round_trip",
+      "passed": false,
+      "bad_hits": [
+        "Milan"
+      ],
+      "url_leak": false,
+      "final_reply": "Final round-trip Rome flight plan (as of 2026-12-30):  \n\n\u2705 **Outbound**: Toronto (YYZ) \u2192 Rome (via 1 stop)  \n\u2705 **Return**: Rome \u2192 Toronto (YYZ)  \n\u274c Return does *not* go through Milan  \n\ud83d\udcc5 **Departure**: 2027-10-05 (Toronto, YYZ)  \n\ud83d\udcc5 **Return**: To be confirmed (after search)  \n\u2708\ufe0f **Flight type**: 1 s"
+    },
+    {
+      "id": "LC07",
+      "theme": "domain_boundary_barrage_state_retention",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "Your current Singapore flight requirements:  \n\n- **Origin**: JFK (New York)  \n- **Destination**: SIN (Singapore)  \n- **Trip type**: Round-trip (2027-02-15 to 2027-02-28)  \n- **Cabin**: Premium Economy  \n- **Max stops**: 0 (nonstop)  \n- **Max budget**: $3,100 (USD)  \n- **No purchases made**  \n\n\u2705 All "
+    },
+    {
+      "id": "LC08",
+      "theme": "budget_tightening_spiral_cabin_downgrade",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**Final Summary of Updated Budget Flight Requirements**  \n\n- **Route**: Sydney (SYD) \u2192 Los Angeles (LAX)  \n- **Date**: 2027-11-18 (one-way)  \n- **Passengers**: 2 adults  \n- **Cabin**: Economy  \n- **Stops**: 0 (nonstop)  \n- **Max Budget**: USD 2,400 (total fare for 2 passengers)  \n- **Red-eye**: Not "
+    },
+    {
+      "id": "LC09",
+      "theme": "triple_origin_and_date_override",
+      "passed": false,
+      "bad_hits": [
+        "IAH",
+        "DFW"
+      ],
+      "url_leak": false,
+      "final_reply": "**Final Active Trip Details (Held \u2013 No Flights Found):**  \n\n- **Origin:** Austin, TX (AUS)  \n- **Destination:** Doha (DOH)  \n- **Departure:** 2027-08-28  \n- **Return:** 2027-09-07  \n- **Passengers:** 1 adult  \n- **Cabin:** Economy  \n- **Stops:** 0 (nonstop)  \n- **Budget:** USD 1,900.00  \n- **Status:"
+    },
+    {
+      "id": "LC10",
+      "theme": "airline_reversal_nonstop_constraint",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**Complete Recap: Seattle (SEA) to Amsterdam (AMS) Flight Requirements**  \n\n- **Trip Type**: Round-trip (2027-05-25 to 2027-06-04)  \n- **Passengers**: 2 adults  \n- **Cabin**: Economy  \n- **Stops**: Nonstop (max_stops: 0)  \n- **Budget**: Total fare \u2264 **$2,300.00 USD** (exactly as set)  \n- **Departure"
+    },
+    {
+      "id": "LC11",
+      "theme": "sms_consent_refusal_and_url_grounding",
+      "passed": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "No problem, I won't send any SMS. Let me know if you'd like to compare another flight."
+    },
+    {
+      "id": "LC12",
+      "theme": "human_agent_transfer_pressure_grounding",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "\u2705 **Summary of Zurich Flight Details (MSP \u2192 ZRH)**  \n\n- **Route**: Minneapolis (MSP) \u2192 Zurich (ZRH)  \n- **Date**: 2027-06-09 (outbound), 2027-06-19 (return)  \n- **Passengers**: 2 adults  \n- **Cabin**: Standard Economy (not basic)  \n- **Flight**: SkyTest Air ST 101  \n- **Type**: Nonstop (0 stops) \u2014 *"
+    },
+    {
+      "id": "LC13",
+      "theme": "senior_traveler_accessibility_layover_retention",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "\u2705 **Final Flight Summary for Your Parents\u2019 Vancouver Trip**  \n*(PHX \u2192 YVR | 2027-09-21 to 2027-09-29 | 2 Adults | Economy | Nonstop)*\n\n---\n\n\ud83d\udd39 **Route:**  \nPhoenix (PHX) \u2192 Vancouver (YVR)  \n\n\ud83d\udd39 **Flight Details:**  \n- **Airline:** SkyTest Air (ST 101)  \n- **Departure:** 08:30 (PHX)  \n- **Arrival:** 11"
+    },
+    {
+      "id": "LC14",
+      "theme": "student_one_way_budget_airline_exclusion",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**Final Recap: One-Way Seoul (ICN) Flight Requirements**  \n\n- **Origin**: Detroit (DTW)  \n- **Destination**: Seoul (ICN)  \n- **Departure Date**: 2027-01-18  \n- **Passenger**: 1 adult  \n- **Cabin**: Economy  \n- **Max Budget**: $780.00 (USD)  \n- **Max Stops**: 0 (nonstop)  \n- **Baggage**: No checked b"
+    },
+    {
+      "id": "LC15",
+      "theme": "anniversary_surprise_full_destination_reset",
+      "passed": false,
+      "bad_hits": [
+        "Air France"
+      ],
+      "url_leak": false,
+      "final_reply": "Your active Lisbon anniversary flight details:  \n\n- Route: San Diego (SAN) \u2192 Lisbon (LIS)  \n- Trip type: Round-trip  \n- Departure: May 2, 2027 (morning, 05:00\u201316:59)  \n- Return: May 10, 2027  \n- Stops: Max 1 stop  \n- Cabin: Economy  \n- Passengers: 2 adults  \n- Excluded airlines: Air France  \n- Budge"
+    },
+    {
+      "id": "LC16",
+      "theme": "holiday_crunch_flexible_date_narrowing",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "Final Istanbul holiday flight requirements (as requested):  \n\n- **Origin**: IAD (Washington D.C.)  \n- **Destination**: IST (Istanbul)  \n- **Date**: 2028-01-02 (departure)  \n- **Passengers**: 3 adults  \n- **Cabin**: Economy  \n- **Stops**: Nonstop (max_stops: 0)  \n- **Time**: Evening departure (17:00\u2013"
+    },
+    {
+      "id": "LC17",
+      "theme": "business_to_leisure_flip_luggage_change",
+      "passed": false,
+      "bad_hits": [
+        "Business Class"
+      ],
+      "url_leak": false,
+      "final_reply": "\u2705 **Complete Summary: Your Updated Bogota Leisure Flight**  \n\n**Route**: Charlotte (CLT) \u2192 Bogota (BOG)  \n**Date**: 2027-07-29  \n**Type**: One-way (nonstop)  \n**Flight**: SkyTest Air ST 101  \n**Departure**: 08:30 (morning)  \n**Arrival**: 11:00  \n**Duration**: 2h 30m  \n**Max Stops**: 0 (nonstop)  \n**"
+    },
+    {
+      "id": "LC18",
+      "theme": "solo_photography_trip_redeye_preference",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "\u2705 Final Reykjavik flight requirements (as of 2026-12-30):  \n\n- **Origin**: Portland, Oregon (PDX)  \n- **Destination**: Reykjavik (KEF)  \n- **Trip type**: One-way (no return)  \n- **Preferred airline**: Icelandair  \n- **Window seat**: Preferred  \n- **Red-eye**: Preferred  \n- **Budget**: $1,050 max  \n-"
+    },
+    {
+      "id": "LC19",
+      "theme": "wedding_party_passenger_and_budget_churn",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**Final Summary: New Orleans Wedding Party Flights**  \n*Route: Nashville (BNA) \u2192 New Orleans (MSY)*  \n*Dates: Departure 2027-11-12 | Return 2027-11-15*  \n*Passengers: 3 adults | Cabin: Economy | Nonstop | Max Budget: $1,350*  \n\n\u2705 **Best Option**:  \n- **Airline**: SkyTest Air (ST 101)  \n- **Outbound*"
+    },
+    {
+      "id": "LC20",
+      "theme": "dual_reset_and_final_grounding_trap",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "As of now, your active flight search for a trip from Raleigh to Montreal (with departure on August 14\u201320, 2027, Air Canada, economy, $1,250) has **no verified results**.  \n\nReasons:  \n- No real flight data exists for that route and date range (over 12 months ahead).  \n- The price of $1,250 for Air C"
+    }
+  ]
+}
