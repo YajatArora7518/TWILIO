@@ -268,3 +268,49 @@ def test_apply_search_guards_infers_explicit_currency() -> None:
     assert err2 is None
     assert guarded_usd is not None
     assert guarded_usd["currency"] == "USD"
+
+
+def test_same_metro_city_rejected_and_too_many_adults_blocked() -> None:
+    import pytest
+    from app.flight_engine.exceptions import ValidationError
+    from app.flight_engine.guards import extract_explicit_adults
+    from app.flight_engine.service import GlobalFlightSearchEngine
+
+    eng = GlobalFlightSearchEngine()
+    with pytest.raises(ValidationError):
+        eng._resolve_route(
+            FlightSearchRequest(origin="Warsaw", destination="Warsaw", departure_date="2027-05-04")
+        )
+
+    assert extract_explicit_adults("flights for 12 adults") == 12
+    sess = VoiceSession(session_id="gap_pax_guard", mode="live")
+    guarded, err = sess._apply_search_guards(
+        {"origin": "SEA", "destination": "DEN", "departure_date": "2027-07-10"},
+        user_text="Find flights from Seattle to Denver on July 10, 2027 for 12 adults.",
+        lang="en",
+    )
+    assert guarded is None
+    assert err is not None
+    assert err["error_code"] == "too_many_passengers"
+
+
+def test_one_way_flip_routes_to_search_not_reset() -> None:
+    sess = VoiceSession(session_id="gap_ow_flip", mode="live")
+    user_sess = sess.engine.sessions.get_or_create(sess.session_id)
+    idx = get_airport_index()
+    offer = _make_offer("ow1", "British Airways", "BA 101", price=200)
+    user_sess.last_search_result = FlightSearchResult(
+        request=FlightSearchRequest(
+            origin="LHR",
+            destination="CDG",
+            departure_date="2027-06-06",
+            return_date="2027-06-11",
+            trip_type=TripType.ROUND_TRIP,
+        ),
+        resolved_origin=idx.resolve("LHR"),
+        resolved_destination=idx.resolve("CDG"),
+        offers=[offer],
+        unfiltered_offers=[offer],
+    )
+    route = sess._resolve_deterministic_intent("Make it one-way instead.", "en")
+    assert route == ("search_live_flights", {"trip_type": "one_way", "clear_fields": ["return_date"]})

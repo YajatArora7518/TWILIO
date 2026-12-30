@@ -1105,6 +1105,19 @@ class VoiceSession:
                 exp_adults = extract_explicit_adults(user_text)
                 if exp_adults is not None:
                     args["adults"] = exp_adults
+            else:
+                exp_adults = extract_explicit_adults(user_text)
+                if exp_adults is not None and exp_adults > 9:
+                    args["adults"] = exp_adults
+            if isinstance(args.get("adults"), int) and args["adults"] > 9:
+                return None, {
+                    "status": "invalid_request",
+                    "error_code": "too_many_passengers",
+                    "message": (
+                        f"Google Flights supports a maximum of 9 seated passengers per search (you asked for {args['adults']}). "
+                        "Please split the group into searches of 9 or fewer passengers."
+                    ),
+                }
             # Enforce exact stop-preference semantics (never let 'connecting ok' turn into max_stops=1).
             stop_pref = extract_stop_preference(user_text)
             if stop_pref is not None:
@@ -1397,6 +1410,10 @@ class VoiceSession:
         selection = extract_booking_selection(user_text, sr, user_sess.selected_offer)
         if selection is not None:
             return ("get_booking_options", {"selection": selection})
+
+        # B0. Deterministic one-way switch when user flips an active round-trip to one-way.
+        if re.search(r"\b(?:make\s+it|switch\s+to|change\s+to|just)\s+(?:a\s+)?one[\s-]?way\b", user_text, re.IGNORECASE):
+            return ("search_live_flights", {"trip_type": "one_way", "clear_fields": ["return_date"]})
 
         # B. Deterministic compound preference update (atomic multi-field change:
         #    e.g. "2 adults ke liye under 16000 kar do", "change origin to Mumbai",

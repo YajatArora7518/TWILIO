@@ -78,9 +78,10 @@ class GlobalFlightSearchEngine:
     ) -> tuple[AirportResolutionResult, AirportResolutionResult]:
         origin_res = self._resolve_endpoint(request.origin, "origin")
         dest_res = self._resolve_endpoint(request.destination, "destination")
-        if origin_res.codes == dest_res.codes and len(origin_res.codes) == 1:
+        if origin_res.codes and set(origin_res.codes) == set(dest_res.codes):
+            joined = "/".join(origin_res.codes)
             raise ValidationError(
-                f"Origin and destination resolve to the same airport ({origin_res.codes[0]})."
+                f"Origin and destination resolve to the same city or airport ({joined})."
             )
         return origin_res, dest_res
 

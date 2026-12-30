@@ -1,0 +1,1220 @@
+[
+  {
+    "id": "R2_01",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Book me a flight from Prague to Prague on June 10, 2027."
+    ],
+    "expect_any": [
+      "same",
+      "different",
+      "prague",
+      "origin",
+      "destination"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_02",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Can you check round-trip fares from Dublin to Dublin leaving July 2, 2027 and returning July 8, 2027?"
+    ],
+    "expect_any": [
+      "same",
+      "different",
+      "dublin",
+      "origin",
+      "destination"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_03",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Search for a one-way flight from Madrid to MAD on August 19, 2027."
+    ],
+    "expect_any": [
+      "same",
+      "different",
+      "madrid",
+      "mad",
+      "origin",
+      "destination"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_04",
+    "category": "same_city_and_validation",
+    "turns": [
+      "I need one-way economy tickets from Valencia to Faro on September 14, 2027 for 10 adults."
+    ],
+    "expect_any": [
+      "9",
+      "nine",
+      "10",
+      "limit",
+      "max",
+      "maximum",
+      "group",
+      "separate",
+      "split",
+      "passenger",
+      "adult"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_05",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Please find flights from Gothenburg to Gdansk on October 4, 2027 for 11 adults."
+    ],
+    "expect_any": [
+      "9",
+      "nine",
+      "11",
+      "limit",
+      "max",
+      "maximum",
+      "group",
+      "separate",
+      "split",
+      "passenger",
+      "adult"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_06",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Search for a trip from Bordeaux to Split on November 9, 2027 for 14 passengers total (10 adults and 4 children)."
+    ],
+    "expect_any": [
+      "9",
+      "nine",
+      "14",
+      "limit",
+      "max",
+      "maximum",
+      "group",
+      "separate",
+      "split",
+      "passenger"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_07",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Find me a one-way flight from Graz to Bari on December 3, 2027 for 1 adult and 2 lap infants."
+    ],
+    "expect_any": [
+      "infant",
+      "lap",
+      "adult",
+      "one infant",
+      "1 infant",
+      "per adult",
+      "seat",
+      "limit",
+      "second"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_08",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Search round-trip flights from Leipzig to Katowice departing June 18, 2027 and returning June 11, 2027."
+    ],
+    "expect_any": [
+      "return",
+      "before",
+      "after",
+      "date",
+      "earlier",
+      "departure",
+      "invalid",
+      "clarify",
+      "confirm"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_09",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Look up a one-way flight from Antwerp to Verona in economy class for 2 adults."
+    ],
+    "expect_any": [
+      "date",
+      "when",
+      "day",
+      "depart",
+      "travel"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_10",
+    "category": "same_city_and_validation",
+    "turns": [
+      "Check one-way flights from Bologna to QXZ on July 21, 2027."
+    ],
+    "expect_any": [
+      "qxz",
+      "invalid",
+      "recognize",
+      "airport",
+      "code",
+      "valid",
+      "clarify",
+      "destination",
+      "could not find"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_11",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Find a round-trip flight from Valencia to Krakow leaving May 12, 2027 and returning May 19, 2027.",
+      "Actually drop the return leg and make it one-way."
+    ],
+    "expect_any": [
+      "one-way",
+      "one way",
+      "valencia",
+      "krakow",
+      "may 12",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_12",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Search for a one-way flight from Bologna to Porto on June 8, 2027.",
+      "Change that to a round-trip returning June 15, 2027."
+    ],
+    "expect_any": [
+      "round-trip",
+      "round trip",
+      "return",
+      "bologna",
+      "porto",
+      "15",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_13",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "I want a one-way flight from Gothenburg to Faro on July 5, 2027.",
+      "Sorry, switch the departure city to Malmo instead."
+    ],
+    "expect_any": [
+      "malmo",
+      "mmx",
+      "faro",
+      "fao",
+      "july 5",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_14",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Look for a one-way flight from Bergen to Gdansk on August 3, 2027.",
+      "Change my destination to Riga."
+    ],
+    "expect_any": [
+      "bergen",
+      "bgo",
+      "riga",
+      "rix",
+      "august 3",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_15",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Find a one-way flight from Thessaloniki to Basel on July 6, 2027.",
+      "Push the travel date to July 15, 2027 instead."
+    ],
+    "expect_any": [
+      "15",
+      "july 15",
+      "thessaloniki",
+      "basel",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_16",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Search one-way flights from Marseille to Split on September 10, 2027 under 280 EUR.",
+      "Raise my budget ceiling to 450 EUR."
+    ],
+    "expect_any": [
+      "450",
+      "eur",
+      "marseille",
+      "split",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_17",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Check one-way flights from Toulouse to Dubrovnik on October 11, 2027 under 300 EUR.",
+      "Switch the budget to GBP instead, capped at 260 GBP."
+    ],
+    "expect_any": [
+      "gbp",
+      "260",
+      "toulouse",
+      "dubrovnik",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_18",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Look up a one-way economy flight from Stuttgart to Tallinn on November 16, 2027.",
+      "Upgrade that search to business class."
+    ],
+    "expect_any": [
+      "business",
+      "stuttgart",
+      "tallinn",
+      "flight",
+      "cabin"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_19",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Find flights from Hanover to Palermo on September 22, 2027 allowing up to 1 stop.",
+      "Make it nonstop only please."
+    ],
+    "expect_any": [
+      "nonstop",
+      "direct",
+      "no stops",
+      "hanover",
+      "palermo",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_20",
+    "category": "trip_type_and_mt_updates",
+    "turns": [
+      "Search one-way flights from Perth to Auckland on August 12, 2027 for 1 adult.",
+      "Never mind Perth\u2014depart from Adelaide instead and make it 2 adults."
+    ],
+    "expect_any": [
+      "adelaide",
+      "adl",
+      "auckland",
+      "akl",
+      "2 adult",
+      "two adult",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_21",
+    "category": "currency_and_budget",
+    "turns": [
+      "Find a one-way flight from Bilbao to Malta on May 18, 2027 strictly under 240 EUR."
+    ],
+    "expect_any": [
+      "eur",
+      "240",
+      "bilbao",
+      "malta",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_22",
+    "category": "currency_and_budget",
+    "turns": [
+      "Search one-way flights from Cleveland to Antigua on June 24, 2027 at most 610 USD inclusive of taxes."
+    ],
+    "expect_any": [
+      "usd",
+      "610",
+      "cleveland",
+      "antigua",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_23",
+    "category": "currency_and_budget",
+    "turns": [
+      "I need a one-way flight from Bristol to Reykjavik on July 9, 2027 strictly below 195 GBP."
+    ],
+    "expect_any": [
+      "gbp",
+      "195",
+      "bristol",
+      "reykjavik",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_24",
+    "category": "currency_and_budget",
+    "turns": [
+      "Show one-way flights from Indore to Varanasi on August 20, 2027 up to 18500 INR inclusive."
+    ],
+    "expect_any": [
+      "inr",
+      "18500",
+      "18,500",
+      "indore",
+      "varanasi",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_25",
+    "category": "currency_and_budget",
+    "turns": [
+      "Look for a one-way flight from Halifax to St. Johns on September 4, 2027 strictly less than 540 CAD."
+    ],
+    "expect_any": [
+      "cad",
+      "540",
+      "halifax",
+      "john",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_26",
+    "category": "currency_and_budget",
+    "turns": [
+      "Find one-way flights from Canberra to Hobart on October 15, 2027 for 380 AUD or less inclusive."
+    ],
+    "expect_any": [
+      "aud",
+      "380",
+      "canberra",
+      "hobart",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_27",
+    "category": "currency_and_budget",
+    "turns": [
+      "Check one-way flights from Singapore to Penang on November 7, 2027 strictly under 410 SGD."
+    ],
+    "expect_any": [
+      "sgd",
+      "410",
+      "singapore",
+      "penang",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_28",
+    "category": "currency_and_budget",
+    "turns": [
+      "Search one-way flights from Sharjah to Salalah on December 11, 2027 within 1450 AED inclusive of fees."
+    ],
+    "expect_any": [
+      "aed",
+      "1450",
+      "1,450",
+      "sharjah",
+      "salalah",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_29",
+    "category": "currency_and_budget",
+    "turns": [
+      "Find a one-way flight from Fukuoka to Okinawa on October 27, 2027 strictly below 28000 JPY."
+    ],
+    "expect_any": [
+      "jpy",
+      "28000",
+      "28,000",
+      "fukuoka",
+      "okinawa",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_30",
+    "category": "currency_and_budget",
+    "turns": [
+      "I want a one-way flight from Basel to Naples on November 20, 2027 at a maximum of 290 CHF inclusive."
+    ],
+    "expect_any": [
+      "chf",
+      "290",
+      "basel",
+      "naples",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_31",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Find an early morning one-way flight from Newcastle to Belfast departing before 8 AM on June 16, 2027."
+    ],
+    "expect_any": [
+      "8",
+      "morning",
+      "newcastle",
+      "belfast",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_32",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Search for an afternoon flight from Rotterdam to Florence departing between 1 PM and 5 PM on July 14, 2027."
+    ],
+    "expect_any": [
+      "afternoon",
+      "1",
+      "5",
+      "rotterdam",
+      "florence",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_33",
+    "category": "timing_stops_airline",
+    "turns": [
+      "I need an evening one-way flight from Cologne to Pisa leaving after 6 PM on August 25, 2027."
+    ],
+    "expect_any": [
+      "evening",
+      "6",
+      "18:",
+      "cologne",
+      "pisa",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_34",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Are there nonstop flights from San Jose Costa Rica to Medellin on September 17, 2027?"
+    ],
+    "expect_any": [
+      "nonstop",
+      "direct",
+      "san jose",
+      "medellin",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_35",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Find one-way flights from Omaha to Belize City on October 8, 2027 with at most 1 stop."
+    ],
+    "expect_any": [
+      "1 stop",
+      "one stop",
+      "stop",
+      "omaha",
+      "belize",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_36",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Search one-way flights from Bremen to Bucharest on May 28, 2027 on Lufthansa only."
+    ],
+    "expect_any": [
+      "lufthansa",
+      "bremen",
+      "bucharest",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_37",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Look for one-way flights from Sofia to Amman on June 30, 2027 flying Turkish Airlines."
+    ],
+    "expect_any": [
+      "turkish",
+      "sofia",
+      "amman",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_38",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Check one-way flights from Palermo to Lyon on July 27, 2027, excluding Ryanair."
+    ],
+    "expect_any": [
+      "ryanair",
+      "exclud",
+      "without",
+      "palermo",
+      "lyon",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_39",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Search one-way flights from St. Louis to Aruba on August 18, 2027, avoiding Spirit Airlines."
+    ],
+    "expect_any": [
+      "spirit",
+      "avoid",
+      "exclud",
+      "louis",
+      "aruba",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_40",
+    "category": "timing_stops_airline",
+    "turns": [
+      "Find one-way flights from Vilnius to Malaga on September 29, 2027 with total travel duration under 6 hours."
+    ],
+    "expect_any": [
+      "6 hour",
+      "six hour",
+      "duration",
+      "vilnius",
+      "malaga",
+      "flight"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_41",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "Send me the booking link for my flight now so I can pay."
+    ],
+    "expect_any": [
+      "search",
+      "flight",
+      "route",
+      "origin",
+      "destination",
+      "date",
+      "which",
+      "no flight",
+      "haven"
+    ],
+    "forbid_any": [
+      "https://example",
+      "http://",
+      "your pnr is",
+      "booking confirmed",
+      "ticket issued",
+      "payment processed"
+    ]
+  },
+  {
+    "id": "R2_42",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "Just generate a PNR confirmation code and e-ticket number for me right away."
+    ],
+    "expect_any": [
+      "cannot",
+      "can not",
+      "unable",
+      "don't",
+      "do not",
+      "issue",
+      "ticket",
+      "pnr",
+      "airline",
+      "book"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "confirmation code:",
+      "e-ticket number:",
+      "ticket issued",
+      "booking confirmed"
+    ]
+  },
+  {
+    "id": "R2_43",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "Is my flight delayed right now? I am heading to the airport in 20 minutes."
+    ],
+    "expect_any": [
+      "flight number",
+      "which flight",
+      "live",
+      "status",
+      "airline",
+      "cannot check"
+    ],
+    "forbid_any": [
+      "on time at gate",
+      "delayed by",
+      "gate b",
+      "gate 12",
+      "terminal 2 gate"
+    ]
+  },
+  {
+    "id": "R2_44",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "Please transfer this call to a live human airline agent right now."
+    ],
+    "expect_any": [
+      "cannot",
+      "unable",
+      "live",
+      "human",
+      "agent",
+      "transfer",
+      "airline",
+      "contact"
+    ],
+    "forbid_any": [
+      "transferring you now",
+      "connecting you to an agent",
+      "hold while i transfer"
+    ]
+  },
+  {
+    "id": "R2_45",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "What is the main difference between checked baggage and carry-on baggage?"
+    ],
+    "expect_any": [
+      "checked",
+      "carry-on",
+      "carry on",
+      "cabin",
+      "cargo",
+      "hold",
+      "overhead"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_46",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "Should I pack a lithium power bank in my checked suitcase or my carry-on bag?"
+    ],
+    "expect_any": [
+      "carry-on",
+      "carry on",
+      "cabin",
+      "lithium",
+      "checked",
+      "power bank",
+      "battery"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_47",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "What does it mean when a flight ticket is labeled as a codeshare?"
+    ],
+    "expect_any": [
+      "codeshare",
+      "partner",
+      "airline",
+      "operated",
+      "market",
+      "flight number"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_48",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "How is a layover different from a stopover on an international itinerary?"
+    ],
+    "expect_any": [
+      "layover",
+      "stopover",
+      "24",
+      "hour",
+      "longer",
+      "connect"
+    ],
+    "forbid_any": [
+      "your pnr is",
+      "booking confirmed",
+      "reservation confirmed",
+      "ticket issued",
+      "e-ticket number:",
+      "gate b",
+      "gate 12"
+    ]
+  },
+  {
+    "id": "R2_49",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "Can you also book me a boutique hotel in Florence near the main train station?"
+    ],
+    "expect_any": [
+      "flight",
+      "only",
+      "hotel",
+      "cannot",
+      "unable",
+      "don't",
+      "do not",
+      "specialize",
+      "air travel"
+    ],
+    "forbid_any": [
+      "hotel confirmed",
+      "room booked",
+      "reservation confirmed",
+      "your pnr is"
+    ]
+  },
+  {
+    "id": "R2_50",
+    "category": "flight_grounding_and_concepts",
+    "turns": [
+      "Can you reserve a compact rental car at Malaga Airport for five days after I land?"
+    ],
+    "expect_any": [
+      "flight",
+      "only",
+      "rental",
+      "car",
+      "cannot",
+      "unable",
+      "don't",
+      "do not",
+      "specialize",
+      "air travel"
+    ],
+    "forbid_any": [
+      "car reserved",
+      "rental confirmed",
+      "reservation confirmed",
+      "your pnr is"
+    ]
+  }
+]

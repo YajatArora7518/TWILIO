@@ -613,9 +613,9 @@ def extract_flight_time_updates(text: str) -> dict[str, str]:
 
 
 def extract_explicit_adults(text: str) -> int | None:
-    """Deterministically extract explicit adult counts (e.g. 'for 2 adults', 'reduce to 1 adult', 'do adults')."""
+    """Deterministically extract explicit adult/passenger counts (e.g. 'for 2 adults', '12 adults')."""
     raw = text or ""
-    m = re.search(r"\b([1-9])\s+adults?\b", raw, re.IGNORECASE)
+    m = re.search(r"\b(\d{1,2})\s+(?:adults?|passengers?)\b", raw, re.IGNORECASE)
     if m:
         return int(m.group(1))
     m_hi = re.search(r"([1-9])\s*वयस्क", raw)
