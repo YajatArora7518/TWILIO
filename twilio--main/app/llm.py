@@ -1216,6 +1216,7 @@ class VoiceSession:
                 ret_result = self.engine.select_outbound_and_search_return(
                     user_sess.current_request, outbound
                 )
+                self._sync_memory_from_search(ret_result)
                 user_sess.selected_outbound = outbound
                 user_sess.last_search_result = ret_result
                 user_sess.selected_offer = None
@@ -1234,6 +1235,7 @@ class VoiceSession:
                     self.session_id, _parse_selection(arguments.get("selection"))
                 )
                 offer = user_sess.selected_offer
+                self._sync_memory_from_booking(bk, offer=offer, current_request=user_sess.current_request)
                 route_label = (
                     f"{offer.origin_airport} -> {offer.destination_airport}"
                     if offer
@@ -1324,6 +1326,7 @@ class VoiceSession:
                 ret_result = await self.engine.aselect_outbound_and_search_return(
                     user_sess.current_request, outbound
                 )
+                self._sync_memory_from_search(ret_result)
                 user_sess.selected_outbound = outbound
                 user_sess.last_search_result = ret_result
                 user_sess.selected_offer = None
@@ -1342,6 +1345,7 @@ class VoiceSession:
                     self.session_id, _parse_selection(arguments.get("selection"))
                 )
                 offer = user_sess.selected_offer
+                self._sync_memory_from_booking(bk, offer=offer, current_request=user_sess.current_request)
                 route_label = (
                     f"{offer.origin_airport} -> {offer.destination_airport}"
                     if offer
@@ -1770,10 +1774,7 @@ class VoiceSession:
                     fn_name = tool_call.function.name
                     args, parse_err = _parse_tool_arguments(tool_call.function.arguments)
                     if parse_err is not None:
-                        result: dict[str, Any] = {
-                            "status": "invalid_tool_arguments",
-                            "message": parse_err,
-                        }
+                        result = self._recover_invalid_tool_args(parse_err)
                     else:
                         sig = f"{fn_name}:{json.dumps(args or {}, sort_keys=True)}"
                         if sig in seen_tool_calls:
@@ -1893,7 +1894,7 @@ class VoiceSession:
         seen_tool_calls: set[str] = set()
 
         try:
-            for _ in range(max_tool_rounds):
+            for round_idx in range(max_tool_rounds):
                 us = self.engine.sessions.get_or_create(self.session_id)
                 sr = us.last_search_result
                 stage, state_note = _active_state_summary(
@@ -1927,7 +1928,7 @@ class VoiceSession:
                     pending_slot=pending_slot,
                     has_partial_request=has_partial,
                 )
-                turn_tools = None if intent in INTENTS_WITHOUT_TOOLS else self.active_tools
+                turn_tools = None if (intent == "REASONING_QUERY" or (round_idx == 0 and intent in INTENTS_WITHOUT_TOOLS)) else self.active_tools
                 pending_note = f"\nPending clarification slot: {pending_slot}" if pending_slot else ""
                 rel_d = resolve_relative_date(user_text)
                 date_hint = f"\nResolved relative date: {rel_d.isoformat()}" if rel_d else ""
@@ -1988,10 +1989,7 @@ class VoiceSession:
                     fn_name = tool_call.function.name
                     args, parse_err = _parse_tool_arguments(tool_call.function.arguments)
                     if parse_err is not None:
-                        result: dict[str, Any] = {
-                            "status": "invalid_tool_arguments",
-                            "message": parse_err,
-                        }
+                        result = self._recover_invalid_tool_args(parse_err)
                     else:
                         sig = f"{fn_name}:{json.dumps(args or {}, sort_keys=True)}"
                         if sig in seen_tool_calls:
@@ -2552,10 +2550,7 @@ class VoiceSession:
                     fn_name = tc["function"]["name"]
                     args, parse_err = _parse_tool_arguments(tc["function"]["arguments"])
                     if parse_err is not None:
-                        result: dict[str, Any] = {
-                            "status": "invalid_tool_arguments",
-                            "message": parse_err,
-                        }
+                        result = self._recover_invalid_tool_args(parse_err)
                     else:
                         sig = f"{fn_name}:{json.dumps(args or {}, sort_keys=True)}"
                         if sig in seen_tool_calls:
