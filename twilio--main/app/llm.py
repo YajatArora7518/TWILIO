@@ -1173,6 +1173,7 @@ class VoiceSession:
                 if "sort_by" in updates:
                     updates["sort_by"] = SortBy(updates["sort_by"])
                 result = self.engine.search_in_session(self.session_id, **updates)
+                self._sync_memory_from_search(result)
                 if self._on_search_result is not None:
                     try:
                         self._on_search_result(result, "voice")
@@ -1280,6 +1281,7 @@ class VoiceSession:
                 if "sort_by" in updates:
                     updates["sort_by"] = SortBy(updates["sort_by"])
                 result = await self.engine.asearch_in_session(self.session_id, **updates)
+                self._sync_memory_from_search(result)
                 if self._on_search_result is not None:
                     try:
                         self._on_search_result(result, "voice")
@@ -1432,9 +1434,97 @@ class VoiceSession:
         }
         return reply
 
+    def _sync_memory_from_search(self, result: FlightSearchResult) -> None:
+        """Atomically sync validated FlightSearchRequest fields into StructuredTripMemory."""
+        req = result.request
+        if req is None:
+            return
+        cabin = req.cabin_class.value.replace("_", " ") if req.cabin_class else None
+        updates: dict[str, Any] = {
+            "origin": req.origin,
+            "destination": req.destination,
+            "departure_date": req.departure_date.isoformat() if req.departure_date else None,
+            "return_date": req.return_date.isoformat() if req.return_date else None,
+            "adults": req.adults,
+            "cabin_class": cabin,
+            "max_stops": req.max_stops,
+            "max_budget": req.max_budget,
+            "currency": req.currency,
+        }
+        res = self.trip_memory.apply_structured_update(updates, confirmed=True)
+        if res.rejected_reason and self.last_arch_telemetry is not None:
+            self.last_arch_telemetry["memory_sync_rejected"] = res.rejected_reason
+
+    def _sync_memory_from_booking(
+        self,
+        booking: BookingOptionsResult,
+        *,
+        offer: FlightOffer | None,
+        current_request: Any | None,
+    ) -> None:
+        """Sync validated route/currency context after get_booking_options without inventing fields."""
+        updates: dict[str, Any] = {}
+        if current_request is not None:
+            updates["origin"] = current_request.origin
+            updates["destination"] = current_request.destination
+            updates["departure_date"] = current_request.departure_date.isoformat() if current_request.departure_date else None
+            updates["return_date"] = current_request.return_date.isoformat() if current_request.return_date else None
+            updates["adults"] = current_request.adults
+            if current_request.cabin_class:
+                updates["cabin_class"] = current_request.cabin_class.value.replace("_", " ")
+            updates["currency"] = booking.currency or current_request.currency
+        elif offer is not None:
+            if offer.origin_airport:
+                updates["origin"] = offer.origin_airport
+            if offer.destination_airport:
+                updates["destination"] = offer.destination_airport
+            if booking.currency:
+                updates["currency"] = booking.currency
+        if updates:
+            self.trip_memory.apply_structured_update(updates, confirmed=True)
+
+    def _record_recovery(self, kind: Any, action: str, attempt: int) -> None:
+        if self.last_arch_telemetry is None:
+            return
+        self.last_arch_telemetry["recovery_used"] = True
+        self.last_arch_telemetry["recovery_kind"] = getattr(kind, "value", str(kind))
+        self.last_arch_telemetry["recovery_action"] = action
+        self.last_arch_telemetry["recovery_attempt"] = attempt
+
+    def _recover_invalid_tool_args(self, parse_err: str) -> dict[str, Any]:
+        from app.recovery import RecoveryKind
+        decision = self.recovery_manager.decide(RecoveryKind.INVALID_TOOL_REQUEST, attempt=0)
+        self._record_recovery(decision.kind, decision.action, decision.attempt)
+        return {
+            "status": "invalid_tool_arguments",
+            "message": parse_err,
+            "recovery_action": decision.action,
+            "user_message": decision.user_message,
+        }
+
+    def _recover_model_output(
+        self,
+        *,
+        attempt: int,
+        draft_text: str = "",
+        valid_choice_labels: tuple[str, ...] = (),
+    ) -> str:
+        from app.recovery import RecoveryKind
+        decision = self.recovery_manager.decide(
+            RecoveryKind.INVALID_MODEL_OUTPUT,
+            attempt=attempt,
+            draft_text=draft_text,
+            valid_choice_labels=valid_choice_labels,
+        )
+        self._record_recovery(decision.kind, decision.action, decision.attempt)
+        if decision.action == "salvage_draft" and decision.salvaged_value:
+            return decision.salvaged_value
+        return decision.user_message
+
     def _clear_flight_state(self) -> None:
         """Reset session search state and fence prior offer history so no stale fares leak."""
         self.engine.sessions.get_or_create(self.session_id).reset()
+        self.trip_memory.reset()
         self.last_search_results = []
         self._verified_urls.clear()
         if self.messages and self.messages[0].get("role") == "system":
@@ -2180,6 +2270,8 @@ class VoiceSession:
                     and turn_tools is not None
                 )
                 tool_calls_acc: dict[int, dict[str, Any]] = {}
+                from app.domain_policy import StreamingUrlGuard
+                url_guard = StreamingUrlGuard(self._verified_urls, mode=self.response_format)
                 voice_buf = VoiceStreamBuffer() if self.response_format == "voice" else None
                 stream_finish_reason: str | None = None
                 rep_abort = False
@@ -2199,11 +2291,12 @@ class VoiceSession:
                     if delta_content:
                         if ttft_ms is None:
                             ttft_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-                        # Preserve inter-word spaces AND normalize cross-token currency/durations for TTS!
+                        # Ground URLs incrementally across chunks BEFORE yielding to chat or TTS!
+                        guarded_chunk = url_guard.push(delta_content)
                         out_chunk = (
-                            voice_buf.push(delta_content)
-                            if voice_buf is not None
-                            else delta_content
+                            voice_buf.push(guarded_chunk)
+                            if (voice_buf is not None and guarded_chunk)
+                            else guarded_chunk
                         )
                         text_parts.append(delta_content)
                         # Early repetition-loop termination to avoid wasting tokens/latency
@@ -2390,10 +2483,15 @@ class VoiceSession:
                         for pc in pending_out_chunks:
                             yield pc
                         pending_out_chunks.clear()
+                        url_tail = url_guard.flush()
                         if voice_buf is not None:
-                            tail = voice_buf.flush()
+                            tail = (voice_buf.push(url_tail) if url_tail else "") + voice_buf.flush()
                             if tail:
                                 yield tail
+                        elif url_tail:
+                            yield url_tail
+                        if url_guard.stripped_urls and self.last_arch_telemetry is not None:
+                            self.last_arch_telemetry["stripped_unverified_urls"] = list(url_guard.stripped_urls)
                         # Deterministic country-only destination safeguard (prevents false "no direct flights" claims).
                         if not raw_full.strip() or re.search(r"\b(?:no\s+direct\s+flights?|can'?t\s+find\s+(?:direct\s+)?flights?|don'?t\s+have\s+(?:any\s+)?flights?|could\s+you\s+please\s+confirm)\b", raw_full, re.IGNORECASE):
                             m_ctry = re.search(r"\b(?:to|for|into)\s+([a-z][a-z\s]{2,22}?)(?:\s+on\s+|\s+for\s+|\s+departing|\s+in\s+|\s*[,?.!]|$)", user_text, re.IGNORECASE)
@@ -2407,7 +2505,7 @@ class VoiceSession:
                                     return
                         if not raw_full.strip():
                             # Bounded single empty-response recovery (no loops).
-                            recovery = "I didn't catch a clear answer for that. Could you rephrase your question?"
+                            recovery = self._recover_model_output(attempt=self.recovery_manager.max_attempts)
                             self.messages.append({"role": "assistant", "content": recovery})
                             total_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                             self.last_turn_metrics = {

@@ -19,6 +19,237 @@ from typing import Iterable
 _POLICY_PATH = Path(__file__).resolve().parents[1] / "config" / "domain_policy.json"
 
 _URL_RE = re.compile(r"https?://[^\s)\]>'\"]+", re.I)
+_PREFIX_OR_URL_TAIL_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:"
+    r"https?://\S*"
+    r"|https?:/?[^\s/]\S*"
+    r"|www\.\S*"
+    r"|(?:h(?:t(?:t(?:p(?:s?(?::(?:/(?:/ )?)?)?)?)?)?)?|w(?:w(?:w\.?)?)?)$"
+    r")",
+    re.IGNORECASE,
+)
+_FULL_URL_OR_MALFORMED_RE = re.compile(
+    r"^(?:https?://\S*|https?:/?[^\s/]\S*|www\.\S*)$",
+    re.IGNORECASE,
+)
+_TRAIL_PUNCT = frozenset(".,;:!?'\"<>")
+
+
+def _normalize_allowed_urls(verified_urls: Iterable[str]) -> set[str]:
+    return {u.strip().rstrip(".,;:") for u in verified_urls if u and u.strip()}
+
+
+def _split_url_and_trailing_punct(token: str, allowed: set[str]) -> tuple[str, str]:
+    """Separate wrapper/sentence punctuation from a URL while keeping balanced parens."""
+    if token in allowed:
+        return token, ""
+    cand = token
+    suffix: list[str] = []
+    while cand:
+        if cand in allowed:
+            break
+        last = cand[-1]
+        if last == ")" and cand.count(")") > cand.count("("):
+            suffix.append(last)
+            cand = cand[:-1]
+        elif last == "]" and cand.count("]") > cand.count("["):
+            suffix.append(last)
+            cand = cand[:-1]
+        elif last in _TRAIL_PUNCT:
+            suffix.append(last)
+            cand = cand[:-1]
+        else:
+            break
+    return cand, "".join(reversed(suffix))
+
+
+class StreamingUrlGuard:
+    """Incremental cross-chunk URL grounder for both `chat` and `voice` streams."""
+
+    def __init__(
+        self,
+        verified_urls: Iterable[str] = (),
+        *,
+        mode: str = "chat",
+        max_label_chars: int = 160,
+        max_url_chars: int = 2048,
+    ) -> None:
+        self._allowed = _normalize_allowed_urls(verified_urls)
+        self._mode = "voice" if mode == "voice" else "chat"
+        self._max_label_chars = max_label_chars
+        self._max_url_chars = max_url_chars
+        self._buf = ""
+        self.stripped_urls: list[str] = []
+
+    def update_verified_urls(self, verified_urls: Iterable[str]) -> None:
+        self._allowed = _normalize_allowed_urls(verified_urls)
+
+    def _replacement(self) -> str:
+        return "unverified link removed" if self._mode == "voice" else "[unverified link removed]"
+
+    def _format_verified_bare(self, url: str) -> str:
+        return "link available" if self._mode == "voice" else url
+
+    def _format_verified_md(self, label: str, url: str) -> str:
+        return f"{label} (link available)" if self._mode == "voice" else f"[{label}]({url})"
+
+    def _is_verified_bare(self, url: str) -> bool:
+        low = url.lower()
+        if not (low.startswith("http://") or low.startswith("https://")):
+            return False
+        return url in self._allowed
+
+    def _is_verified_target(self, target: str) -> bool:
+        cleaned = target.strip()
+        if cleaned.startswith("<") and cleaned.endswith(">") and len(cleaned) > 2:
+            cleaned = cleaned[1:-1].strip()
+        if any(ch.isspace() for ch in cleaned):
+            return False
+        return cleaned in self._allowed
+
+    def push(self, chunk: str) -> str:
+        if not chunk:
+            return ""
+        self._buf += chunk
+        return self._drain(flush=False)
+
+    def flush(self) -> str:
+        if not self._buf:
+            return ""
+        return self._drain(flush=True)
+
+    def _drain(self, *, flush: bool) -> str:
+        buf = self._buf
+        n = len(buf)
+        i = 0
+        out: list[str] = []
+        hold_from: int | None = None
+
+        while i < n:
+            b_idx = buf.find("[", i)
+            m_url = _PREFIX_OR_URL_TAIL_RE.search(buf, i)
+            u_idx = m_url.start() if m_url else None
+
+            if b_idx == -1 and u_idx is None:
+                out.append(buf[i:])
+                i = n
+                break
+
+            if b_idx != -1 and (u_idx is None or b_idx < u_idx):
+                if b_idx > i:
+                    out.append(buf[i:b_idx])
+                j = b_idx + 1
+                close_b = -1
+                abort_md = False
+                while j < n:
+                    ch = buf[j]
+                    if ch == "]":
+                        close_b = j
+                        break
+                    if ch == "[" or (j - b_idx) > self._max_label_chars:
+                        abort_md = True
+                        break
+                    if ch == "\n" and j + 1 < n and buf[j + 1] == "\n":
+                        abort_md = True
+                        break
+                    j += 1
+
+                if abort_md:
+                    out.append(buf[b_idx])
+                    i = b_idx + 1
+                    continue
+                if close_b == -1:
+                    if not flush:
+                        hold_from = b_idx
+                        break
+                    out.append(buf[b_idx:])
+                    i = n
+                    break
+
+                after_b = close_b + 1
+                if after_b >= n:
+                    if not flush:
+                        hold_from = b_idx
+                        break
+                    out.append(buf[b_idx:])
+                    i = n
+                    break
+                if buf[after_b] != "(":
+                    out.append(buf[b_idx:after_b])
+                    i = after_b
+                    continue
+
+                k = after_b + 1
+                depth = 1
+                oversized_or_para = False
+                while k < n and depth > 0:
+                    ch = buf[k]
+                    if ch == "(":
+                        depth += 1
+                    elif ch == ")":
+                        depth -= 1
+                    elif ch == "\n" and k + 1 < n and buf[k + 1] == "\n":
+                        oversized_or_para = True
+                        break
+                    k += 1
+                    if (k - b_idx) > self._max_url_chars:
+                        oversized_or_para = True
+                        break
+
+                if depth > 0:
+                    if not flush and not oversized_or_para:
+                        hold_from = b_idx
+                        break
+                    raw_target = buf[after_b + 1 : k].strip()
+                    self.stripped_urls.append(raw_target or buf[b_idx:k])
+                    out.append(self._replacement())
+                    i = k
+                    continue
+
+                label = buf[b_idx + 1 : close_b]
+                raw_target = buf[after_b + 1 : k - 1].strip()
+                if self._is_verified_target(raw_target):
+                    cleaned_t = (
+                        raw_target[1:-1].strip()
+                        if raw_target.startswith("<") and raw_target.endswith(">")
+                        else raw_target
+                    )
+                    out.append(self._format_verified_md(label, cleaned_t))
+                else:
+                    self.stripped_urls.append(raw_target)
+                    out.append(self._replacement())
+                i = k
+                continue
+
+            assert m_url is not None and u_idx is not None
+            if u_idx > i:
+                out.append(buf[i:u_idx])
+            tok = m_url.group(0)
+            end = m_url.end()
+
+            if end == n and not flush and (n - u_idx) <= self._max_url_chars:
+                hold_from = u_idx
+                break
+
+            if not _FULL_URL_OR_MALFORMED_RE.match(tok):
+                if tok.lower() in {"http:", "https:", "http:/", "https:/"}:
+                    self.stripped_urls.append(tok)
+                    out.append(self._replacement())
+                else:
+                    out.append(tok)
+                i = end
+                continue
+
+            cand, trailing = _split_url_and_trailing_punct(tok, self._allowed)
+            if self._is_verified_bare(cand):
+                out.append(self._format_verified_bare(cand) + trailing)
+            else:
+                self.stripped_urls.append(cand)
+                out.append(self._replacement() + trailing)
+            i = end
+
+        self._buf = buf[hold_from:] if hold_from is not None else ""
+        return "".join(out)
 
 # Air-travel action / context signals (take precedence over unrelated topic words!)
 _FLIGHT_DOMAIN_RE = re.compile(
@@ -197,17 +428,8 @@ def ground_booking_urls(text: str, verified_urls: Iterable[str]) -> tuple[str, l
 
     Returns `(cleaned_text, stripped_urls)`.
     """
-    allowed = {u.strip().rstrip(".,;:") for u in verified_urls if u and u.strip()}
-    stripped: list[str] = []
-
-    def _replace(m: re.Match[str]) -> str:
-        raw_url = m.group(0).rstrip(".,;:")
-        if raw_url in allowed:
-            return m.group(0)
-        stripped.append(raw_url)
-        return "[unverified link removed]"
-
-    cleaned = _URL_RE.sub(_replace, text or "")
-    if stripped:
-        cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
-    return cleaned, stripped
+    guard = StreamingUrlGuard(verified_urls, mode="chat")
+    cleaned = guard.push(text or "") + guard.flush()
+    if guard.stripped_urls:
+        cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+    return cleaned, guard.stripped_urls
