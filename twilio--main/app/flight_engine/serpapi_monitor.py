@@ -143,30 +143,37 @@ class SerpApiMonitor:
         except AuthenticationError as exc:
             self._connection_status = "auth_error"
             self._last_error = self._sanitize_error(str(exc))
+            self._last_sync_monotonic = time.monotonic() - max(0.0, self._ttl - 20.0)
             return False, False
         except RateLimitError as exc:
             self._connection_status = "rate_limited"
             self._last_error = self._sanitize_error(str(exc))
+            self._last_sync_monotonic = time.monotonic() - max(0.0, self._ttl - 20.0)
             return False, False
         except QuotaExhaustedError as exc:
             self._connection_status = "quota_exhausted"
             self._last_error = self._sanitize_error(str(exc))
+            self._last_sync_monotonic = time.monotonic() - max(0.0, self._ttl - 20.0)
             return False, False
         except RequestTimeoutError as exc:
             self._connection_status = "timeout"
             self._last_error = self._sanitize_error(str(exc))
+            self._last_sync_monotonic = time.monotonic() - max(0.0, self._ttl - 20.0)
             return False, False
         except NetworkError as exc:
             self._connection_status = "network_error"
             self._last_error = self._sanitize_error(str(exc))
+            self._last_sync_monotonic = time.monotonic() - max(0.0, self._ttl - 20.0)
             return False, False
         except ProviderError as exc:
             self._connection_status = "error"
             self._last_error = self._sanitize_error(str(exc))
+            self._last_sync_monotonic = time.monotonic() - max(0.0, self._ttl - 20.0)
             return False, False
         except Exception as exc:
             self._connection_status = "error"
             self._last_error = self._sanitize_error(f"Unexpected monitor error: {exc}")
+            self._last_sync_monotonic = time.monotonic() - max(0.0, self._ttl - 20.0)
             return False, False
 
         self._account = data

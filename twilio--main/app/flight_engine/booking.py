@@ -195,17 +195,23 @@ def parse_booking_options_response(
                 returning = entry.get("returning")
                 leg_reqs: dict[str, BookingRequestSpec] = {}
                 prices: list[float] = []
+                leg_currencies: set[str] = set()
+                present_legs = 0
                 names: list[str] = []
                 baggage: list[str] = []
                 for leg_name, block in (("departing", departing), ("returning", returning)):
                     if not isinstance(block, dict):
                         continue
+                    present_legs += 1
                     bname = (block.get("book_with") or "").strip()
                     if bname:
                         names.append(bname)
                     pr = block.get("price")
                     if isinstance(pr, (int, float)) and not isinstance(pr, bool) and pr > 0:
                         prices.append(float(pr))
+                        leg_cur = (block.get("currency") or currency or "").strip().upper()
+                        if leg_cur:
+                            leg_currencies.add(leg_cur)
                     baggage.extend(
                         str(b).strip()
                         for b in (block.get("baggage_prices") or [])
@@ -215,14 +221,20 @@ def parse_booking_options_response(
                     if req is not None:
                         leg_reqs[leg_name] = req
 
+                can_sum_price = (
+                    present_legs > 0
+                    and len(prices) == present_legs
+                    and len(leg_currencies) <= 1
+                )
+                combined_currency = next(iter(leg_currencies), currency) if can_sum_price else currency
                 if names:
                     parsed_options.append(
                         BookingOption(
                             book_with=" + ".join(names),
                             is_airline=False,
                             separate_tickets=True,
-                            price=round(sum(prices), 2) if prices else None,
-                            currency=currency,
+                            price=round(sum(prices), 2) if can_sum_price else None,
+                            currency=combined_currency,
                             baggage_prices=baggage,
                             leg_booking_requests=leg_reqs,
                         )

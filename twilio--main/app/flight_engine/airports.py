@@ -599,10 +599,27 @@ class AirportIndex:
                         city=info.city,
                         country=info.country,
                     )
-            # Check well-known global hub nicknames anywhere in the query suffix
+            # Check well-known global hub nicknames, ensuring any prefix matches city/country/metro
             for nick, code in _HUB_NICKNAMES.items():
                 if re.search(rf"\b{re.escape(nick)}\b", norm) and code in self._airports:
                     info = self._airports[code]
+                    remainder = re.sub(rf"\b{re.escape(nick)}\b", " ", norm)
+                    remainder = re.sub(r"\b(?:airport|international|intl|hub)\b", " ", remainder)
+                    rem_norm = normalize_text(remainder)
+                    if rem_norm:
+                        city_norm = normalize_text(info.city or "")
+                        country_norm = normalize_text(info.country or "")
+                        name_norm = normalize_text(info.name or "")
+                        metro_hits = self._resolve_metro(remainder, rem_norm)
+                        metro_codes = set(metro_hits.codes) if metro_hits else set()
+                        if not (
+                            rem_norm in city_norm
+                            or city_norm in rem_norm
+                            or rem_norm in country_norm
+                            or rem_norm in name_norm
+                            or info.iata in metro_codes
+                        ):
+                            continue
                     return AirportResolutionResult(
                         status="resolved",
                         query=raw,

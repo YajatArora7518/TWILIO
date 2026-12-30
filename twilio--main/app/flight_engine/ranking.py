@@ -352,6 +352,20 @@ def parse_and_dedupe_offers(
     return list(deduped_map.values()), total_raw, dropped, duplicates
 
 
+def _token_matches_airline(term: str, name: str, code: str) -> bool:
+    t = term.strip().lower()
+    if not t:
+        return False
+    if t == name or t == code:
+        return True
+    # Avoid generic single-word match like "air" blocking every airline containing "Air".
+    if t in {"air", "lines", "airlines", "airways"}:
+        return False
+    if len(t) > 2 and re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", name):
+        return True
+    return False
+
+
 def _airline_matches(offer: FlightOffer, query_airlines: list[str]) -> bool:
     """True if every segment's airline or airline code matches at least one query entry."""
     if not query_airlines:
@@ -360,9 +374,7 @@ def _airline_matches(offer: FlightOffer, query_airlines: list[str]) -> bool:
     for seg in offer.segments:
         name = (seg.airline or "").lower()
         code = (seg.airline_code or _extract_airline_code(seg.flight_number) or "").lower()
-        if name in wanted or code in wanted:
-            continue
-        if any(w in name for w in wanted if len(w) > 2):
+        if any(_token_matches_airline(w, name, code) for w in wanted):
             continue
         return False
     return True
@@ -375,9 +387,7 @@ def _airline_excluded(offer: FlightOffer, excluded: list[str]) -> bool:
     for seg in offer.segments:
         name = (seg.airline or "").lower()
         code = (seg.airline_code or _extract_airline_code(seg.flight_number) or "").lower()
-        if name in blocked or code in blocked:
-            return True
-        if any(b in name for b in blocked if len(b) > 2):
+        if any(_token_matches_airline(b, name, code) for b in blocked):
             return True
     return False
 

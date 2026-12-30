@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $RepoRoot = Resolve-Path "$PSScriptRoot\.."
-$Py = "C:\Users\yajat\Downloads\twilio--main\.venv\Scripts\python.exe"
+$Py = Join-Path (Resolve-Path "$RepoRoot\..") ".venv\Scripts\python.exe"
 Set-Location $RepoRoot
 
 Write-Host "[QA] Running full pytest regression suite..." -ForegroundColor Cyan

@@ -245,7 +245,7 @@ _DURATION_HM_RE = re.compile(r"\b(\d{1,2})h\s+(\d{1,2})m\b", re.IGNORECASE)
 _DURATION_H_RE = re.compile(r"\b(\d{1,2})h\b(?!\s*clock\b)", re.IGNORECASE)
 _DURATION_M_RE = re.compile(r"\b(\d{1,3})m\b", re.IGNORECASE)
 _PENDING_SPEECH_TAIL_RE = re.compile(
-    r"(?:₹|\$|€|£|\b(?:INR|USD|EUR|GBP|AED|THB|SGD|JPY|Rs\.?))[\s\d,.]*$|\b\d{1,2}h\s*$",
+    r"(?:₹|\$|€|£|\b(?:INR|USD|EUR|GBP|AED|THB|SGD|JPY|Rs\.?))[\s\d,.]*$|\b\d{1,2}h\s*$|https?://\S*$",
     re.IGNORECASE,
 )
 
@@ -357,7 +357,8 @@ _ROUTE_CUE_RE = re.compile(r"\b(?:from\s+[a-z]{2,}\s+to\s+[a-z]{2,}|flights?\s+(
 _DATE_CUE_RE = re.compile(
     r"\b(?:20\d{2}-\d{2}-\d{2}|tomorrow|tom|today|day\s+after\s+tomorrow|next\s+(?:week|month|mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)|"
     r"\d{1,2}\s*(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)|"
-    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*\d{0,2}|kal|parso|aaj)\b",
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*\d{0,2}|"
+    r"may\s+\d{1,2}|in\s+may|during\s+may|kal|parso|aaj)\b",
     re.IGNORECASE,
 )
 _BOOKING_CUE_RE = re.compile(r"\b(?:book(?:ing)?|booking\s+link|buy|purchase|checkout|reserve|reservation|handoff|partner\s+link|url|link\s+for)\b", re.IGNORECASE)

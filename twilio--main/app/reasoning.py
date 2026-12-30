@@ -1180,8 +1180,8 @@ def _try_general_flight_choice(text: str) -> str | None:
     # Budget cap + strict vs inclusive boundary
     budget_cap: Decimal | None = None
     budget_strict = False
-    m_bud_strict = re.search(rf"\b(?:strictly\s+(?:under|below|less\s+than)|(?:under|below|less\s+than)(?!\s+or\s+(?:at|equal)))\s+(?:(?:inr|usd|eur|gbp|rs\.?|₹|\$|€|£)\s*)?({_NUM})\b", low_p)
-    m_bud_incl = re.search(rf"\b(?:under\s+or\s+at|at\s+or\s+under|at\s+most|up\s+to|no\s+more\s+than|within|budget\s*(?:cap|limit)?\s*(?:is|of)?|<=)\s*(?:(?:inr|usd|eur|gbp|rs\.?|₹|\$|€|£)\s*)?({_NUM})\b", low_p)
+    m_bud_strict = re.search(rf"\b(?:strictly\s+(?:under|below|less\s+than)|(?:under|below|less\s+than)(?!\s+or\s+(?:at|equal)))\s+(?:(?:inr|usd|eur|gbp|rs\.?|₹|\$|€|£)\s*)?({_NUM})(?!\s*(?:min(?:s|utes?)?|h|hr|hrs|hours?|stops?)\b)\b", low_p)
+    m_bud_incl = re.search(rf"\b(?:under\s+or\s+at|at\s+or\s+under|at\s+most|up\s+to|no\s+more\s+than|within|budget\s*(?:cap|limit)?\s*(?:is|of)?|<=)\s*(?:(?:inr|usd|eur|gbp|rs\.?|₹|\$|€|£)\s*)?({_NUM})(?!\s*(?:min(?:s|utes?)?|h|hr|hrs|hours?|stops?)\b)\b", low_p)
     # Match explicit budget/price phrasing first to avoid confusing with duration numbers
     m_bud_labeled = re.search(rf"\b(?:total\s+)?budget\s+(strictly\s+under|strictly\s+below|under\s+or\s+at|at\s+or\s+under|under|below|less\s+than|at\s+most|up\s+to|no\s+more\s+than|<=|<|is|of)?\s*(?:(?:inr|usd|eur|gbp|rs\.?|₹|\$|€|£)\s*)?({_NUM})\b", low_p)
     if m_bud_labeled:

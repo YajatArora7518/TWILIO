@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import re
 from typing import Iterable
@@ -12,6 +13,7 @@ _SECRET_QUERY_RE = re.compile(
 )
 _BEARER_RE = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._\-+/=]+")
 _ALLOWED_SCHEMES = frozenset({"http", "https"})
+_BLOCKED_HOSTNAMES = frozenset({"localhost", "localhost.localdomain"})
 
 
 def redact_secrets(text: str, extra_secrets: Iterable[str] = ()) -> str:
@@ -75,12 +77,52 @@ class SecretRedactingFilter(logging.Filter):
         return True
 
 
-def is_safe_http_url(url: str | None) -> bool:
-    """Return True only if *url* is a valid http(s) URL with a non-empty host."""
+def is_safe_http_url(
+    url: str | None,
+    *,
+    require_https: bool = False,
+    allow_local: bool = False,
+) -> bool:
+    """Return True only if *url* is a valid, non-deceptive http(s) URL.
+
+    Rejects whitespace, embedded credentials (userinfo), missing hostnames,
+    and (unless *allow_local* is True) loopback/private/link-local/reserved IPs.
+    """
     if not url or not isinstance(url, str):
         return False
     stripped = url.strip()
     if any(ch.isspace() for ch in stripped):
         return False
     parsed = urlparse(stripped)
-    return parsed.scheme.lower() in _ALLOWED_SCHEMES and bool(parsed.netloc)
+    scheme = parsed.scheme.lower()
+    if require_https:
+        if scheme != "https":
+            return False
+    elif scheme not in _ALLOWED_SCHEMES:
+        return False
+    if not parsed.netloc or not parsed.hostname:
+        return False
+    if parsed.username is not None or parsed.password is not None:
+        return False
+    try:
+        _ = parsed.port
+    except ValueError:
+        return False
+    host = parsed.hostname.lower().strip("[]")
+    if not allow_local:
+        if host in _BLOCKED_HOSTNAMES or host.endswith(".localhost") or host.endswith(".local"):
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            if (
+                ip.is_private
+                or ip.is_loopback
+                or ip.is_link_local
+                or ip.is_multicast
+                or ip.is_reserved
+                or ip.is_unspecified
+            ):
+                return False
+        except ValueError:
+            pass
+    return True

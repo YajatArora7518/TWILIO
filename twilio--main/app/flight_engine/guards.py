@@ -14,6 +14,7 @@ from typing import Any
 
 from app.flight_engine.models import FlightOffer, FlightSearchResult, PriceBasis, local_today_date
 from app.flight_engine.ranking import filter_offers, rank_offers
+from app.flight_engine.security import is_safe_http_url
 
 DEFAULT_TIMEZONE = "Asia/Kolkata"
 
@@ -1108,18 +1109,18 @@ def format_deterministic_booking_reply(
         bag_part = f" | Bags: {bags}" if bags else ""
         url = opt.get("url")
         lk = opt.get("link_kind")
-        if lk == "secure_handoff_interstitial" and url:
+        if lk == "secure_handoff_interstitial" and url and is_safe_http_url(url, allow_local=True):
             lines.append(
                 f"- **{name}** ({kind_tag}) — {money}{bag_part} — [Open Booking Handoff]({url}) *(expires in 10 min, POST handoff, no auto-purchase)*"
             )
-        elif lk == "direct_get_url" and url:
+        elif lk == "direct_get_url" and url and is_safe_http_url(url):
             lines.append(f"- **{name}** ({kind_tag}) — {money}{bag_part} — [Open Booking Link]({url})")
         else:
             lines.append(f"- **{name}** ({kind_tag}) — {money}{bag_part} *(direct link unavailable)*")
 
     if unavailable:
         lines.append(f"\nNote: {unavailable}")
-    if fallback_url:
+    if fallback_url and is_safe_http_url(fallback_url):
         lines.append(
             f"\nFallback (Google Flights search — NOT a direct airline booking link): [View on Google Flights]({fallback_url})"
         )

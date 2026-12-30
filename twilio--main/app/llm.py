@@ -1347,7 +1347,7 @@ class VoiceSession:
                             f"Where would you like to fly from {fn_raw}, and on what date?"
                         ),
                     }
-                return get_live_flight_status(flight_number=arguments["flight_number"])
+                return await asyncio.to_thread(get_live_flight_status, flight_number=arguments["flight_number"])
             return {"status": "error", "message": f"Unknown tool: {name}"}
         except (FlightEngineError, PydanticValidationError, ValueError) as exc:
             return self._handle_engine_exception(exc)

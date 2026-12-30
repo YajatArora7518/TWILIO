@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from typing import Any
@@ -207,8 +208,8 @@ class UserFlightSession:
                 self.partial_criteria[key] = RankingWeights(**value)
             else:
                 self.partial_criteria[key] = value
-        # If switching to one_way, drop stale return_date so validation succeeds.
-        if updates.get("trip_type") in (TripType.ONE_WAY, "one_way"):
+        # If switching to one_way or clearing trip_type, drop stale return_date so validation doesn't re-infer ROUND_TRIP.
+        if updates.get("trip_type") in (TripType.ONE_WAY, "one_way") or "trip_type" in clear_fields:
             self.partial_criteria.pop("return_date", None)
         # If return_date is removed, revert trip_type to one_way when it was implicitly round_trip.
         if "return_date" in updates and updates["return_date"] is None:
@@ -252,13 +253,20 @@ class UserFlightSession:
                 target_compact = "".join(target_raw.lower().split())
                 matches = [o for o in offers if o.offer_id == target_raw]
                 if not matches:
-                    # Match flight numbers such as "6E 1304", "6E1304", or "IndiGo 6E 1304"
+                    # Match exact compact flight number first (e.g. "6E 1304" == "6E1304")
+                    matches = [
+                        o
+                        for o in offers
+                        if any("".join(fn.lower().split()) == target_compact for fn in o.flight_numbers)
+                    ]
+                if not matches:
+                    # Match bounded flight numbers inside descriptive input like "IndiGo 6E 1304"
                     matches = [
                         o
                         for o in offers
                         if any(
-                            "".join(fn.lower().split()) == target_compact
-                            or "".join(fn.lower().split()) in target_compact
+                            re.search(rf"(?<![a-z0-9]){re.escape(fn.lower().strip())}(?![a-z0-9])", target_raw.lower())
+                            or re.search(rf"(?<![a-z0-9]){re.escape(''.join(fn.lower().split()))}(?![a-z0-9])", target_compact)
                             for fn in o.flight_numbers
                         )
                     ]

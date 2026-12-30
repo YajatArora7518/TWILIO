@@ -731,7 +731,7 @@ async def api_flights_booking_options(payload: DashboardBookingPayload, request:
     except FlightEngineError as exc:
         return _error_response(502, "provider_error", str(exc))
 
-    base_url = str(request.base_url).rstrip("/")
+    base_url = (os.getenv("PUBLIC_BASE_URL", "").strip() or str(request.base_url)).rstrip("/")
     route_label = (
         f"{sel_out.origin_airport} <-> {sel_out.destination_airport}"
         if (res.is_return_leg and sel_out is not None)
@@ -787,7 +787,8 @@ def api_flights_send_sms(payload: DashboardSmsPayload, request: Request):
         return _error_response(400, "consent_required", "Explicit user consent is required before sending SMS.")
     if not _PHONE_SANITY_RE.match(payload.phone.strip()):
         return _error_response(400, "invalid_phone", "Invalid recipient phone number format.")
-    if not is_safe_http_url(payload.handoff_url):
+    public_base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if not is_safe_http_url(payload.handoff_url, allow_local=not bool(public_base)):
         return _error_response(400, "invalid_url", "Invalid booking handoff URL.")
     parsed_handoff = urlparse(payload.handoff_url.strip())
     handoff_match = re.fullmatch(r"/book/([A-Za-z0-9_-]{8,128})", parsed_handoff.path or "")

@@ -93,6 +93,7 @@ class BookingHandoffStore:
         assert self._db_path is not None
         conn = sqlite3.connect(self._db_path, timeout=5.0)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout=5000;")
         return conn
 
     def _init_db(self) -> None:
@@ -100,6 +101,7 @@ class BookingHandoffStore:
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as conn:
             conn.execute("PRAGMA journal_mode=WAL;")
+            conn.execute("PRAGMA auto_vacuum=INCREMENTAL;")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS booking_handoffs (
@@ -143,6 +145,7 @@ class BookingHandoffStore:
                     (excess,),
                 )
             conn.commit()
+            conn.execute("PRAGMA incremental_vacuum(32);")
 
     def _evict_locked(self, now: float) -> None:
         expired = [hid for hid, rec in self._records.items() if now >= rec.expires_at_epoch]
@@ -430,7 +433,7 @@ HANDOFF_SECURITY_HEADERS: dict[str, str] = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Content-Security-Policy": (
-        "default-src 'none'; style-src 'unsafe-inline'; form-action https: http:; "
+        "default-src 'none'; style-src 'unsafe-inline'; form-action https:; "
         "base-uri 'none'; frame-ancestors 'none'"
     ),
 }

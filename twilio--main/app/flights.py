@@ -282,7 +282,7 @@ def get_live_flight_status(flight_number: str, db_path: Path = DB_PATH) -> dict[
         params = urllib.parse.urlencode(
             {"access_key": api_key, "flight_iata": flight_iata, "limit": 1}
         )
-        url = f"http://api.aviationstack.com/v1/flights?{params}"
+        url = f"https://api.aviationstack.com/v1/flights?{params}"
         with urllib.request.urlopen(url, timeout=5) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
 
