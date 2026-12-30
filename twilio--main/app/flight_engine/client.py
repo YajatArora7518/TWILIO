@@ -328,10 +328,11 @@ class _TTLCache:
 class _InflightCoalescer:
     """Coalesces duplicate concurrent synchronous requests sharing the same cache key."""
 
-    def __init__(self) -> None:
+    def __init__(self, max_results: int = 256) -> None:
         self._lock = threading.Lock()
         self._events: dict[str, threading.Event] = {}
-        self._results: dict[str, tuple[dict[str, Any] | None, BaseException | None]] = {}
+        self._results: OrderedDict[str, tuple[dict[str, Any] | None, BaseException | None]] = OrderedDict()
+        self._max_results = max(16, int(max_results))
 
     def acquire(self, key: str) -> tuple[bool, threading.Event]:
         with self._lock:
@@ -350,6 +351,9 @@ class _InflightCoalescer:
     ) -> None:
         with self._lock:
             self._results[key] = (result, error)
+            self._results.move_to_end(key)
+            while len(self._results) > self._max_results:
+                self._results.popitem(last=False)
             ev = self._events.pop(key, None)
             if ev is not None:
                 ev.set()

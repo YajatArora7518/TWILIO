@@ -827,6 +827,7 @@ class VoiceSession:
                 if opt.booking_request.method == "GET":
                     entry["link_kind"] = "direct_get_url"
                     entry["url"] = opt.booking_request.url
+                    self._verified_urls.add(opt.booking_request.url)
                 else:
                     rec = self.handoff_store.create(
                         owner_session_id=self.session_id,
@@ -835,8 +836,10 @@ class VoiceSession:
                         route_label=route_label,
                         fallback_search_url=booking.fallback_search_url,
                     )
+                    handoff_url = f"{self.public_base_url}/book/{rec.handoff_id}"
                     entry["link_kind"] = "secure_handoff_interstitial"
-                    entry["url"] = f"{self.public_base_url}/book/{rec.handoff_id}"
+                    entry["url"] = handoff_url
+                    self._verified_urls.add(handoff_url)
                     entry["requires_post_form"] = True
                     entry["expires_in_seconds"] = self.handoff_store.ttl_seconds
                     entry["post_form_ready"] = bool(rec.exact_form_fields)
@@ -849,6 +852,7 @@ class VoiceSession:
                             "url": spec.url,
                             "request_method": "GET",
                         }
+                        self._verified_urls.add(spec.url)
                     else:
                         rec = self.handoff_store.create(
                             owner_session_id=self.session_id,
@@ -857,13 +861,15 @@ class VoiceSession:
                             route_label=f"{route_label} ({leg_name})",
                             fallback_search_url=booking.fallback_search_url,
                         )
+                        leg_handoff_url = f"{self.public_base_url}/book/{rec.handoff_id}"
                         leg_links[leg_name] = {
                             "link_kind": "secure_handoff_interstitial",
-                            "url": f"{self.public_base_url}/book/{rec.handoff_id}",
+                            "url": leg_handoff_url,
                             "request_method": "POST",
                             "expires_in_seconds": self.handoff_store.ttl_seconds,
                             "post_form_ready": bool(rec.exact_form_fields),
                         }
+                        self._verified_urls.add(leg_handoff_url)
                 entry["link_kind"] = "separate_ticket_links"
                 entry["leg_links"] = leg_links
 
@@ -877,6 +883,9 @@ class VoiceSession:
                 f"(from {booking.currency} {booking.original_price:,.2f} to "
                 f"{booking.currency} {booking.latest_price:,.2f})."
             )
+
+        if booking.fallback_search_url:
+            self._verified_urls.add(booking.fallback_search_url)
 
         # Also compact booking partner payloads slightly for 4096-ctx local models
         return {
@@ -1415,6 +1424,7 @@ class VoiceSession:
         """Reset session search state and fence prior offer history so no stale fares leak."""
         self.engine.sessions.get_or_create(self.session_id).reset()
         self.last_search_results = []
+        self._verified_urls.clear()
         if self.messages and self.messages[0].get("role") == "system":
             self.messages = [
                 self.messages[0],
@@ -1443,8 +1453,9 @@ class VoiceSession:
                 dep = top.origin_airport or ""
                 arr = top.destination_airport or ""
                 return (
-                    f"Got your consent. I've queued the verified {top.airline}{fno} {dep} to {arr} summary for SMS. "
-                    "No ticket has been purchased or PNR issued — complete booking directly through the verified link."
+                    f"Thanks for confirming. I haven't sent an SMS yet because no recipient phone number is linked to this chat. "
+                    f"You can review the {top.airline}{fno} {dep} to {arr} option and trigger SMS from the dashboard once booking options are loaded. "
+                    "No ticket has been purchased or PNR issued."
                 )
         if re.search(r"\b(?:no|nope|don'?t|do\s+not|skip)\b.{0,24}\b(?:sms|text)\b", low):
             return "No problem, I won't send any SMS. Let me know if you'd like to compare another flight."

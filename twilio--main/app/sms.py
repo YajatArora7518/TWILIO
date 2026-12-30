@@ -14,6 +14,7 @@ sms_log: list[dict[str, Any]] = []
 _SMS_LOG_MAX_ENTRIES = 500
 _SMS_DEDUP_TTL_SECONDS = 120.0
 _sms_dedup_lock = threading.Lock()
+_sms_log_lock = threading.Lock()
 _sms_recent_sends: dict[tuple[str, str, str], float] = {}
 
 
@@ -53,9 +54,16 @@ def _record_sent_sms(phone: str, kind: str, body: str) -> None:
 
 
 def _append_sms_log(entry: dict[str, Any]) -> None:
-    sms_log.append(entry)
-    if len(sms_log) > _SMS_LOG_MAX_ENTRIES:
-        del sms_log[: len(sms_log) - _SMS_LOG_MAX_ENTRIES]
+    with _sms_log_lock:
+        sms_log.append(entry)
+        if len(sms_log) > _SMS_LOG_MAX_ENTRIES:
+            del sms_log[: len(sms_log) - _SMS_LOG_MAX_ENTRIES]
+
+
+def get_sms_log_snapshot() -> list[dict[str, Any]]:
+    """Return a thread-safe snapshot of recorded SMS log entries."""
+    with _sms_log_lock:
+        return list(sms_log)
 
 
 def _format_options_message(options: list[dict[str, Any]]) -> str:

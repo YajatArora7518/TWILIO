@@ -45,7 +45,13 @@ class TestWebSocketAuthorizationAndCSWSH:
 
         with client.websocket_connect("/ws", headers={"Authorization": f"Bearer {TEST_TOKEN}"}) as ws:
             ws.send_text("[]")
-            assert "Invalid message payload" in ws.receive_json()["token"] or True
+            buf = ""
+            for _ in range(20):
+                d = ws.receive_json()
+                buf += d.get("token", "")
+                if d.get("last"):
+                    break
+            assert "Invalid message payload" in buf
 
         with client.websocket_connect(f"/ws?token={TEST_TOKEN}") as ws:
             ws.send_text("[]")

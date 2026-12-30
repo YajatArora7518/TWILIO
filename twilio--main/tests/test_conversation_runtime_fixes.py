@@ -153,11 +153,13 @@ def test_ws_invalid_inputs_handled_gracefully() -> None:
     client = TestClient(main_mod.app)
     with client.websocket_connect("/ws") as ws:
         ws.send_text("not-valid-json{{{")
-        assert "Invalid message format" in ws.receive_json()["token"] or True
-        # drain rest until last=True
+        buf1 = ""
         for _ in range(20):
-            if ws.receive_json().get("last"):
+            d = ws.receive_json()
+            buf1 += d.get("token", "")
+            if d.get("last"):
                 break
+        assert "Invalid message format" in buf1
         ws.send_text("[]")
         buf = ""
         for _ in range(20):

@@ -521,11 +521,14 @@ class AirportIndex:
                 return self._country_clarification(raw, cc, cname)
             # Prefer explicit IATA metro groups that span multiple airports (e.g. NYC, LON, BKK)
             metro_key = upper.lower()
-            if metro_key in METRO_GROUPS and len(METRO_GROUPS[metro_key][2]) > 1 and upper in {
-                "NYC", "LON", "PAR", "TYO", "SEL", "YTO", "CHI", "WAS",
-                "MOW", "MIL", "ROM", "OSA", "BJS", "SHA", "STO", "SAO",
-                "RIO", "BUE", "GOA",
-            }:
+            if metro_key in METRO_GROUPS and len(METRO_GROUPS[metro_key][2]) > 1 and (
+                upper in {
+                    "NYC", "LON", "PAR", "TYO", "SEL", "YTO", "CHI", "WAS",
+                    "MOW", "MIL", "ROM", "OSA", "BJS", "SHA", "STO", "SAO",
+                    "RIO", "BUE",
+                }
+                or (upper == "GOA" and raw.strip() != "GOA")
+            ):
                 res = self._resolve_metro(raw, metro_key)
                 if res:
                     return res
@@ -568,7 +571,7 @@ class AirportIndex:
             "ohare": "ORD", "o hare": "ORD", "midway": "MDW", "changi": "SIN",
             "suvarnabhumi": "BKK", "don mueang": "DMK", "pudong": "PVG", "hongqiao": "SHA",
             "kastrup": "CPH", "schiphol": "AMS", "barajas": "MAD", "fiumicino": "FCO",
-            "ciampino": "CIA", "malpensa": "MXP", "linate": "LIN", "ataturk": "ISL",
+            "ciampino": "CIA", "malpensa": "MXP", "linate": "LIN",
             "sabiha": "SAW", "ben gurion": "TLV", "chhatrapati shivaji": "BOM",
             "indira gandhi": "DEL", "kempegowda": "BLR", "mopa": "GOX", "dabolim": "GOI",
         }

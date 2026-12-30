@@ -47,7 +47,7 @@ from app.flight_engine.service import GlobalFlightSearchEngine
 from app.llm import VoiceSession, get_flight_search_mode
 from app.llm_router import LLMRouter, classify_runtime_error, get_response_format
 from app.seed import DB_PATH, init_db
-from app.sms import _send_sms, sms_log
+from app.sms import _send_sms, _sms_log_lock, sms_log
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -781,7 +781,7 @@ async def api_flights_booking_options(payload: DashboardBookingPayload, request:
 
 
 @app.post("/api/flights/send-sms", dependencies=[Depends(_require_admin_access), Depends(_limit_sms)])
-def api_flights_send_sms(payload: DashboardSmsPayload):
+def api_flights_send_sms(payload: DashboardSmsPayload, request: Request):
     """Send a verified booking handoff link by SMS ONLY with explicit user consent."""
     if not payload.consent:
         return _error_response(400, "consent_required", "Explicit user consent is required before sending SMS.")
@@ -797,18 +797,37 @@ def api_flights_send_sms(payload: DashboardSmsPayload):
             "invalid_handoff_url",
             "SMS handoff links must reference a verified booking handoff issued by this server.",
         )
-    handoff_rec, handoff_status = handoff_store.get(handoff_match.group(1))
+    handoff_id = handoff_match.group(1)
+    handoff_rec, handoff_status = handoff_store.get(handoff_id)
     if handoff_status != "ok" or handoff_rec is None:
         return _error_response(
             400,
             "handoff_not_found_or_expired",
             "Booking handoff link was not issued by this server or has expired. Please fetch fresh booking options.",
         )
+    public_base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    base_url = public_base or str(request.base_url).rstrip("/")
+    expected_netloc = urlparse(base_url).netloc.lower()
+    handoff_host = (parsed_handoff.hostname or "").lower()
+    if public_base:
+        origin_ok = parsed_handoff.netloc.lower() == expected_netloc
+    else:
+        origin_ok = (
+            parsed_handoff.netloc.lower() == expected_netloc
+            or handoff_host in {"127.0.0.1", "localhost", "::1"}
+        )
+    if not origin_ok:
+        return _error_response(
+            400,
+            "invalid_handoff_origin",
+            "SMS handoff link host does not match this server.",
+        )
+    verified_handoff_url = f"{base_url}/book/{handoff_id}"
     body = (
         f"SkyLine Flight Handoff ({payload.route})\n"
         f"Partner: {payload.provider_name}"
         + (f" | {payload.price_label}" if payload.price_label else "")
-        + f"\nLink: {payload.handoff_url}\n"
+        + f"\nLink: {verified_handoff_url}\n"
         "Note: Handoff link only — NOT a confirmed reservation."
     )
     try:
@@ -872,7 +891,9 @@ def api_sms_log():
         os.getenv("TWILIO_ACCOUNT_SID", ""),
     )
     sanitized: list[dict] = []
-    for entry in reversed(sms_log):
+    with _sms_log_lock:
+        snapshot = list(sms_log)
+    for entry in reversed(snapshot):
         copy = dict(entry)
         copy["to"] = _mask_phone(copy.get("to"))
         if isinstance(copy.get("body"), str):
