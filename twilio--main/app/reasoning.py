@@ -1058,7 +1058,7 @@ def _parse_small_int(raw: str) -> int:
 
 
 def _parse_general_option(label: str, body: str) -> HypotheticalOption | None:
-    b = body.strip()
+    b = re.sub(r"^option\s+\d+\b\s*[,:\-]?\s*", "", body.strip(), flags=re.I)
     m_price = re.search(rf"(?:^|\s)({_NUM})(?=\s*(?:\+\s*fees?|plus\s+fees?|\s|,|$|min\b|m\b|non[- ]?stop|\d+[- ]?stop|INR|USD|EUR|GBP))", b, re.I)
     if not m_price:
         return None

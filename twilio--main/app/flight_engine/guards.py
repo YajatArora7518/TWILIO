@@ -450,9 +450,8 @@ def extract_budget_exclusive(text: str) -> bool | None:
     match = _BUDGET_SET_RE.search(raw) or _BUDGET_WORDS_RE.search(raw)
     if match:
         return bool(re.match(r"(?:under|below|less\s+than)\b", match.group(0), re.IGNORECASE))
-    # Preserve prior multilingual compatibility and its historical inclusive
-    # behavior; English strict comparisons are explicit.
-    return False
+    match = _BUDGET_HI_HG_RE.search(raw)
+    return bool(match and re.search(r"(?:se\s+kam|ke\s+neeche|से\s+कम|के\s+नीचे)$", match.group(0), re.IGNORECASE))
 
 
 _DURATION_REMOVE_RE = re.compile(
@@ -719,13 +718,18 @@ def extract_compound_updates(text: str) -> dict[str, Any]:
         else:
             updates["max_duration_minutes"] = val
 
-    # Currency only when explicitly requested (e.g. "in USD", "EUR", "₹" with budget)
-    for pat, code in _CURRENCY_PATTERNS:
-        if pat.search(raw):
-            # Only apply currency standalone if prefixed with "in " or accompanied by another update/budget
-            if re.search(rf"\bin\s+{code}\b", raw, re.IGNORECASE) or "max_budget" in updates or code in ("USD", "EUR", "GBP", "AED", "THB", "SGD", "JPY", "AUD", "CAD"):
-                updates["currency"] = code
-                break
+    codes = "|".join(code for _, code in _CURRENCY_PATTERNS)
+    currency = re.search(
+        rf"\b(?:in|(?:convert|change|switch|set)\b[^,;.!?]*?\bto)\s+({codes})\b",
+        raw,
+        re.IGNORECASE,
+    )
+    if currency:
+        updates["currency"] = currency.group(1).upper()
+    elif "max_budget" in updates:
+        symbol = re.search(r"₹|\bRs\b|\$|€|£", raw, re.IGNORECASE)
+        if symbol:
+            updates["currency"] = {"$": "USD", "€": "EUR", "£": "GBP"}.get(symbol.group(0), "INR")
 
     new_origin = extract_origin_change(raw)
     if new_origin:
@@ -767,11 +771,16 @@ def extract_compound_updates(text: str) -> dict[str, Any]:
         else:
             updates["max_stops"] = val
 
-    for pat, t_from, t_to in _TIME_WINDOW_PATTERNS:
-        if pat.search(raw):
-            updates["departure_time_from"] = t_from
-            updates["departure_time_to"] = t_to
-            break
+    prefix = ""
+    for part in re.split(r"\b(return(?:ing)?|inbound|outbound)\b", raw, flags=re.IGNORECASE):
+        if part.lower() in ("return", "returning", "inbound", "outbound"):
+            prefix = "" if part.lower() == "outbound" else "return_"
+            continue
+        for pat, t_from, t_to in _TIME_WINDOW_PATTERNS:
+            if pat.search(part):
+                updates[f"{prefix}departure_time_from"] = t_from
+                updates[f"{prefix}departure_time_to"] = t_to
+                break
     updates.update(extract_flight_time_updates(raw))
 
     if clear_fields:

@@ -176,16 +176,31 @@ class TestSqliteHandoffPersistence:
 
 
 class TestDashboardSecurityMasking:
-    def test_bookings_masks_phone_and_status_exposes_persistence(self) -> None:
-        client = TestClient(main_mod.app)
+    def test_bookings_masks_phone_and_status_exposes_persistence(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from app.flights import book_flight
+
+        db = tmp_path / "flights.db"
+        monkeypatch.setattr(main_mod, "DB_PATH", db)
+        main_mod.init_db(db, seed_demo=True)
+        booking = book_flight("6E-201", "Test Passenger", 1, "+919876543210", db_path=db)
+        assert booking["success"]
+
+        monkeypatch.setenv("ADMIN_API_TOKEN", "test-admin-token")
+        client = TestClient(main_mod.app, headers={"X-Admin-Token": "test-admin-token"})
         st = client.get("/api/engine/status")
         assert st.status_code == 200
         assert st.json()["handoff_persistent"] is True
 
         bk = client.get("/api/bookings")
         assert bk.status_code == 200
-        for row in bk.json().get("bookings", []):
-            assert "*" in row.get("phone", "")
+        bookings = bk.json()["bookings"]
+        assert len(bookings) == 1
+        for row in bookings:
+            assert row["pnr"] == booking["pnr"]
+            assert row["flight_id"] == "6E-201"
+            assert row["phone"] == "+91******3210"
 
 
 class TestBudgetPreservationHardening:

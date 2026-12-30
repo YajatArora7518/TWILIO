@@ -10,9 +10,10 @@ import subprocess
 import sys
 import time
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, r"C:\Users\yajat\Downloads\twilio--main\twilio--main")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.flight_engine import GlobalFlightSearchEngine, SerpApiFlightClient
 from app.flight_engine.handoff import BookingHandoffStore
 from app.llm import VoiceSession

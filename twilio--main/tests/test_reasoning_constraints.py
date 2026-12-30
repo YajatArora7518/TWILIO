@@ -89,6 +89,12 @@ def result(req, matches=(), pool=(), **kwargs):
         ("no more than 1000", 1000, False),
         ("below one thousand and twenty-five rupees", 1025, True),
         ("up to one thousand rupees", 1000, False),
+        ("1000 se kam", 1000, True),
+        ("1000 ke neeche", 1000, True),
+        ("1000 से कम", 1000, True),
+        ("1000 के नीचे", 1000, True),
+        ("1000 tak", 1000, False),
+        ("1000 तक", 1000, False),
     ],
 )
 def test_budget_boundary_parser(text, amount, exclusive):

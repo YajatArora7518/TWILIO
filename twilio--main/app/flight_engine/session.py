@@ -194,27 +194,31 @@ class UserFlightSession:
 
     def update_criteria(self, **updates: Any) -> dict[str, Any]:
         """Merge only explicitly provided updates, retaining unchanged preferences."""
-        self.touch()
+        candidate = dict(self.partial_criteria)
         clear_fields = updates.pop("clear_fields", None) or []
         for field in clear_fields:
             if isinstance(field, str):
-                self.partial_criteria.pop(field.strip(), None)
+                candidate.pop(field.strip(), None)
         # A new budget amount defaults to inclusive unless the explicit update
         # includes strictness. Removing the amount also removes its boundary.
         if "max_budget" in clear_fields or ("max_budget" in updates and "max_budget_exclusive" not in updates):
-            self.partial_criteria.pop("max_budget_exclusive", None)
+            candidate.pop("max_budget_exclusive", None)
         for key, value in updates.items():
             if key == "ranking_weights" and isinstance(value, dict):
-                self.partial_criteria[key] = RankingWeights(**value)
+                candidate[key] = RankingWeights(**value)
             else:
-                self.partial_criteria[key] = value
+                candidate[key] = value
         # If switching to one_way or clearing trip_type, drop stale return_date so validation doesn't re-infer ROUND_TRIP.
         if updates.get("trip_type") in (TripType.ONE_WAY, "one_way") or "trip_type" in clear_fields:
-            self.partial_criteria.pop("return_date", None)
+            candidate.pop("return_date", None)
         # If return_date is removed, revert trip_type to one_way when it was implicitly round_trip.
         if "return_date" in updates and updates["return_date"] is None:
-            if updates.get("trip_type") is None and self.partial_criteria.get("trip_type") == TripType.ROUND_TRIP:
-                self.partial_criteria["trip_type"] = TripType.ONE_WAY
+            if updates.get("trip_type") is None and candidate.get("trip_type") == TripType.ROUND_TRIP:
+                candidate["trip_type"] = TripType.ONE_WAY
+        if all(candidate.get(field) for field in ("origin", "destination", "departure_date")):
+            FlightSearchRequest(**candidate)
+        self.partial_criteria = candidate
+        self.touch()
         self.history.append(
             {"type": "update", "fields": list(updates.keys()), "cleared": list(clear_fields)}
         )

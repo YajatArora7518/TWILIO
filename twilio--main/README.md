@@ -2,7 +2,11 @@
 
 A local-first, conversational worldwide flight discovery assistant powered by **Qwen3 4B (`qwen3:4b-instruct-2507-q4_K_M`)** on Ollama and live **Google Flights via SerpApi**.
 
-> **Release status:** Local Hardened Release — **`PASS`** on branch **`fix/conversation-runtime`** (**`311/311`** automated tests passing; **`20/20` search, `20/20` clarification, `20/20` memory, round-trip `ok`, `16/16` extended conversation**; genuine **60-minute soak test PASSED** — `1,077` turns, `0` errors; natural TTS currency/duration pronunciation verified locally — `₹5,700` → `"five thousand seven hundred rupees"`; desktop & mobile dashboard verified; clean GitHub clone verified; sole local LLM `qwen3:4b-instruct-2507-q4_K_M`). **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls & live SMS delivery on or after **January 5, 2027**. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
+> **Current branch:** `fix/a-to-z-gap-closure` (**`579/579`** automated pytest tests passing — see Verification Summary below).
+>
+> **Previous Local Hardened Release — `PASS`** on `fix/conversation-runtime` with **`311/311`** automated tests passing, **`20/20` search, `20/20` clarification, `20/20` memory, round-trip `ok`, `16/16` extended conversation**, and a **60-minute soak test** with `1,077` turns and `0` errors. Local verification covered TTS currency and duration pronunciation, the desktop and mobile dashboard, and a clean GitHub clone. The sole local LLM was `qwen3:4b-instruct-2507-q4_K_M`.
+>
+> **Production Telephony Release — `HOLD`** pending real Twilio PSTN voice calls and live SMS delivery on or after **January 5, 2027**. See [CHANGELOG.md](CHANGELOG.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md), and [PENDING_VERIFICATION.md](PENDING_VERIFICATION.md).
 
 ## Architecture
 
@@ -13,7 +17,14 @@ test_ws.py / WebSocket /ws
   app/main.py (FastAPI + security headers + /book/{id} SQLite handoff interstitial)
         │
         ▼
-  app/llm.py (VoiceSession: deterministic guards, templates, fast-path, streaming)
+  app/llm.py (VoiceSession: deterministic guards, templates, fast-path, streaming) ◄── talk.py (direct terminal chat)
+        │
+        ├──► app/domain_policy.py   (domain classification, redirects, booking URL checks)
+        ├──► app/memory.py          (structured trip memory and session storage)
+        ├──► app/context_manager.py (dynamic conversation context)
+        ├──► app/knowledge.py       (local knowledge base)
+        ├──► app/reasoning.py       (deterministic flight and math reasoning)
+        ├──► app/recovery.py        (response recovery and fallback handling)
         │
         ├──► app/llm_router.py (default: local Ollama qwen3:4b-instruct-2507-q4_K_M)
         │       └── Gemini code preserved inactive (AI_PROVIDER_MODE=local)
@@ -53,13 +64,17 @@ test_ws.py / WebSocket /ws
 ## Quick Start (Windows PowerShell)
 
 ```powershell
-cd "C:\Users\yajat\Downloads\twilio--main\twilio--main"
+# From the repository root
+cd .\twilio--main
 
 # Terminal 1: Start local Qwen3 Flight Assistant
 .\start_assistant.ps1
 
-# Terminal 2: Launch interactive chat client
+# Terminal 2: Launch the WebSocket chat client
 .\start_chat.ps1 -SessionId alice
+
+# For direct terminal chat with VoiceSession, run this from the same directory
+..\.venv\Scripts\python.exe talk.py
 
 # Run all automated tests (0 API credits)
 .\run_tests.ps1
@@ -70,6 +85,7 @@ Manual commands:
 ```powershell
 ..\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
 ..\.venv\Scripts\python.exe test_ws.py --session-id alice
+..\.venv\Scripts\python.exe talk.py
 ..\.venv\Scripts\python.exe -m pytest -v tests/
 ..\.venv\Scripts\python.exe -m app.flight_engine --quota
 ```
@@ -102,7 +118,8 @@ ALLOWED_ORIGINS=
 
 ## Verification Summary & Exact Case Reconciliation
 
-- **Automated pytest suite:** **`311 / 311 PASS`** (mocked transports, `0` live Twilio or SerpApi credits).
+- **Automated pytest suite** on `fix/a-to-z-gap-closure`: **`579 / 579 PASS`** (mocked transports, `0` live Twilio or SerpApi credits).
+- **Previous release verification** on `fix/conversation-runtime` recorded **`311 / 311 PASS`**.
 - **Natural Voice & Currency Pronunciation (`reports/FINAL_PREPROD_VOICE_AUDIT.json`):** Pure-Python `number_to_words`, `normalize_speech_text`, and `VoiceStreamBuffer` convert `₹5,700` / `INR 5,700` / `Rs. 5,700` → `"five thousand seven hundred rupees"`, decimals to paise/cents, `USD`/`EUR`/`GBP`/`AED`/`THB`/`SGD`/`JPY`, `2h 15m` → `"2 hours and 15 minutes"`, and route symbols across both deterministic replies and split streamed LLM tokens (`layover_warm` TTFT **`72.0 ms`**).
 - **Real application-level behavioral suite (`scripts/eval_60_behavioral_and_extended.py`, live local Qwen3 + mocked SerpApi):**
   - `SEARCH_20`: **`20/20`** (exact IATA/date/stops/round-trip args verified)

@@ -958,7 +958,9 @@ class VoiceSession:
             "message": redact_secrets(str(exc), secrets_to_hide),
         }
 
-    def _execute_mock_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    def _execute_mock_tool(
+        self, name: str, arguments: dict[str, Any], *, user_text: str | None = None
+    ) -> dict[str, Any]:
         if name == "search_mock_flights":
             res = search_flights(
                 origin=arguments["origin"],
@@ -981,7 +983,17 @@ class VoiceSession:
                 phone=phone,
             )
             res["mode"] = "mock_testing_only"
-            if res.get("success") and phone:
+            if (
+                res.get("success")
+                and phone
+                and phone == (self.caller_phone or "").strip()
+                and re.fullmatch(
+                    r"(?:yes[, ]+)?(?:please\s+)?(?:text me|send me)\s+"
+                    r"(?:the\s+|my\s+)?booking confirmation(?:\s+by\s+sms)?[.!]?",
+                    (user_text or "").strip(),
+                    re.IGNORECASE,
+                )
+            ):
                 res["sms"] = send_booking_sms(phone, res)
             return res
         if name == "send_options_sms":
@@ -1148,7 +1160,7 @@ class VoiceSession:
         user_text: str | None = None,
     ) -> dict[str, Any]:
         if self.mode == "mock":
-            return self._execute_mock_tool(name, arguments)
+            return self._execute_mock_tool(name, arguments, user_text=user_text)
         if not is_allowed_live_tool(name):
             return {"status": "error", "error_code": "disallowed_tool", "message": f"Unknown tool: {name}"}
         lang = "en"
@@ -1255,7 +1267,7 @@ class VoiceSession:
         user_text: str | None = None,
     ) -> dict[str, Any]:
         if self.mode == "mock":
-            return self._execute_mock_tool(name, arguments)
+            return self._execute_mock_tool(name, arguments, user_text=user_text)
         if not is_allowed_live_tool(name):
             return {"status": "error", "error_code": "disallowed_tool", "message": f"Unknown tool: {name}"}
         lang = "en"
@@ -1589,17 +1601,41 @@ class VoiceSession:
         seen_tool_calls: set[str] = set()
 
         try:
-            for _ in range(max_tool_rounds):
-                sr = self.engine.sessions.get_or_create(self.session_id).last_search_result
+            for round_idx in range(max_tool_rounds):
+                us = self.engine.sessions.get_or_create(self.session_id)
+                sr = us.last_search_result
                 _, state_note = _active_state_summary(sr)
+                last_asst = next(
+                    (
+                        str(m.get("content") or "")
+                        for m in reversed(self.messages[:-1])
+                        if m.get("role") == "assistant" and m.get("content")
+                    ),
+                    "",
+                )
+                intent = classify_turn_intent(
+                    user_text,
+                    has_active_results=bool(sr and sr.offers),
+                    has_selected_offer=us.selected_offer is not None,
+                    has_booking_handoff=bool(us.last_booking_options),
+                    last_assistant_text=last_asst,
+                    pending_slot=detect_pending_clarification(last_asst),
+                    has_partial_request=bool(
+                        us.current_request
+                        and (
+                            us.current_request.origin
+                            or us.current_request.destination
+                            or us.current_request.departure_date
+                        )
+                    ),
+                )
                 req_messages = _build_turn_messages(
                     self.messages,
                     lang=lang,
                     max_tail_messages=self.max_history_messages,
                     active_state_note="Self-contained reasoning only; do not use previous live offers." if is_self_contained_reasoning(user_text) else state_note,
                 )
-                reasoning_only = is_self_contained_reasoning(user_text)
-                turn_tools = None if reasoning_only else self.active_tools
+                turn_tools = None if (intent == "REASONING_QUERY" or (round_idx == 0 and intent in INTENTS_WITHOUT_TOOLS)) else self.active_tools
                 if client is not None:
                     kwargs = {"model": get_model_name(), "messages": req_messages, "temperature": 0.2}
                     if turn_tools is not None:
@@ -1615,8 +1651,8 @@ class VoiceSession:
                     fallback_used = fallback_used or fell_back
 
                 message = response.choices[0].message
-                if is_self_contained_reasoning(user_text) and message.tool_calls:
-                    reply = "I can work from the facts you provided, but I couldn't verify a complete answer. Could you rephrase the reasoning question?"
+                if turn_tools is None and message.tool_calls:
+                    reply = "I couldn't verify a complete answer. Could you rephrase your question?"
                     self.messages.append({"role": "assistant", "content": reply})
                     return reply
                 if not message.tool_calls:
@@ -1831,8 +1867,8 @@ class VoiceSession:
                     fallback_used = fallback_used or fell_back
 
                 message = response.choices[0].message
-                if is_self_contained_reasoning(user_text) and message.tool_calls:
-                    reply = "I can work from the facts you provided, but I couldn't verify a complete answer. Could you rephrase the reasoning question?"
+                if turn_tools is None and message.tool_calls:
+                    reply = "I couldn't verify a complete answer. Could you rephrase your question?"
                     self.messages.append({"role": "assistant", "content": reply})
                     return reply
                 if not message.tool_calls:
@@ -2047,7 +2083,15 @@ class VoiceSession:
                 if intent in ("GENERAL_CONVERSATION", "FLIGHT_KNOWLEDGE") and not choice_labels:
                     knowledge_block = self.knowledge_base.format_context_block(user_text, top_k=2, max_chars=520)
                 eff_reserve = 1024 if choice_labels else max(256, (word_limit * 5) if word_limit else 512)
-                _, ctx_report = self.context_builder.build(
+                use_built_context = (
+                    round_idx == 0
+                    and req_messages[-1].get("role") == "user"
+                    and not any(
+                        msg.get("role") == "tool" or msg.get("tool_calls")
+                        for msg in req_messages[1:-1]
+                    )
+                )
+                built_messages, ctx_report = self.context_builder.build(
                     system_prompt=req_messages[0]["content"],
                     user_text=user_text,
                     history=req_messages[1:-1],
@@ -2055,10 +2099,12 @@ class VoiceSession:
                     knowledge_block=knowledge_block,
                     reserve_output_tokens=eff_reserve,
                 )
-                if knowledge_block and not ctx_report.over_budget:
+                if use_built_context:
+                    req_messages = built_messages
+                elif knowledge_block and not ctx_report.over_budget:
                     req_messages[0]["content"] += "\n\n" + knowledge_block
                 self.last_arch_telemetry = {
-                    "knowledge_injected": bool(knowledge_block),
+                    "knowledge_injected": bool(knowledge_block and not ctx_report.over_budget),
                     "context_num_ctx": ctx_report.num_ctx,
                     "context_reserved_output": ctx_report.reserved_output_tokens,
                     "context_template_overhead": ctx_report.template_overhead_tokens,

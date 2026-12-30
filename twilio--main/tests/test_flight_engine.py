@@ -340,6 +340,13 @@ class TestRequestValidation:
         assert req.trip_type == TripType.ROUND_TRIP
         assert req.currency == "USD"
 
+    def test_yesterday_allowed(self) -> None:
+        from app.flight_engine.models import local_today_date
+
+        yesterday = local_today_date() - timedelta(days=1)
+        req = FlightSearchRequest(origin="DEL", destination="BOM", departure_date=yesterday)
+        assert req.departure_date == yesterday
+
     def test_past_date_rejected(self) -> None:
         with pytest.raises(PydanticValidationError):
             FlightSearchRequest(origin="DEL", destination="BOM", departure_date=PAST_DATE)

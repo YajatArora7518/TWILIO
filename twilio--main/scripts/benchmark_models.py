@@ -14,18 +14,20 @@ import subprocess
 import sys
 import time
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
 import requests
 from dotenv import load_dotenv
 from openai import OpenAI
 
-sys.path.insert(0, r"C:\Users\yajat\Downloads\twilio--main\twilio--main")
+APP_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(APP_ROOT))
 from app.flight_engine import GlobalFlightSearchEngine, SerpApiFlightClient
 from app.llm import LIVE_TOOLS, VoiceSession
 from app.llm_router import DEFAULT_LOCAL_BASE_URL, detect_user_language
 
-load_dotenv(r"C:\Users\yajat\Downloads\twilio--main\twilio--main\.env")
+load_dotenv(APP_ROOT / ".env")
 
 FUTURE_DEP = (date.today() + timedelta(days=30)).isoformat()
 OLLAMA_API = "http://127.0.0.1:11434"

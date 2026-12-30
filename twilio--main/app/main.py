@@ -377,8 +377,13 @@ async def lifespan(_app: FastAPI):
             warmup_task.cancel()
             with suppress(asyncio.CancelledError):
                 await warmup_task
-        await flight_engine.aclose()
-        flight_engine.close()
+        try:
+            close_router = getattr(llm_router, "aclose", None)
+            if close_router is not None:
+                await close_router()
+        finally:
+            await flight_engine.aclose()
+            flight_engine.close()
 
 
 app = FastAPI(lifespan=lifespan)
@@ -1079,8 +1084,11 @@ def _ws_positive_seconds(name: str, default: float) -> float:
 
 def _consume_task_result(task: asyncio.Task) -> None:
     """Observe detached tasks' exceptions after a connection has been closed."""
-    if not task.cancelled():
-        task.exception()
+    if task.cancelled():
+        return
+    exc = task.exception()
+    if exc is not None:
+        print(f"[ws] detached task failed: {redact_secrets(type(exc).__name__, ())}")
 
 
 class _ActiveTurn:
@@ -1229,9 +1237,17 @@ async def conversation_relay_ws(websocket: WebSocket):
         turn.monitor.add_done_callback(_consume_task_result)
 
     disconnected = False
+    idle_timeout = _ws_positive_seconds("WS_IDLE_TIMEOUT_SECONDS", 120.0)
     try:
         while not closing_connection:
-            raw = await websocket.receive_text()
+            try:
+                raw = await asyncio.wait_for(websocket.receive_text(), timeout=idle_timeout)
+            except asyncio.TimeoutError:
+                if not closing_connection:
+                    closing_connection = True
+                    with suppress(WebSocketDisconnect, RuntimeError):
+                        await websocket.close(code=1001, reason="WebSocket idle timeout.")
+                break
             if closing_connection:
                 break
             ok_rl, retry_after = rate_limiter.check("ws_msg", client_ip, limit=ws_limit, window_seconds=60.0)

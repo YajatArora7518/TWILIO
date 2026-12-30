@@ -699,7 +699,10 @@ def compact_history(messages: list[dict[str, Any]], max_tail_messages: int = 12)
         cut += 1
 
     if cut >= len(tail):
-        return [system_msg] + tail[-min(4, len(tail)) :]
+        for index in range(len(tail) - 1, -1, -1):
+            if tail[index].get("role") == "user":
+                return [system_msg] + tail[index:]
+        return list(messages)
     return [system_msg] + tail[cut:]
 
 
@@ -746,6 +749,10 @@ def _sanitize_error(exc: BaseException, endpoint: ProviderEndpoint) -> str:
         endpoint.api_key,
         os.getenv("LLM_API_KEY", ""),
         os.getenv("SERPAPI_API_KEY", ""),
+        os.getenv("TWILIO_AUTH_TOKEN", ""),
+        os.getenv("TWILIO_ACCOUNT_SID", ""),
+        os.getenv("ADMIN_API_TOKEN", ""),
+        os.getenv("AVIATIONSTACK_API_KEY", ""),
     )
     return redact_secrets(f"{type(exc).__name__}: {exc}", extra)
 
@@ -830,6 +837,22 @@ class LLMRouter:
             client = self._async_factory(ep)
             self._async_clients[ep.name] = client
         return client
+
+    async def aclose(self) -> None:
+        clients = tuple(self._async_clients.values())
+        self._async_clients.clear()
+        first_error = None
+        for client in clients:
+            close = getattr(client, "aclose", None) or getattr(client, "close", None)
+            if close is None:
+                continue
+            try:
+                await close()
+            except Exception as exc:
+                if first_error is None:
+                    first_error = exc
+        if first_error is not None:
+            raise first_error
 
     def complete_sync(
         self,

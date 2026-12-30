@@ -14,17 +14,19 @@ import statistics
 import sys
 import time
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any, Callable
 
 from dotenv import load_dotenv
 
-sys.path.insert(0, r"C:\Users\yajat\Downloads\twilio--main\twilio--main")
+APP_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(APP_ROOT))
 from app.flight_engine import GlobalFlightSearchEngine, SerpApiFlightClient
 from app.flight_engine.handoff import BookingHandoffStore
 from app.llm import VoiceSession
 from app.llm_router import LLMRouter, ProviderEndpoint, DEFAULT_LOCAL_BASE_URL
 
-load_dotenv(r"C:\Users\yajat\Downloads\twilio--main\twilio--main\.env")
+load_dotenv(APP_ROOT / ".env")
 
 D1 = (date.today() + timedelta(days=30)).isoformat()
 D2 = (date.today() + timedelta(days=34)).isoformat()

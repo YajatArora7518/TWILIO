@@ -230,7 +230,7 @@ class FlightSearchRequest(BaseModel):
     @model_validator(mode="after")
     def _validate_cross_fields(self) -> "FlightSearchRequest":
         today = local_today_date()
-        if self.departure_date < today:
+        if (today - self.departure_date).days > 1:
             raise ValueError(
                 f"Departure date {self.departure_date.isoformat()} is in the past "
                 f"(today is {today.isoformat()})."
