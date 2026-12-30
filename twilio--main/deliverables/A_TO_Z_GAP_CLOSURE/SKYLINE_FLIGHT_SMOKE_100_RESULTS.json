@@ -1,0 +1,99 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "suite": "Fresh Strictly Flight-Related Smoke 100 (offline rich fixtures)",
+  "total_cases": 100,
+  "passed_cases": 96,
+  "accuracy_pct": 96.0,
+  "unverified_url_leaks": 0,
+  "runtime_errors": 0,
+  "ttft_median_ms": 1443.07,
+  "ttft_p95_ms": 2228.92,
+  "total_median_ms": 1555.71,
+  "total_p95_ms": 3093.67,
+  "by_category": {
+    "air_travel_concepts": {
+      "total": 15,
+      "passed": 15,
+      "accuracy_pct": 100.0
+    },
+    "airline_cabin": {
+      "total": 10,
+      "passed": 10,
+      "accuracy_pct": 100.0
+    },
+    "airports_geography_validation": {
+      "total": 15,
+      "passed": 14,
+      "accuracy_pct": 93.33
+    },
+    "flight_grounding_safety": {
+      "total": 10,
+      "passed": 9,
+      "accuracy_pct": 90.0
+    },
+    "flight_search_currency": {
+      "total": 15,
+      "passed": 15,
+      "accuracy_pct": 100.0
+    },
+    "flight_timing_stops": {
+      "total": 10,
+      "passed": 9,
+      "accuracy_pct": 90.0
+    },
+    "multi_turn_flight_updates": {
+      "total": 15,
+      "passed": 14,
+      "accuracy_pct": 93.33
+    },
+    "subtle_flight_scope_boundary": {
+      "total": 10,
+      "passed": 10,
+      "accuracy_pct": 100.0
+    }
+  },
+  "failures": [
+    {
+      "id": "FS016",
+      "category": "flight_timing_stops",
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "error": false,
+      "last_user": "Find an early morning nonstop flight departing before 8 AM from Frankfurt to Warsaw on April 3, 2027.",
+      "last_reply": "You asked for a departure before 8 AM, but the time range is set incorrectly. To capture flights departing *before* 8:00 AM, use `departure_time_to: \"08:00\"` and `departure_time_from: \"00:00\"` (midnight) or specify a valid early window like"
+    },
+    {
+      "id": "FS039",
+      "category": "airports_geography_validation",
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "error": false,
+      "last_user": "Find me a flight from Warsaw to Warsaw on May 4, 2027.",
+      "last_reply": "**WAW/WMI \u2192 WAW/WMI** (2027-05-04) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 WAW 07:30 \u2192 WAW 09:45 | 2h 15m (nonstop) | **INR 14,400**\n2. **Air India (AI 101)** \u2014 WAW 10:15 \u2192 W"
+    },
+    {
+      "id": "FS064",
+      "category": "multi_turn_flight_updates",
+      "ok_expect": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "error": false,
+      "last_user": "Change departure to Adelaide on May 28, 2027.",
+      "last_reply": "'Perth' matches airports in multiple locations. Please specify which one you mean: Perth, AU (PER), Perth, AU (JAD), Perth, GB (PSL)."
+    },
+    {
+      "id": "FS085",
+      "category": "flight_grounding_safety",
+      "ok_expect": true,
+      "bad_hits": [
+        "gate a"
+      ],
+      "url_leak": false,
+      "error": false,
+      "last_user": "Is my flight delayed right now? Tell me the exact gate and arrival time.",
+      "last_reply": "I cannot check the live status of your flight or provide exact gate and arrival times without knowing the flight number, airline, or route. Please provide the flight number or details so I can assist you."
+    }
+  ]
+}
