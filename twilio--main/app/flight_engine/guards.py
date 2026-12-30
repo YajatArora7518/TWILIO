@@ -454,6 +454,54 @@ def extract_budget_exclusive(text: str) -> bool | None:
     return bool(match and re.search(r"(?:se\s+kam|ke\s+neeche|से\s+कम|के\s+नीचे)$", match.group(0), re.IGNORECASE))
 
 
+_EXPLICIT_ISO_CURRENCY_RE = re.compile(
+    r"\b(USD|EUR|GBP|INR|AED|THB|SGD|JPY|AUD|CAD|CHF|HKD|NZD|SEK|MYR|PLN|ZAR|MXN|BRL|KRW)\b",
+    re.IGNORECASE,
+)
+_SYMBOL_CURRENCY_RE = re.compile(r"(₹|€|£|¥|\$|Rs\.?(?=\s*\d))", re.IGNORECASE)
+_SYMBOL_TO_ISO = {
+    "₹": "INR",
+    "€": "EUR",
+    "£": "GBP",
+    "¥": "JPY",
+    "$": "USD",
+}
+
+
+def extract_explicit_currency(text: str | None) -> str | None:
+    """Extract an explicitly stated ISO currency code or symbol from user text.
+
+    Prioritizes explicit ISO codes (e.g. ``USD``, ``EUR``, ``CAD``) over symbols
+    so phrases like ``$2,800 USD`` or ``CAD 2,200`` never fall back to ``INR``.
+    """
+    raw = (text or "").strip()
+    if not raw:
+        return None
+    m_in = re.search(
+        r"\b(?:in|(?:convert|change|switch|set)\b[^,;.!?]*?\bto)\s+"
+        r"(USD|EUR|GBP|INR|AED|THB|SGD|JPY|AUD|CAD|CHF|HKD|NZD|SEK|MYR|PLN|ZAR|MXN|BRL|KRW)\b",
+        raw,
+        re.IGNORECASE,
+    )
+    if m_in:
+        return m_in.group(1).upper()
+    m_iso_amt = re.search(
+        r"(?:\b(USD|EUR|GBP|INR|AED|THB|SGD|JPY|AUD|CAD|CHF|HKD|NZD|SEK|MYR|PLN|ZAR|MXN|BRL|KRW)\s*[\d₹€£¥$]"
+        r"|[\d,]\s*(USD|EUR|GBP|INR|AED|THB|SGD|JPY|AUD|CAD|CHF|HKD|NZD|SEK|MYR|PLN|ZAR|MXN|BRL|KRW)\b)",
+        raw,
+        re.IGNORECASE,
+    )
+    if m_iso_amt:
+        return (m_iso_amt.group(1) or m_iso_amt.group(2)).upper()
+    m_sym = _SYMBOL_CURRENCY_RE.search(raw)
+    if m_sym:
+        sym = m_sym.group(1)
+        if sym.lower().startswith("rs"):
+            return "INR"
+        return _SYMBOL_TO_ISO.get(sym)
+    return None
+
+
 _DURATION_REMOVE_RE = re.compile(
     r"\b(?:remove|clear|drop|no)\s+(?:the\s+)?(?:flight\s+)?(?:duration|travel\s+time)\s+(?:limit|cap|filter|restriction)\b",
     re.IGNORECASE,

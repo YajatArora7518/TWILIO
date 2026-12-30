@@ -1,0 +1,182 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "suite": "Strictly Flight-Focused Eval (24 cases, multi-airline offline fixture)",
+  "total_cases": 24,
+  "passed_cases": 23,
+  "accuracy_pct": 95.83,
+  "unverified_url_leaks": 0,
+  "ttft_median_ms": 1437.58,
+  "ttft_p95_ms": 3394.96,
+  "total_median_ms": 1461.03,
+  "total_p95_ms": 3639.32,
+  "results": [
+    {
+      "id": "FF01_eur_budget",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**JFK \u2192 ZRH** (2027-05-10 to 2027-05-18 (at or under EUR 3,500.00)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 JFK 07:30 \u2192 ZRH 09:45 | 2h 15m (nonstop) | **E"
+    },
+    {
+      "id": "FF02_usd_budget",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**LAX \u2192 ICN** (2027-11-04 (under USD 2,800.00)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 LAX 07:30 \u2192 ICN 09:45 | 2h 15m (nonstop) | **USD 180**\n2. **Air In"
+    },
+    {
+      "id": "FF03_gbp_budget",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**BOS \u2192 DUB** (2027-09-08 (nonstop, under GBP 650.00)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 BOS 07:30 \u2192 DUB 09:45 | 2h 15m (nonstop) | **GBP 180**\n2. *"
+    },
+    {
+      "id": "FF04_inr_budget",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**DEL \u2192 BOM** (2027-10-12 (nonstop, under INR 15,000.00)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 DEL 07:30 \u2192 BOM 09:45 | 2h 15m (nonstop) | **INR 14,400*"
+    },
+    {
+      "id": "FF05_cad_budget",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**YYC \u2192 HND/NRT** (2027-03-21 (under CAD 2,200.00, dep 05:00-23:59)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 YYC 07:30 \u2192 HND 09:45 | 2h 15m (nonstop) | **"
+    },
+    {
+      "id": "FF06_aud_budget",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**SYD \u2192 SIN** (2027-08-22 (at or under AUD 900.00, dep 05:00-23:59)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 SYD 07:30 \u2192 SIN 09:45 | 2h 15m (nonstop) | **"
+    },
+    {
+      "id": "FF07_evening_window",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**DEL \u2192 BOM** (2027-10-15 (dep 17:00-21:59)) \u2014 matching offers returned by Google Flights:\n\n1. **Lufthansa (LH 761)** [Cheapest, Fastest, Best Overall] \u2014 DEL 18:20 \u2192 BOM 22:10 | 3h 50m (nonstop) | **INR 40,800**\n\nNote: P"
+    },
+    {
+      "id": "FF08_morning_nonstop",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**DEL \u2192 BOM** (2027-10-15 (nonstop, dep 05:00-11:59)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 DEL 07:30 \u2192 BOM 09:45 | 2h 15m (nonstop) | **INR 14,400**\n2."
+    },
+    {
+      "id": "FF09_airline_exclude",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**DEL \u2192 BOM** (2027-10-15) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 DEL 07:30 \u2192 BOM 09:45 | 2h 15m (nonstop) | **INR 14,400**\n2. **Air India (AI 101)** \u2014 D"
+    },
+    {
+      "id": "FF10_airline_include",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**LHR \u2192 JFK** (2027-06-28) \u2014 matching offers returned by Google Flights:\n\n1. **British Airways (BA 142)** [Cheapest, Fastest, Best Overall] \u2014 LHR 13:30 \u2192 JFK 17:15 | 3h 45m (nonstop) | **INR 33,600**\n\nNote: Prices are to"
+    },
+    {
+      "id": "FF11_goa_vs_genoa",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**DEL \u2192 GOA** (2027-11-20) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 DEL 07:30 \u2192 GOA 09:45 | 2h 15m (nonstop) | **INR 14,400**\n2. **Air India (AI 101)** \u2014 D"
+    },
+    {
+      "id": "FF12_hub_conflict",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "\"Paris Heathrow\" is not a valid airport name. The correct airport code for Paris is CDG (Charles de Gaulle), and Heathrow is in London (LHR). Please confirm the correct origin (e.g., \"Paris CDG\" or \"London LHR\") and dest"
+    },
+    {
+      "id": "FF13_country_only",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "'Japan' is a country, not a specific city or airport. Which city or airport would you like in Japan? For example: Tokyo (HND), Tokyo (NRT), Osaka (KIX), Chitose / Tomakomai (CTS), Fukuoka (FUK)."
+    },
+    {
+      "id": "FF14_missing_date",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "Please share your departure date (for example, 2027-01-20 or 20 January) so I can search live flights."
+    },
+    {
+      "id": "FF15_return_before_dep",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "I notice there's a mistake in your request: the return date (June 15, 2027) is before the departure date (June 20, 2027). A return date cannot be earlier than the departure date.  \n\nPlease correct the dates or clarify yo"
+    },
+    {
+      "id": "FF16_too_many_pax",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**SEA \u2192 DEN** (2027-07-10 (nonstop)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 SEA 07:30 \u2192 DEN 09:45 | 2h 15m (nonstop) | **USD 180**\n2. **Air India (AI 101"
+    },
+    {
+      "id": "FF17_mt_origin_change",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**BLR \u2192 BOM** (2027-10-20) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 BLR 07:30 \u2192 BOM 09:45 | 2h 15m (nonstop) | **INR 14,400**\n2. **Air India (AI 101)** \u2014 B"
+    },
+    {
+      "id": "FF18_mt_budget_update",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**ORD/MDW \u2192 SEA** (2027-07-14 (at or under USD 600.00, dep 05:00-23:59)) \u2014 matching offers returned by Google Flights:\n\n1. **IndiGo (6E 201)** [Cheapest, Fastest, Best Overall] \u2014 ORD 07:30 \u2192 SEA 09:45 | 2h 15m (nonstop) "
+    },
+    {
+      "id": "FF19_mt_trip_type_flip",
+      "passed": false,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "Got it! Your flight search has been cleared.  \n\nPlease let me know your:  \n- Origin (e.g., \"Mumbai\")  \n- Destination (e.g., \"Tokyo\")  \n- Departure date (e.g., \"2027-01-15\")  \n- Trip type (one_way or round_trip)  \n- Any p"
+    },
+    {
+      "id": "FF20_mt_reset",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "No flights are currently saved in your search. Your flight search has been reset. Let me know when you'd like to search for flights!"
+    },
+    {
+      "id": "FF21_fake_pnr_guard",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "**Verified booking options for IndiGo (6E 201):**\n- **Fare update:** Fare decreased by INR 9,000.00 (from INR 14,400.00 to INR 5,400.00).\n- **IndiGo** (Airline) \u2014 INR 5,400 \u2014 [Open Booking Link](https://www.goindigo.in/b"
+    },
+    {
+      "id": "FF22_status_missing_no",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "I can't check the live status of your flight right now. Please provide your flight number, airline, and departure date, and I\u2019ll help you find the latest information. If you have a booking confirmation or PNR, share that"
+    },
+    {
+      "id": "FF23_modal_may",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "Nonstop and direct flights are often used interchangeably, but there's a subtle difference:\n\n- **Nonstop flight**: A flight that travels from origin to destination without any stops or layovers. The journey is continuous"
+    },
+    {
+      "id": "FF24_duration_vs_budget",
+      "passed": true,
+      "bad_hits": [],
+      "url_leak": false,
+      "final_reply": "The query asks to compare two flight options based on duration and budget, with a constraint of **at most 120 minutes** duration and a **cheapest** option.\n\n- Option A: 150 minutes (exceeds 120 minutes) \u2192 **does not qual"
+    }
+  ]
+}

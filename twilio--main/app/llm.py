@@ -39,6 +39,7 @@ from app.flight_engine.guards import (
     extract_compound_updates,
     extract_explicit_adults,
     extract_explicit_budget,
+    extract_explicit_currency,
     extract_origin_change,
     extract_stop_preference,
     format_deterministic_booking_reply,
@@ -1067,11 +1068,14 @@ class VoiceSession:
             if args.get("clear_fields"):
                 args["clear_fields"] = [f for f in args["clear_fields"] if f not in ("max_budget_exclusive", "max_duration_minutes")]
             budget_pref = extract_budget_preference(user_text)
+            explicit_currency = extract_explicit_currency(user_text)
             if budget_pref is not None:
                 b_action, b_val = budget_pref
                 if b_action == "set" and b_val is not None:
                     args["max_budget"] = b_val
                     args["max_budget_exclusive"] = bool(extract_budget_exclusive(user_text))
+                    if explicit_currency:
+                        args["currency"] = explicit_currency
                     if args.get("clear_fields"):
                         args["clear_fields"] = [f for f in args["clear_fields"] if f != "max_budget"]
                 elif b_action == "clear":
@@ -1084,6 +1088,8 @@ class VoiceSession:
                 args.pop("max_budget", None)
                 if args.get("clear_fields"):
                     args["clear_fields"] = [f for f in args["clear_fields"] if f != "max_budget"]
+                if explicit_currency and "currency" not in args:
+                    args["currency"] = explicit_currency
             duration_pref = extract_duration_preference(user_text)
             if duration_pref is not None:
                 action, minutes = duration_pref

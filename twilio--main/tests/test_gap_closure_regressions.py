@@ -235,3 +235,36 @@ def test_flights_aviationstack_uses_https_only() -> None:
     text = src.read_text(encoding="utf-8")
     assert "http://api.aviationstack.com" not in text
     assert "https://api.aviationstack.com" in text
+
+
+def test_apply_search_guards_infers_explicit_currency() -> None:
+    from app.flight_engine.guards import extract_explicit_currency
+
+    assert extract_explicit_currency("Flights under $2,800 USD") == "USD"
+    assert extract_explicit_currency("Round-trip up to €3,500") == "EUR"
+    assert extract_explicit_currency("Nonstop strictly under £650 GBP") == "GBP"
+    assert extract_explicit_currency("Under ₹15,000") == "INR"
+    assert extract_explicit_currency("Budget up to CAD 2,200") == "CAD"
+    assert extract_explicit_currency("Show fares in AUD") == "AUD"
+    assert extract_explicit_currency("Find nonstop flights Delhi to Mumbai") is None
+
+    sess = VoiceSession(session_id="gap_cur_guard", mode="live")
+    guarded, err = sess._apply_search_guards(
+        {"origin": "JFK", "destination": "ZRH", "departure_date": "2027-05-10", "max_budget": 3500},
+        user_text="Round-trip from JFK to ZRH on May 10, 2027 up to €3,500",
+        lang="en",
+    )
+    assert err is None
+    assert guarded is not None
+    assert guarded["currency"] == "EUR"
+    assert guarded["max_budget"] == 3500
+
+    # Even if LLM erroneously passes currency="INR", explicit "$2,800 USD" overrides it
+    guarded_usd, err2 = sess._apply_search_guards(
+        {"origin": "LAX", "destination": "ICN", "departure_date": "2027-11-04", "max_budget": 2800, "currency": "INR"},
+        user_text="LAX to ICN on November 4, 2027 under $2,800 USD",
+        lang="en",
+    )
+    assert err2 is None
+    assert guarded_usd is not None
+    assert guarded_usd["currency"] == "USD"
